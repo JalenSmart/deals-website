@@ -165,3 +165,11 @@ CheapShark's scheduled recent pass succeeded at 11:33 UTC with 119 retained obse
 ## V24 production contention follow-up
 
 V23's concurrent production audit exposed temporary feed errors that local tests did not reproduce. Preserve those failed samples. Extend the existing feed waiter to five seconds without adding pointer-read slots, and register feed/coupon shared work with the Worker lifetime so a departing visitor does not abandon work needed by peers. Six slow-owner and ten shared-lifetime regressions supplement the existing suite. See CACHE_AUDIT_V24.md for cause, limits and final validation records. Continue the active broader goal after release; this cache fix is not evidence of universal source coverage or completed account services.
+
+
+## V25 full competitor comparison and recovery fixes
+The September 13 public audit expanded the competitor roster to 130 dropdown labels plus four primary chips; preserve aliases, reward services and unknown labels rather than asserting 134 feeds. See COMPETITIVE_AUDIT_V25.md, COMPETITOR_STORES_20260913.md and audit/ for complete durable evidence. At12:11 UTC, all16 identifiable Home Depot products in the first24-post sample were absent from our retained catalog; eight gated identities were unassessable. This is a bounded sample, not a universal coverage percentage.
+
+Implemented12-second detail fetch/body deadline, stale-work cancellation, explicit retry/error versus404 states, directory filter resets and clear failing-source labels. Continue the active goal after validation/publication.
+
+Priorities: (1) reviewed exact-product/branch evidence and Walmart/Lowe's/Target source recovery; (2) separate regular-price Walmart product catalog, preserving exact seller/variant/offer/area identity and expiry from existing scan responses; (3) configured accounts and verified alert delivery; (4) source investigation for Kohl's, Dick's Sporting Goods, Macy's, Wayfair, Academy and Samsung; (5) campaign/bundle/reward modeling, product identifier guidance and related/context browsing; (6) measured per-target revisit and alert stages. Do not claim near-total coverage or faster detection from row counts or UI refresh speed. Walmart parser/catalog design is prepared outside the Site but is not integrated. The broader goal remains active.

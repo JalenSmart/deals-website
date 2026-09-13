@@ -1,0 +1,1076 @@
+{
+  "observedAt": "2026-09-13T12:11:22.544Z",
+  "completedAt": "2026-09-13T12:11:32.759Z",
+  "productionRevision": "1f6920f0055703e12ee6d46e6c8bf64b57a861f7",
+  "panel": {
+    "sourceUrl": "https://www.hiddenclearances.com/deals/in-store",
+    "artifactSavedAt": "2026-09-13T12:08:02.543Z",
+    "displayedTotal": 209,
+    "size": 24
+  },
+  "limits": "Initial 24 public posts, not random or exhaustive. Eight gated identifiers cannot be compared. Absence is current catalog absence, not proof of purchasable retailer inventory. Item presence alone cannot establish price/branch/seller/condition parity. All reads passive; no retailer collection started.",
+  "summary": {
+    "totalCurrent": 8780,
+    "categories": [
+      {
+        "id": "all",
+        "count": 8780
+      },
+      {
+        "id": "electronics",
+        "count": 706
+      },
+      {
+        "id": "computers",
+        "count": 292
+      },
+      {
+        "id": "phones",
+        "count": 211
+      },
+      {
+        "id": "cameras",
+        "count": 191
+      },
+      {
+        "id": "gaming",
+        "count": 356
+      },
+      {
+        "id": "clothing",
+        "count": 565
+      },
+      {
+        "id": "shoes",
+        "count": 299
+      },
+      {
+        "id": "jewelry",
+        "count": 138
+      },
+      {
+        "id": "kids",
+        "count": 433
+      },
+      {
+        "id": "toys",
+        "count": 194
+      },
+      {
+        "id": "collectibles",
+        "count": 36
+      },
+      {
+        "id": "home",
+        "count": 1337
+      },
+      {
+        "id": "appliances",
+        "count": 303
+      },
+      {
+        "id": "beauty",
+        "count": 96
+      },
+      {
+        "id": "health",
+        "count": 115
+      },
+      {
+        "id": "sports",
+        "count": 138
+      },
+      {
+        "id": "tools",
+        "count": 493
+      },
+      {
+        "id": "garden",
+        "count": 205
+      },
+      {
+        "id": "grocery",
+        "count": 56
+      },
+      {
+        "id": "automotive",
+        "count": 59
+      },
+      {
+        "id": "pets",
+        "count": 105
+      },
+      {
+        "id": "office",
+        "count": 59
+      },
+      {
+        "id": "arts",
+        "count": 122
+      },
+      {
+        "id": "books",
+        "count": 63
+      },
+      {
+        "id": "music",
+        "count": 47
+      },
+      {
+        "id": "luggage",
+        "count": 48
+      },
+      {
+        "id": "food",
+        "count": 1
+      },
+      {
+        "id": "software",
+        "count": 4
+      },
+      {
+        "id": "travel",
+        "count": 1
+      },
+      {
+        "id": "industrial",
+        "count": 6
+      },
+      {
+        "id": "other",
+        "count": 2101
+      }
+    ],
+    "retailers": [
+      {
+        "id": "amazon",
+        "name": "Amazon",
+        "count": 3348
+      },
+      {
+        "id": "bestbuy",
+        "name": "Best Buy",
+        "count": 180
+      },
+      {
+        "id": "costco",
+        "name": "Costco",
+        "count": 38
+      },
+      {
+        "id": "cs-35",
+        "name": "DreamGame",
+        "count": 3
+      },
+      {
+        "id": "cs-25",
+        "name": "Epic Games Store",
+        "count": 11
+      },
+      {
+        "id": "cs-15",
+        "name": "Fanatical",
+        "count": 49
+      },
+      {
+        "id": "cs-23",
+        "name": "GameBillet",
+        "count": 15
+      },
+      {
+        "id": "giveaways",
+        "name": "GamerPower giveaways",
+        "count": 19
+      },
+      {
+        "id": "cs-2",
+        "name": "GamersGate",
+        "count": 10
+      },
+      {
+        "id": "cs-27",
+        "name": "Gamesplanet",
+        "count": 14
+      },
+      {
+        "id": "cs-7",
+        "name": "GOG",
+        "count": 6
+      },
+      {
+        "id": "cs-3",
+        "name": "GreenManGaming",
+        "count": 23
+      },
+      {
+        "id": "cs-11",
+        "name": "Humble Store",
+        "count": 19
+      },
+      {
+        "id": "ikea",
+        "name": "IKEA",
+        "count": 26
+      },
+      {
+        "id": "cs-30",
+        "name": "IndieGala",
+        "count": 8
+      },
+      {
+        "id": "nike",
+        "name": "Nike",
+        "count": 203
+      },
+      {
+        "id": "oldnavy",
+        "name": "Old Navy",
+        "count": 189
+      },
+      {
+        "id": "steam",
+        "name": "Steam",
+        "count": 32
+      },
+      {
+        "id": "homedepot",
+        "name": "The Home Depot",
+        "count": 4
+      },
+      {
+        "id": "ulta",
+        "name": "Ulta Beauty",
+        "count": 30
+      },
+      {
+        "id": "cs-21",
+        "name": "WinGameStore",
+        "count": 4
+      },
+      {
+        "id": "woot",
+        "name": "Woot",
+        "count": 4549
+      }
+    ],
+    "localZipCounts": [],
+    "sources": [
+      {
+        "id": "woot",
+        "name": "Woot",
+        "state": "live",
+        "count": 4549,
+        "checkedAt": "2026-09-13T12:11:17.857Z",
+        "message": "Newest 60 checked each cycle · catalog 6661–6720 of 9299 offers",
+        "lastSuccess": "2026-09-13T12:11:17.857Z",
+        "durationMs": 973,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 4549,
+          "known": 4549,
+          "unknown": 0,
+          "within15Minutes": 813,
+          "overOneHour": 1770,
+          "medianAgeMs": 2893185,
+          "p95AgeMs": 5684318,
+          "oldestAgeMs": 5874883
+        }
+      },
+      {
+        "id": "walmart",
+        "name": "Walmart",
+        "state": "error",
+        "count": 0,
+        "checkedAt": "2026-09-13T12:05:17.556Z",
+        "message": "Source returned HTTP 412",
+        "lastSuccess": "2026-09-13T09:08:06.545Z",
+        "durationMs": 277,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 0,
+          "known": 0,
+          "unknown": 0,
+          "within15Minutes": 0,
+          "overOneHour": 0,
+          "medianAgeMs": null,
+          "p95AgeMs": null,
+          "oldestAgeMs": null
+        }
+      },
+      {
+        "id": "homedepot",
+        "name": "The Home Depot",
+        "state": "live",
+        "count": 4,
+        "checkedAt": "2026-09-13T12:11:10.507Z",
+        "message": "Featured Daily Deals · source-store pricing; local stock unverified",
+        "lastSuccess": "2026-09-13T12:11:10.507Z",
+        "durationMs": 661,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 4,
+          "known": 4,
+          "unknown": 0,
+          "within15Minutes": 4,
+          "overOneHour": 0,
+          "medianAgeMs": 13505,
+          "p95AgeMs": 13505,
+          "oldestAgeMs": 13505
+        }
+      },
+      {
+        "id": "ikea",
+        "name": "IKEA",
+        "state": "live",
+        "count": 26,
+        "checkedAt": "2026-09-13T12:10:23.232Z",
+        "message": "Offers, Family prices and Last Chance · 24 products observed",
+        "lastSuccess": "2026-09-13T12:10:23.232Z",
+        "durationMs": 763,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 26,
+          "known": 26,
+          "unknown": 0,
+          "within15Minutes": 26,
+          "overOneHour": 0,
+          "medianAgeMs": 60780,
+          "p95AgeMs": 123158,
+          "oldestAgeMs": 123158
+        }
+      },
+      {
+        "id": "samsclub",
+        "name": "Sam’s Club",
+        "state": "error",
+        "count": 0,
+        "checkedAt": "2026-09-13T12:03:49.021Z",
+        "message": "Source returned HTTP 412",
+        "durationMs": 285,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 0,
+          "known": 0,
+          "unknown": 0,
+          "within15Minutes": 0,
+          "overOneHour": 0,
+          "medianAgeMs": null,
+          "p95AgeMs": null,
+          "oldestAgeMs": null
+        }
+      },
+      {
+        "id": "costco",
+        "name": "Costco",
+        "state": "live",
+        "count": 38,
+        "checkedAt": "2026-09-13T11:58:11.815Z",
+        "message": "Warehouse and online advertisements · membership required; local stock unverified",
+        "lastSuccess": "2026-09-13T11:58:11.815Z",
+        "durationMs": 3547,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 38,
+          "known": 38,
+          "unknown": 0,
+          "within15Minutes": 38,
+          "overOneHour": 0,
+          "medianAgeMs": 792197,
+          "p95AgeMs": 792197,
+          "oldestAgeMs": 792197
+        }
+      },
+      {
+        "id": "rei",
+        "name": "REI",
+        "state": "error",
+        "count": 0,
+        "checkedAt": "2026-09-13T12:10:28.100Z",
+        "message": "Source returned HTTP 520",
+        "durationMs": 128,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 0,
+          "known": 0,
+          "unknown": 0,
+          "within15Minutes": 0,
+          "overOneHour": 0,
+          "medianAgeMs": null,
+          "p95AgeMs": null,
+          "oldestAgeMs": null
+        }
+      },
+      {
+        "id": "lowes",
+        "name": "Lowe’s",
+        "state": "needs-key",
+        "count": 0,
+        "checkedAt": null,
+        "message": "Partner product/price feed required; public listings rejected collection",
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 0,
+          "known": 0,
+          "unknown": 0,
+          "within15Minutes": 0,
+          "overOneHour": 0,
+          "medianAgeMs": null,
+          "p95AgeMs": null,
+          "oldestAgeMs": null
+        }
+      },
+      {
+        "id": "microcenter",
+        "name": "Micro Center",
+        "state": "needs-key",
+        "count": 0,
+        "checkedAt": null,
+        "message": "Retailer connection required; automated requests received a verification page",
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 0,
+          "known": 0,
+          "unknown": 0,
+          "within15Minutes": 0,
+          "overOneHour": 0,
+          "medianAgeMs": null,
+          "p95AgeMs": null,
+          "oldestAgeMs": null
+        }
+      },
+      {
+        "id": "target",
+        "name": "Target",
+        "state": "needs-key",
+        "count": 0,
+        "checkedAt": null,
+        "message": "Approved-affiliate product feed required; public page has no usable product prices",
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 0,
+          "known": 0,
+          "unknown": 0,
+          "within15Minutes": 0,
+          "overOneHour": 0,
+          "medianAgeMs": null,
+          "p95AgeMs": null,
+          "oldestAgeMs": null
+        }
+      },
+      {
+        "id": "bhphoto",
+        "name": "B&H Photo",
+        "state": "needs-key",
+        "count": 0,
+        "checkedAt": null,
+        "message": "Retailer feed connection required; public deal page rejected collection",
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 0,
+          "known": 0,
+          "unknown": 0,
+          "within15Minutes": 0,
+          "overOneHour": 0,
+          "medianAgeMs": null,
+          "p95AgeMs": null,
+          "oldestAgeMs": null
+        }
+      },
+      {
+        "id": "adorama",
+        "name": "Adorama",
+        "state": "needs-key",
+        "count": 0,
+        "checkedAt": null,
+        "message": "Retailer feed connection required; public deal page rejected collection",
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 0,
+          "known": 0,
+          "unknown": 0,
+          "within15Minutes": 0,
+          "overOneHour": 0,
+          "medianAgeMs": null,
+          "p95AgeMs": null,
+          "oldestAgeMs": null
+        }
+      },
+      {
+        "id": "steam",
+        "name": "Steam",
+        "state": "live",
+        "count": 10,
+        "checkedAt": "2026-09-13T12:07:12.498Z",
+        "message": "Source responding",
+        "lastSuccess": "2026-09-13T12:07:12.498Z",
+        "durationMs": 301,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 10,
+          "known": 10,
+          "unknown": 0,
+          "within15Minutes": 10,
+          "overOneHour": 0,
+          "medianAgeMs": 251514,
+          "p95AgeMs": 251514,
+          "oldestAgeMs": 251514
+        }
+      },
+      {
+        "id": "cheapshark",
+        "name": "CheapShark stores",
+        "state": "live",
+        "count": 184,
+        "checkedAt": "2026-09-13T12:03:29.740Z",
+        "message": "Recent price observations · 60 observed, 60 sales · capped at 4 sale pages; not exhaustive",
+        "lastSuccess": "2026-09-13T12:03:29.740Z",
+        "durationMs": 2157,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 184,
+          "known": 184,
+          "unknown": 0,
+          "within15Minutes": 60,
+          "overOneHour": 0,
+          "medianAgeMs": 1077306,
+          "p95AgeMs": 1679597,
+          "oldestAgeMs": 2283774
+        }
+      },
+      {
+        "id": "gamerpower",
+        "name": "GamerPower",
+        "state": "live",
+        "count": 19,
+        "checkedAt": "2026-09-13T12:03:17.866Z",
+        "message": "Source responding",
+        "lastSuccess": "2026-09-13T12:03:17.866Z",
+        "durationMs": 236,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 19,
+          "known": 19,
+          "unknown": 0,
+          "within15Minutes": 19,
+          "overOneHour": 0,
+          "medianAgeMs": 486146,
+          "p95AgeMs": 486146,
+          "oldestAgeMs": 486146
+        }
+      },
+      {
+        "id": "newegg",
+        "name": "Newegg",
+        "state": "error",
+        "count": 0,
+        "checkedAt": "2026-09-13T12:10:22.264Z",
+        "message": "Source returned HTTP 403",
+        "durationMs": 90,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 0,
+          "known": 0,
+          "unknown": 0,
+          "within15Minutes": 0,
+          "overOneHour": 0,
+          "medianAgeMs": null,
+          "p95AgeMs": null,
+          "oldestAgeMs": null
+        }
+      },
+      {
+        "id": "nike",
+        "name": "Nike",
+        "state": "live",
+        "count": 203,
+        "checkedAt": "2026-09-13T12:11:08.294Z",
+        "message": "Sale and regular catalogs · 481 product variants checked",
+        "lastSuccess": "2026-09-13T12:11:08.294Z",
+        "durationMs": 2852,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 203,
+          "known": 203,
+          "unknown": 0,
+          "within15Minutes": 203,
+          "overOneHour": 0,
+          "medianAgeMs": 16132,
+          "p95AgeMs": 16645,
+          "oldestAgeMs": 16645
+        }
+      },
+      {
+        "id": "oldnavy",
+        "name": "Old Navy",
+        "state": "live",
+        "count": 189,
+        "checkedAt": "2026-09-13T12:10:19.434Z",
+        "message": "Source responding",
+        "lastSuccess": "2026-09-13T12:10:19.434Z",
+        "durationMs": 2884,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 189,
+          "known": 189,
+          "unknown": 0,
+          "within15Minutes": 189,
+          "overOneHour": 0,
+          "medianAgeMs": 64578,
+          "p95AgeMs": 64578,
+          "oldestAgeMs": 64578
+        }
+      },
+      {
+        "id": "amazon",
+        "name": "Amazon · All departments",
+        "state": "live",
+        "count": 3348,
+        "checkedAt": "2026-09-13T12:11:15.297Z",
+        "message": "All Amazon deals · fresh listing · 30 products observed · 75 published filters queued · checkout availability unverified",
+        "lastSuccess": "2026-09-13T12:11:15.297Z",
+        "durationMs": 2004,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 3348,
+          "known": 3348,
+          "unknown": 0,
+          "within15Minutes": 590,
+          "overOneHour": 1442,
+          "medianAgeMs": 3075404,
+          "p95AgeMs": 6794887,
+          "oldestAgeMs": 7188467
+        }
+      },
+      {
+        "id": "ulta",
+        "name": "Ulta Beauty",
+        "state": "live",
+        "count": 30,
+        "checkedAt": "2026-09-13T12:09:52.850Z",
+        "message": "Source responding",
+        "lastSuccess": "2026-09-13T12:09:52.850Z",
+        "durationMs": 901,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 30,
+          "known": 30,
+          "unknown": 0,
+          "within15Minutes": 30,
+          "overOneHour": 0,
+          "medianAgeMs": 91162,
+          "p95AgeMs": 91162,
+          "oldestAgeMs": 91162
+        }
+      },
+      {
+        "id": "bestbuy",
+        "name": "Best Buy · Public clearance",
+        "state": "live",
+        "count": 180,
+        "checkedAt": "2026-09-13T12:10:43.335Z",
+        "message": "Public clearance · page 31 · 2 priced listings observed · partial advertisements; local stock unverified",
+        "lastSuccess": "2026-09-13T12:10:43.335Z",
+        "durationMs": 3177,
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 180,
+          "known": 180,
+          "unknown": 0,
+          "within15Minutes": 26,
+          "overOneHour": 73,
+          "medianAgeMs": 2752769,
+          "p95AgeMs": 10474908,
+          "oldestAgeMs": 10798036
+        }
+      },
+      {
+        "id": "carters",
+        "name": "Carter’s",
+        "state": "needs-key",
+        "count": 0,
+        "checkedAt": null,
+        "message": "Approved product feed required; public clearance returned a verification challenge",
+        "freshness": {
+          "asOf": 1789301484012,
+          "total": 0,
+          "known": 0,
+          "unknown": 0,
+          "within15Minutes": 0,
+          "overOneHour": 0,
+          "medianAgeMs": null,
+          "p95AgeMs": null,
+          "oldestAgeMs": null
+        }
+      }
+    ],
+    "updatedAt": "2026-09-13T12:11:17.857Z",
+    "scanning": true
+  },
+  "accounts": {
+    "status": 503,
+    "code": "ACCOUNTS_NOT_CONFIGURED",
+    "error": "Accounts are not connected yet. Email sign-in and saved preferences will be available after setup."
+  },
+  "totals": {
+    "absent-from-current-catalog": 16,
+    "unassessable-public-identity-missing": 8
+  },
+  "outcomes": [
+    {
+      "competitorId": "0844f012-1641-4cb4-bd91-fc6223d32b03",
+      "retailer": "homedepot",
+      "title": "40V HP Brushless EZClean 600 PSI 0.7 GPM Cold Water Electric Power Cleaner (Tool-Only)",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/40v-hp-brushless-ezclean-600-psi-0-7-gpm-cold-water-electric-b60320ac",
+      "sku": "317622947",
+      "competitorPrice": "64.50",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "dc20b3dd-5c48-4cbb-9ff9-12adcb7b1eec",
+      "retailer": "walmart",
+      "title": "Greenworks Hybrid 60V 3000 PSI at 2.0 GPM Electric Pressure Washer 5128202T",
+      "publicUrl": "https://www.hiddenclearances.com/walmart/deals/greenworks-hybrid-60v-3000-psi-at-2-0-gpm-electric-pressure-9d6fab98",
+      "sku": null,
+      "outcome": "unassessable-public-identity-missing",
+      "locked": true
+    },
+    {
+      "competitorId": "5f1fe33d-f3a7-4e5e-8e9c-0c442ad0ba33",
+      "retailer": "homedepot",
+      "title": "18V Cordless Hybrid Jobsite Fan (Tool Only)",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/18v-cordless-hybrid-jobsite-fan-tool-only-25cc165a",
+      "sku": "319504486",
+      "competitorPrice": "8.90",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "4340103f-3d46-4245-a4dc-4c61fe79d52a",
+      "retailer": "homedepot",
+      "title": "ONE+ 18V Cordless 4 in. Clamp Fan Tools Only (2-Pack)",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/one-18v-cordless-4-in-clamp-fan-tools-only-2-pack-eb02e3be",
+      "sku": "339193778",
+      "competitorPrice": "13.49",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "457f1482-56cf-43c1-87e7-60d5029c74b8",
+      "retailer": "homedepot",
+      "title": "Ashby Park 60 in. White Changing Integrated LED Matte White Indoor Ceiling Fan with Light and Remote Included",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/ashby-park-60-in-white-changing-integrated-led-matte-white-i-8489a897",
+      "sku": "322699755",
+      "competitorPrice": "37.25",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "8d928c78-af47-4263-9960-0c9f4fd15be2",
+      "retailer": "homedepot",
+      "title": "Reliant 36 in. x 80 in. LHIS 3/4 Oval Duchess Deco Glass Wht Primed Fiberglass Prehung Front Door w/Wood Frame & Brkmold",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/reliant-36-in-x-80-in-lhis-3-4-oval-duchess-deco-glass-wht-p-88256ffe",
+      "sku": "315960708",
+      "competitorPrice": "123.75",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "4349c730-1835-4679-b1fb-e880271a73d2",
+      "retailer": "lowes",
+      "title": "J01 Duck Detroit Men's Black Canvas Insulated Work jacket ( S )",
+      "publicUrl": "https://www.hiddenclearances.com/lowes/deals/j01-duck-detroit-men-s-black-canvas-insulated-work-jacket-s-8f48ba1a",
+      "sku": null,
+      "outcome": "unassessable-public-identity-missing",
+      "locked": true
+    },
+    {
+      "competitorId": "f761f8b2-db30-4a7f-8a15-2150439356b8",
+      "retailer": "lowes",
+      "title": "J01 Duck Detroit Men's Black Work jacket ( XL )",
+      "publicUrl": "https://www.hiddenclearances.com/lowes/deals/j01-duck-detroit-men-s-black-work-jacket-xl-558c914c",
+      "sku": null,
+      "outcome": "unassessable-public-identity-missing",
+      "locked": true
+    },
+    {
+      "competitorId": "dc030217-af91-4871-9f40-5e86b1920bcf",
+      "retailer": "lowes",
+      "title": "J01 Duck Detroit Men's Black Work jacket ( L )",
+      "publicUrl": "https://www.hiddenclearances.com/lowes/deals/j01-duck-detroit-men-s-black-work-jacket-l-1bd1f0f8",
+      "sku": null,
+      "outcome": "unassessable-public-identity-missing",
+      "locked": true
+    },
+    {
+      "competitorId": "3bb1a12b-0155-4d0a-bc37-27957a3c5982",
+      "retailer": "lowes",
+      "title": "J01 Duck Detroit Men's Black Work jacket ( M )",
+      "publicUrl": "https://www.hiddenclearances.com/lowes/deals/j01-duck-detroit-men-s-black-work-jacket-m-0b7a7620",
+      "sku": null,
+      "outcome": "unassessable-public-identity-missing",
+      "locked": true
+    },
+    {
+      "competitorId": "7d1f2e82-0eb3-4464-9f74-328a7d988fda",
+      "retailer": "homedepot",
+      "title": "Legacy 36 in. x 80 in. Left-Hand/Inswing 6 Lite Clear Glass White Primed Fiberglass Prehung Front Door with Brickmold",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/legacy-36-in-x-80-in-left-hand-inswing-6-lite-clear-glass-wh-9e56d412",
+      "sku": "315960085",
+      "competitorPrice": "137.00",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "c223ab8f-424b-4102-954c-d071a7876fb4",
+      "retailer": "homedepot",
+      "title": "10 in. 5 Speed Drill Press with EXACTLINE Laser Alignment System",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/10-in-5-speed-drill-press-with-exactline-laser-alignment-sys-8c9468d2",
+      "sku": "205503636",
+      "competitorPrice": "99.50",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "6bbe1550-526c-46eb-aa99-afa42b16fdc6",
+      "retailer": "homedepot",
+      "title": "Everyday Acrylx 60 in. x 30 in. x 72 in. Rectangular Tub Shower Combo Unit with Left Drain in White",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/everyday-acrylx-60-in-x-30-in-x-72-in-rectangular-tub-shower-36e92578",
+      "sku": "300744094",
+      "competitorPrice": "174.75",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "9f63962f-f5a8-4d20-9085-17b5971e6def",
+      "retailer": "homedepot",
+      "title": "FLEXVOLT 60-Volt MAX 20 in. Brushless Cordless Battery Powered Chainsaw and Case (Tool with Case Only)",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/flexvolt-60-volt-max-20-in-brushless-cordless-battery-powere-e080cbf3",
+      "sku": "318483380",
+      "competitorPrice": "199.50",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "0313a59f-1095-4d19-b0fe-4d4af965ba02",
+      "retailer": "walmart",
+      "title": "GoPro HERO12 Black",
+      "publicUrl": "https://www.hiddenclearances.com/walmart/deals/gopro-hero12-black-ca6e3628",
+      "sku": null,
+      "outcome": "unassessable-public-identity-missing",
+      "locked": true
+    },
+    {
+      "competitorId": "04ae6db2-4a1b-4894-94ed-05c400f782bd",
+      "retailer": "costco",
+      "title": "GIANT TETRIS TILT GAME TILT GAME P10",
+      "publicUrl": "https://www.hiddenclearances.com/costco/deals/giant-tetris-tilt-game-tilt-game-p10-3a7bc1e1",
+      "sku": null,
+      "outcome": "unassessable-public-identity-missing",
+      "locked": true
+    },
+    {
+      "competitorId": "2f646234-2b8b-4b13-a23a-62c0ccdd3b7e",
+      "retailer": "homedepot",
+      "title": "20-Volt MAX 8 in. Brushless Cordless Battery Powered Pruning Mini Chainsaw (Tool Only)",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/20-volt-max-8-in-brushless-cordless-battery-powered-pruning-8bc8c466",
+      "sku": "322138735",
+      "competitorPrice": "44.75",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "b7deded7-7258-40e6-b885-7d0cce06475b",
+      "retailer": "homedepot",
+      "title": "Pods Odor Defense Plus Oxi Original Scent Laundry Detergent Tablets (63-Count)",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/pods-odor-defense-plus-oxi-original-scent-laundry-detergent-192b0f07",
+      "sku": "339700353",
+      "competitorPrice": "10.99",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "de089185-7c41-4f0d-8bcd-f4c739763b67",
+      "retailer": "homedepot",
+      "title": "Performance DuoClean PowerFins Lift-Away Bagless Corded HEPA Upright Vacuum Cleaner for All Floors and Carpet in Blue",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/performance-duoclean-powerfins-lift-away-bagless-corded-hepa-251cd15d",
+      "sku": "330229428",
+      "competitorPrice": "87.25",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "a5b95a75-a715-4040-8e8e-b9e3282fff43",
+      "retailer": "homedepot",
+      "title": "3 Ton Super Low / High Lift Floor Jack",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/3-ton-super-low-high-lift-floor-jack-c19e6266",
+      "sku": "335851090",
+      "competitorPrice": "64.75",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "58860e60-dbc5-4bc1-9c91-a283bb0167bb",
+      "retailer": "lowes",
+      "title": "5-Gallon Top Load Stainless steel Water cooler",
+      "publicUrl": "https://www.hiddenclearances.com/lowes/deals/5-gallon-top-load-stainless-steel-water-cooler-7094c596",
+      "sku": null,
+      "outcome": "unassessable-public-identity-missing",
+      "locked": true
+    },
+    {
+      "competitorId": "6b3bd904-8ffa-42a5-ae63-417cd185a59d",
+      "retailer": "homedepot",
+      "title": "Mesha 48 in. x 10 in. Rectangle Satin Nickel Selectable CCT Dimmable LED Flush Mount Ceiling Light 4000 Lumens",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/mesha-48-in-x-10-in-rectangle-satin-nickel-selectable-cct-di-69233f96",
+      "sku": "312427780",
+      "competitorPrice": "28.50",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "87eb3dc5-5d24-4a32-ba25-fa601c9bcfea",
+      "retailer": "homedepot",
+      "title": "100 CFM Turbo Chill Tower Evaporative Space Cooler",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/100-cfm-turbo-chill-tower-evaporative-space-cooler-71a525aa",
+      "sku": "334369361",
+      "competitorPrice": "18.50",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    },
+    {
+      "competitorId": "e9957213-a81f-49d2-a5a7-61b9eb8689fc",
+      "retailer": "homedepot",
+      "title": "TOUGHSYSTEM 2.0 DXL 30 in. 2-Drawer Box",
+      "publicUrl": "https://www.hiddenclearances.com/home-depot/deals/toughsystem-2-0-dxl-30-in-2-drawer-box-d62f4a18",
+      "sku": "331161716",
+      "competitorPrice": "83.00",
+      "locked": false,
+      "outcome": "absent-from-current-catalog",
+      "matchCount": 0,
+      "matches": []
+    }
+  ],
+  "requests": [
+    {
+      "path": "/api/feed?limit=1&sort=newest",
+      "status": 200,
+      "elapsedMs": 1493
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A317622947&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 930
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A319504486&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 1546
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A339193778&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 1656
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A322699755&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 794
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A315960708&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 2916
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A315960085&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 3376
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A205503636&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 3392
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A300744094&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 692
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A318483380&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 713
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A322138735&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 1058
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A339700353&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 990
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A330229428&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 735
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A335851090&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 863
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A312427780&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 2545
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A334369361&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 893
+    },
+    {
+      "path": "/api/feed?q=homedepot%3A331161716&retailer=homedepot&limit=48",
+      "status": 200,
+      "elapsedMs": 703
+    },
+    {
+      "path": "/api/account/session",
+      "status": 503,
+      "elapsedMs": 417
+    }
+  ]
+}

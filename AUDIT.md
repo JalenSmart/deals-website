@@ -142,3 +142,12 @@ Source-ZIP filtering and direct area browsing, superseded postal/GPS guards, req
 ## V24 production cache follow-up
 
 V23's first simultaneous production ZIP reads exposed a short shared-cache wait. Worker logs also showed canceled initiating requests. V24 widens the bounded feed wait and registers complete feed/coupon flights with the Worker lifetime. Six actual-engine and ten shared-lifetime regressions cover slow publication, errors, cleanup and unchanged ownership/expiry guards. See CACHE_AUDIT_V24.md; failed V23 samples remain intact and V24 production evidence is recorded separately.
+
+## V25 competitive audit and shopper recovery
+Prepared September13, 2026. Complete expanded retailer roster and updated feature/speed comparison: COMPETITIVE_AUDIT_V25.md, COMPETITOR_STORES_20260913.md, audit/hidden-clearances-retailers-20260913.json and audit/competitor-coverage-panel-20260913.json. Exact panel queries found16 current-catalog misses among16 publicly identifiable Home Depot items; eight other identities were gated/unassessable. No retailer availability or global coverage percentage is established.
+
+Shipped-candidate fixes:12-second total detail fetch/body deadline, per-attempt cancellation, late-result suppression, exact returned-ID validation, explicit retry and transport-error versus404 wording. Retain current cached detail/history during routine refresh errors. Store-directory Browse now resets all other filters; empty failing sources and retained rows with failed latest checks receive distinct labels. Recovery controls use stacked44px-minimum actions.
+
+Validation:1,161 tests pass (21 new independent hook/component cases), typecheck and production build pass. The standard build helper failed on its Windows npm-path resolution; the unchanged project npm run build succeeded. CUA checked actual320px iframe and1280px desktop widths with no page overflow. Temporary HTTP proxy supplied503/stalled-body/404 responses to the real built app; no fixture was written to a database. A stalled body timed out and the next normal poll recovered to404. Mobile Retry and Browse were operable. Detailed evidence: data/test-v25.log, data/typecheck-v25.log, data/build-v25.log, data/v25-ui-proof.json.
+
+No schema, feed budget, retailer polling schedule, image permission or alert destination changed. Walmart regular-product retention remains designed but not integrated. Publication and post-publish status are recorded separately; the broader goal remains active.
