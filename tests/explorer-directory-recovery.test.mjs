@@ -68,6 +68,25 @@ test('Temporary detail failure has its own headline and a working retry action, 
   find(modal,node=>node.type==='button'&&textOf(node)==='Retry check').props.onClick();assert.equal(retries,1);
   h.setDetail({deal:null,history:null,loading:true,error:'',retry(){}});assert.ok(find(h.view,node=>node.type==='Modal'&&node.props.title==='Checking offer'));assert.equal(find(h.view,node=>node.type==='Modal'&&node.props.title==='Unable to check offer'),undefined);h.unmount();
 });
+
+test('Main store navigation opens the searchable directory without switching the active retailer',()=>{
+  const h=explorer('https://example.test/?retailer=amazon&deal=amazon%3AA');
+  find(h.view,node=>node.type==='button'&&textOf(node).includes('Browse all stores')).props.onClick();h.render();
+  assert.ok(find(h.view,node=>node.type==='StoreDirectory'));assert.equal(new URL(h.b.location.href).searchParams.get('retailer'),'amazon');
+  assert.equal(new URL(h.b.location.href).searchParams.get('deal'),'amazon:A');h.unmount();
+});
+
+test('Collapsed-filter chips remove only the selected constraint and preserve the offer link',()=>{
+  const h=explorer('https://example.test/?q=OLED&retailer=amazon&condition=used&maxPrice=100&priceContext=source-location&sourceZip=01001&includeCoupons=false&deal=amazon%3AA');
+  assert.equal(find(h.view,node=>node.props?.className==='expanded-filters'),undefined);
+  assert.ok(find(h.view,node=>node.props?.['aria-label']==='Active filters'));
+  find(h.view,node=>node.props?.['aria-label']==='Remove filter: Used / Like New').props.onClick();h.render();
+  let params=new URL(h.b.location.href).searchParams;assert.equal(params.has('condition'),false);
+  for(const [key,value] of Object.entries({q:'OLED',retailer:'amazon',maxPrice:'100',sourceZip:'01001',priceContext:'source-location',includeCoupons:'false',deal:'amazon:A'}))assert.equal(params.get(key),value,key);
+  find(h.view,node=>node.type==='button'&&textOf(node)==='Clear all').props.onClick();h.render();
+  params=new URL(h.b.location.href).searchParams;assert.deepEqual([...params.entries()],[['deal','amazon:A']]);
+  assert.equal(find(h.view,node=>node.props?.['aria-label']==='Active filters'),undefined);h.unmount();
+});
 test('Confirmed absence uses the unavailable explanation, and Browse closes the deep link while preserving filters',()=>{
   const h=explorer('https://example.test/?deal=amazon%3AA&retailer=amazon',{deal:null,history:null,loading:false,error:'',retry(){throw Error('Should not retry');}});
   const modal=find(h.view,node=>node.type==='Modal'&&node.props.title==='Offer unavailable');assert.ok(modal);assert.match(textOf(modal),/not available in the current feed/);assert.equal(find(modal,node=>node.type==='button'&&textOf(node)==='Retry check'),undefined);

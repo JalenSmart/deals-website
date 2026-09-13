@@ -3,7 +3,7 @@ import {parseWalmartProduct} from './cart-state';
 import type {CartItem} from './cart-engine';
 import type {AddonEstimate} from './addon-estimates';
 export type AddonDraft={title:string;price:string;quantity:string;product:string};
-export type AddonPreset={token:string;item:CartItem;productUrl:string;validUntil:number};
+export type AddonPreset={token:string;item:CartItem;productUrl:string;validUntil:number;checkedAt?:string};
 export function addonMoney(value:string):number|null{
   if(value==='')return null;
   if(!/^(?:0|[1-9]\d{0,6})(?:\.\d{1,2})?$/.test(value))throw new Error('Enter dollars with up to two decimal places.');

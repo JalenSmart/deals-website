@@ -13,6 +13,7 @@ const state=await get('cart-state'),selection=await get('product-selection'),con
 const modules={'../lib/cart-state':state,'../lib/product-selection':selection};
 for(const name of ['cart-offers','shopping-list-import','source-offer-retention'])modules['../lib/'+name]=await import(pathToFileURL(path.join(site,'lib',name+'.ts')).href);
 modules['../lib/cart-edit']=await get('cart-edit');
+modules['../lib/addon-provenance']=await get('addon-provenance');
 const NOW=Date.parse('2026-09-13T12:00:00Z'),id='wm1_'+'a'.repeat(64),q={condition:'used',membershipRequired:true,priceContext:'source-location',sourceLocation:{postalCode:'01001',city:'Agawam',state:'MA',storeId:'100'}};
 const observed=()=>({id,retailerId:'walmart',itemId:'123',sellerId:'seller-A',sellerName:'Example seller',variantId:'blue',listingOfferId:'offer-A',title:'Example television',productUrl:'https://www.walmart.com/ip/123',priceCents:5000,originalPriceCents:7000,currency:'USD',availability:'unknown',checkedAt:new Date(NOW-1000).toISOString(),validUntil:NOW+60000,...q});
 function compile(file,deps={},globals={}){const code=ts.transpileModule(fs.readFileSync(path.join(source,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;const exports={};Function('require','exports',...Object.keys(globals),code)(key=>key==='react/jsx-runtime'?shared.jsxRuntime:Object.hasOwn(deps,key)?deps[key]:(()=>{throw new Error('Unmapped '+key);})(),exports,...Object.values(globals));return exports;}

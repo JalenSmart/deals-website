@@ -1,0 +1,686 @@
+{
+  "source": "https://www.hiddenclearances.com/deals",
+  "observedAt": "2026-09-13T16:49:59.093Z",
+  "method": "Root ordinary browser: expanded More retailers; complete ordered membership supplied to read-only audit agent. Only Amazon, Woot and Samsung displayed counts were supplied.",
+  "primaryChips": [
+    {
+      "label": "Home Depot",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Lowe's",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Walmart",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Costco",
+      "count": null,
+      "sourceOptionId": null
+    }
+  ],
+  "moreRetailerOptions": [
+    {
+      "label": "Amazon",
+      "count": 491,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Woot",
+      "count": 172,
+      "sourceOptionId": null
+    },
+    {
+      "label": "App",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Kohls",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Dickssportinggoods",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Secretclearances",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Simon",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Cashinstyle",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Macys",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Wayfair",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Academy",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Rakuten",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Samsclub",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Samsung",
+      "count": 11,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Target",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Best Buy",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Nike",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Topcashback",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Michaelkors",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Inflcm",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Morningsave",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Pricewised",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Sjv",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Adidas",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Footlocker",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Kohl S",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Qvc",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Shopback",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Ae",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Howl",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Jomashop",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Zappos",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Coach",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Crocs",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Ebay",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Finishline",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Katespadeoutlet",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Mattressfirm",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Merrell",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Revolve",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Shop",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Tractorsupply",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Underarmour",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Urbanoutfitters",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Victoriassecret",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Walgreens",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "7tiv",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Acehardware",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Amazon Business",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Backcountry",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Beatbot",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Capitaloneshopping",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Columbia",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Cvs",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Dominos",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Fanatics",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Gap",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Groupon",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Hsn",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Images Na",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Inboxdollars",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Jcrew",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Macy S",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Onepay",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Pricedmy",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Refs",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Shopbop",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Stanley1913",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Tillys",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Wonder",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "32degrees",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Aeropostale",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Aldi",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Aliexpress",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Asos",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Atomtickets",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Auth",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Bestbuycreators",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Blackboxdeals",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Boostmobile",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Carlsjr",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Chick-fil-a",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Childrensplace",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Doordash",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Elpolloloco",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Ethika",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Flipper",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Gapfactory",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Gemini",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Gemsloot",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Heineken",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Hp",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Iherb",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Instacart",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Jcpenney",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Jdsports",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Join",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Journeys",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Klarna",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Kyliecosmetics",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Lanebryant",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Loungefly",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Metrobyt Mobile",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Nordstrom",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Officedepot",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Oken",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Oofos",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Pipingrock",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Pxf",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Rei",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Ring",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Sharkninja",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Shippo",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Sodastream",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Sperry",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Spirithalloween",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Staples",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Start",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Steampowered",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Szzl",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Temu",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Tiktok",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Tomthumb",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Trendingfindz",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Trulyfree",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Try",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Ugg",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Ulta",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Waterdropfilter",
+      "count": null,
+      "sourceOptionId": null
+    },
+    {
+      "label": "Wrangler",
+      "count": null,
+      "sourceOptionId": null
+    }
+  ],
+  "optionCount": 130,
+  "totalVisibleStoreChoices": 134,
+  "notes": [
+    "Null count means not captured in this observation; do not replace it with an earlier count.",
+    "Store choices include aliases, reward services, intermediaries and unresolved labels.",
+    "No option API IDs or individual filter URLs were captured."
+  ]
+}
