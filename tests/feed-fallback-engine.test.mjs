@@ -9,7 +9,8 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const require=createRequire(root+'/package.json'),ts=require('typescript');
 const compile=path=>ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
 const code=compile(new URL('../lib/feed.ts',import.meta.url));
-const engineExports={};vm.runInNewContext(compile(root+'/lib/feed-query.ts'),{exports:engineExports,Date,URLSearchParams,Buffer,atob,btoa,TypeError});
+const searchExports={};vm.runInNewContext(compile(root+'/lib/product-search.ts'),{exports:searchExports,URL});
+const engineExports={};vm.runInNewContext(compile(root+'/lib/feed-query.ts'),{exports:engineExports,require:key=>{if(key==='./product-search')return searchExports;throw Error('Unexpected import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
 const start=Date.parse('2026-09-13T07:00:00Z'),at=n=>new Date(start+n).toISOString();
 function harness(){
  let now=start,rev='rev-a',builds=0;const records=new Map(),locks=new Map();
@@ -24,7 +25,7 @@ function harness(){
   './coupons':{bestCouponPlan:(d,time)=>d.id==='coupon'&&time<start+11000?{price:5,savings:5,requirements:[],promotions:[]}:null},
   './feed-codec':{encodeSnapshot:async value=>value,decodeSnapshot:async value=>value},
  };vm.runInNewContext(code,{exports,require:key=>dependencies[key],Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout,clearTimeout});return exports;}
- return {instance,get builds(){return builds;},advance:ms=>now+=ms,contend:()=>locks.set('feed-v1:build:'+rev+':'+Math.floor(now/10000),'foreign'),rev:value=>rev=value};
+ return {instance,get builds(){return builds;},advance:ms=>now+=ms,contend:()=>locks.set('feed-v2:build:'+rev+':'+Math.floor(now/10000),'foreign'),rev:value=>rev=value};
 }
 const query=s=>new URLSearchParams(s);
 

@@ -135,3 +135,11 @@ Continue the existing active goal after this release. Product/store-specific cle
 ## V19 follow-up — September 13, 09:45 UTC
 
 The live V18 coupon path passed simultaneous requests, but a feed waiter still returned 503. V19 increases its bounded shared wait and adds expired-owner phase checks without weakening source expiry or cursor identity. It also corrects insulated drinkware categories, adds factual help/data/affiliate pages, and serves the existing licensed fonts locally. All 907 tests, TypeScript and build pass; mobile/desktop browser checks and nine local page/font/license responses pass. Deployment evidence is recorded separately after publishing. Continue local product/store evidence, approved catalog access and connected account/alert work; the broader goal remains active.
+
+## V20 competitor audit follow-through
+
+- Fresh full public Hidden Clearances in-store traversal: 209 unique posts at 10:01:14Z, comprising 139 Home Depot, 37 Lowe’s, 24 Walmart and 9 Costco. Counts, posting ages and marketing claims do not establish retailer detection latency or local stock accuracy.
+- Implemented exact existing-product search and complete filter links; preserve passive reads and source budget/backoff. Validate against recorded identity, not a bare merchant name.
+- Next priorities: Walmart add-on cost comparison; structured reviewed local/editorial observations; working Lowe’s/Target and condition-specific source connections; persisted verified alerts once services are available. Keep any needed account/provider connection explicit.
+- Add per-target successful revisit age, queue/commit/feed timing and a reviewed comparable-offer coverage panel before claiming scan superiority or near-total coverage.
+- Detailed current comparison: COMPETITIVE_AUDIT_V20.md and COMPETITOR_SPEED_AUDIT.md. Goal remains active; accounts, notifications, local stock and universal coverage remain incomplete.

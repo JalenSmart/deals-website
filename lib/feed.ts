@@ -7,7 +7,7 @@ import {createFeedEngine,cursorSnapshotId,type PreparedCatalog} from "./feed-que
 import {encodeSnapshot,decodeSnapshot,type EncodedSnapshot} from "./feed-codec";
 
 // Version both the stored representation and cursor ordering when either changes.
-const FORMAT="feed-v1";
+const FORMAT="feed-v2";
 const SHARED_WAIT_MS=2500;
 const MAX_LOCAL_FLIGHTS=4;
 const MAX_CONTENTION_AGE_MS=15000;

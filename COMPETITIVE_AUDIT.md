@@ -1,3 +1,5 @@
+> Current comparison and remaining priorities: [September 13 / V20 audit](COMPETITIVE_AUDIT_V20.md). The observations below are historical; many of their proposed UI features have since shipped.
+
 # Hidden Clearances comparison and implementation audit
 
 ## Current findings and delivery status

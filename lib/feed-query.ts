@@ -1,3 +1,4 @@
+import {productSearchKeys,productSearchNeedle} from './product-search';
 export type Sort = 'best' | 'newest' | 'discount' | 'savings' | 'price' | 'price-desc' | 'ending-soon';
 export type Condition = 'new' | 'used' | 'open-box' | 'refurbished' | 'unknown';
 export type Promotion = {id:string;code:string|null;label:string;type:'percent'|'amount';value:number;requirements:string[];stackWith:string[];expiresAt?:string;applicationOrder?:number};
@@ -9,7 +10,7 @@ export type Deal = {
   priceChangedAt?:string;imageFallbacks?:string[];membershipRequired?:boolean;
   priceContext?:'source-location'|'warehouse-advertised'|'online-advertised';
   sourceLocation?:{postalCode?:string;city?:string;state?:string;storeId?:string};
-  promotions?:Promotion[];
+  promotions?:Promotion[];productIdentity?:{itemId:string;sellerId?:string;variantId?:string;offerId?:string};
 };
 export type SourceStatus = {id:string;name:string;state:'live'|'error'|'needs-key'|'pending';count:number;checkedAt:string|null;lastSuccess?:string;message:string;durationMs?:number};
 export type Catalog = {deals:readonly Deal[];sources:readonly SourceStatus[];updatedAt:string;scanning:boolean;storage?:string};
@@ -29,7 +30,7 @@ export type FeedSummary = {
   sources:readonly SourceStatus[];updatedAt:string;scanning:boolean;
 };
 type CouponStage = {from:number;coupon:Readonly<CouponSummary>|null};
-type PreparedRow = {deal:Readonly<ListingDeal>;coupon:Readonly<CouponSummary>|null;couponStages:readonly CouponStage[];couponText:string|null;couponTextUntil:number;postalCode:string|null;validUntil:number;index:number};
+type PreparedRow = {deal:Readonly<ListingDeal>;searchKeys?:readonly string[];coupon:Readonly<CouponSummary>|null;couponStages:readonly CouponStage[];couponText:string|null;couponTextUntil:number;postalCode:string|null;validUntil:number;index:number};
 export type PreparedCatalog = {
   revision:string;asOf:number;expiresAt:number;rows:readonly PreparedRow[];summary:Readonly<FeedSummary>;
 };
@@ -152,7 +153,7 @@ export function createFeedEngine({categoryIds,bestCouponPlan}:Dependencies){
         firstSeen:deal.firstSeen,lastChecked:deal.lastChecked,endsAt:deal.endsAt,
         ...(deal.priceChangedAt?{priceChangedAt:deal.priceChangedAt}:{}),...(deal.membershipRequired?{membershipRequired:true}:{}),...(deal.priceContext?{priceContext:deal.priceContext}:{})};
       const postalCode=/^\d{5}$/.test(deal.sourceLocation?.postalCode||'')?deal.sourceLocation!.postalCode!:null;
-      rows.push(Object.freeze({deal:Object.freeze(d),coupon,couponStages,couponText:deal.coupon,couponTextUntil:Math.min(expiresAt,...promotionEnds),postalCode,validUntil:Math.min(expiresAt,end,storageEnd),index:rows.length}));
+      rows.push(Object.freeze({deal:Object.freeze(d),searchKeys:productSearchKeys(deal),coupon,couponStages,couponText:deal.coupon,couponTextUntil:Math.min(expiresAt,...promotionEnds),postalCode,validUntil:Math.min(expiresAt,end,storageEnd),index:rows.length}));
       counts.set(deal.category,(counts.get(deal.category)||0)+1);sources.set(deal.source,(sources.get(deal.source)||0)+1);
       if(postalCode)zips.set(postalCode,(zips.get(postalCode)||0)+1);
       const store=stores.get(deal.retailerId);if(store)store.count++;else stores.set(deal.retailerId,{id:deal.retailerId,name:deal.retailer,count:1});
@@ -166,11 +167,11 @@ export function createFeedEngine({categoryIds,bestCouponPlan}:Dependencies){
 
   function createQuerySnapshot(prepared:PreparedCatalog,rawQuery:unknown,{id,personalize}:{id:string;personalize?:Personalize}):QuerySnapshot{
     if(!tokenId(id))fail('A unique query snapshot ID is required');
-    const query=Object.freeze(normalizeQuery(rawQuery));const needle=query.query.toLowerCase();
+    const query=Object.freeze(normalizeQuery(rawQuery));const needle=query.query.toLowerCase(),productNeedle=productSearchNeedle(query.query);
     const rows:ScoredRow[]=[];
     for(const row of prepared.rows){
       const d=row.deal;
-      if(query.category!=='all'&&d.category!==query.category||query.retailer!=='all'&&d.retailerId!==query.retailer||query.condition!=='all'&&d.condition!==query.condition||!`${d.title} ${d.retailer}`.toLowerCase().includes(needle))continue;
+      if(query.category!=='all'&&d.category!==query.category||query.retailer!=='all'&&d.retailerId!==query.retailer||query.condition!=='all'&&d.condition!==query.condition||(!`${d.title} ${d.retailer}`.toLowerCase().includes(needle)&&!productNeedle.some(key=>row.searchKeys?.includes(key))))continue;
       const scored=pricedRow(row,query,prepared.asOf,prepared.asOf);if(!priceMatches(scored,query))continue;rows.push(scored);
     }
     rows.sort((a,b)=>query.sort==='newest'?observed(b.priced)-observed(a.priced):query.sort==='discount'?(b.priced.discount??-1)-(a.priced.discount??-1):query.sort==='price'?a.priced.price-b.priced.price:query.sort==='price-desc'?b.priced.price-a.priced.price:query.sort==='ending-soon'?offerEnd(a.priced)-offerEnd(b.priced):query.sort==='savings'?saving(b.priced)-saving(a.priced):b.score-a.score);
