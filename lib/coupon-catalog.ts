@@ -1,3 +1,4 @@
+import {validProductIdentity} from './product-identity.js';
 import type { Deal } from './catalog';
 import { discoverPromotions } from './coupons';
 
@@ -90,6 +91,7 @@ function validateNow(now: number): void {
 function validProjectedRow(row: CouponCandidateRow): boolean {
   return !!row && typeof row === 'object' && boundedText(row.id, 4_000) && identity(row.candidateId) && identity(row.dealId)
     && retailerId(row.source) && retailerId(row.retailerId) && boundedText(row.retailer, 100) && boundedText(row.title, 1_000)
+    && (row.productIdentity === undefined || validProductIdentity(row.productIdentity))
     && retailerId(row.category) && boundedText(row.label, 500) && validCode(row.code)
     && Number.isFinite(row.price) && row.price >= 0 && row.price < 1_000_000 && typeof row.currency === 'string' && /^[A-Z]{3}$/.test(row.currency)
     && Array.isArray(row.requirements) && row.requirements.length <= 11 && row.requirements.every(value => boundedText(value, 400))
@@ -194,7 +196,8 @@ export function projectCouponCandidates(deals: readonly Deal[], options: CouponP
       const id = `${encodeURIComponent(deal.id)}:${entry.origin}:${encodeURIComponent(entry.id)}`;
       if (rowIds.has(id)) continue;
       rowIds.add(id);
-      const productIdentity=deal.productIdentity&&/^[1-9]\d{0,19}$/.test(deal.productIdentity.itemId)?{itemId:deal.productIdentity.itemId,...(deal.productIdentity.sellerId&&/^[A-Za-z0-9-]{1,80}$/.test(deal.productIdentity.sellerId)?{sellerId:deal.productIdentity.sellerId}:{})}:undefined;
+      const productIdentity=validProductIdentity(deal.productIdentity)&&/^[1-9]\d{0,19}$/.test(deal.productIdentity!.itemId)?{...deal.productIdentity!}:undefined;
+      if(deal.productIdentity!==undefined&&!productIdentity)continue;
       output.push({ id, candidateId: entry.id, dealId: deal.id, source: deal.source, retailerId: deal.retailerId, retailer: deal.retailer, title: deal.title, category: deal.category, price: deal.price, currency: deal.currency, checkedAt: new Date(millis(deal.lastChecked)).toISOString(), expiresAt: sourceExpiry === Infinity ? null : new Date(sourceExpiry).toISOString(), validUntil, code: entry.code, label: entry.label, requirements: [...new Set([GENERIC_REQUIREMENT, ...entry.requirements])], scope: 'deal', evidence: 'needs-verification', origin: entry.origin, offerType: entry.offerType, value: entry.value, additionalSavingCents: entry.additionalSavingCents ?? null, sourceLabel: entry.sourceLabel ?? null,...(productIdentity?{productIdentity}:{}) });
       if (output.length > MAX_COUPON_ROWS) throw new RangeError('Coupon projection exceeds bounds');
     }

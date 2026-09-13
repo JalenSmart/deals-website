@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import vm from 'node:vm';
+import * as productIdentity from '../lib/product-identity.js';
 const site=fileURLToPath(new URL('../',import.meta.url));
 const require=createRequire(site+'/package.json'),ts=require('typescript');
 const compiled={};for(const name of ['coupons','coupon-catalog','coupon-feed'])compiled[name]=ts.transpileModule(await readFile(`${site}/lib/${name}.ts`,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
@@ -14,7 +15,7 @@ function isolate(s){
  const modules={};class Clock extends Date{static now(){return s.clock;}}
  const globals={Date:Clock,URLSearchParams,crypto,console};
  const run=(name,deps)=>{const exports={};vm.runInNewContext(compiled[name],{...globals,exports,require:key=>{if(!(key in deps))throw Error(key);return deps[key];}});return exports;};
- modules.coupons=run('coupons',{});modules.catalog=run('coupon-catalog',{'./coupons':modules.coupons});
+ modules.coupons=run('coupons',{});modules.catalog=run('coupon-catalog',{'./coupons':modules.coupons,'./product-identity.js':productIdentity});
  const storage={
   readDeals:async()=>{s.counts.read++;await s.beforeRead?.();if(s.readError)throw s.readError;return structuredClone(s.deals);},
   getRecord:async key=>{s.counts.get++;s.reads.push(key);const record=s.records.get(key);return record&&record.expiresAt>s.clock?structuredClone(record.value):null;},
@@ -61,7 +62,7 @@ test('Malformed input fails before revision or storage IO, including forbidden c
  }
 });
 test('Contended build does not duplicate catalog work or release another owner lock',async()=>{
- const s=shared();const key=`coupon-feed-v1:${Math.floor(epoch/30000)}:revision-a:build`;s.locks.set(key,{owner:'other',until:epoch+20000});
+ const s=shared();const key=`coupon-feed-v2:${Math.floor(epoch/30000)}:revision-a:build`;s.locks.set(key,{owner:'other',until:epoch+20000});
  await assert.rejects(isolate(s)(''),/refreshing/);assert.equal(s.counts.read,0);assert.equal(s.counts.release,0);assert.equal(s.locks.get(key).owner,'other');
 });
 test('Failed read releases its lease, does not cache failure, and can recover',async()=>{

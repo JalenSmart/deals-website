@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {reconcileSourceOffers} from '../lib/source-offer-retention';
+import {evaluateCart,type CartOffer} from '../lib/cart-engine';
+const now=Date.parse('2026-09-13T12:00:00Z');
+const offer=(amountCents=500,variantId='blue'):CartOffer=>({id:'selected',title:'Extra saving',kind:'amount',mechanism:'other',amountCents,scope:{kind:'items',itemIds:['123']},sellerId:'seller-A',variantId,listingOfferId:'offer-A',channel:'any',verified:false,expiresAt:null,sourceUrl:'https://www.walmart.com/ip/123'});
+const old=()=>[{offer:offer(),validUntil:now+30000}];
+const amount=(selected:CartOffer)=>evaluateCart({items:[{key:'one',title:'Blue item',quantity:1,itemId:'123',sellerId:'seller-A',variantId:'blue',listingOfferId:'offer-A',unitPriceCents:2698}],offers:[selected],shopper:{channel:'shipping',beforeCharges:{shippingCents:null,taxCents:null,feesCents:null}},now:new Date(now).toISOString()}).offerAssessments[0].potentialSavingCents;
+test('Accepted response refreshes retained selected amount so next page cannot restore stale math',()=>{const revised=offer(100);const saved=reconcileSourceOffers(old(),[{id:revised.id,validUntil:now+60000}],new Map([[revised.id,revised]]),now+1000,false);const anotherPage=reconcileSourceOffers(saved,[],new Map(),now+2000,false);assert.equal(amount(anotherPage[0].offer),100);assert.equal(anotherPage[0].validUntil,now+30000);});
+test('Revised variant is retained and cannot revert into an eligible old variant after changing pages',()=>{const revised=offer(500,'red');const saved=reconcileSourceOffers(old(),[{id:revised.id,validUntil:now+60000}],new Map([[revised.id,revised]]),now+1000,false);const anotherPage=reconcileSourceOffers(saved,[],new Map(),now+2000,false);assert.equal(amount(anotherPage[0].offer),null);});
+test('Complete fresh empty result removes known absent selections',()=>{assert.deepEqual(reconcileSourceOffers(old(),[],new Map(),now+1000,true),[]);});
+test('Partial page does not infer withdrawal for an unseen selected coupon',()=>{assert.equal(reconcileSourceOffers(old(),[],new Map(),now+1000,false).length,1);});
+test('Present coupon becoming text-only removes its formerly modeled amount even on a partial page',()=>{assert.deepEqual(reconcileSourceOffers(old(),[{id:'selected',validUntil:now+60000}],new Map(),now+1000,false),[]);});
+test('New shorter deadline takes effect while a longer deadline never extends saved lifetime',()=>{const revised=offer(100);const map=new Map([['selected',revised]]);assert.equal(reconcileSourceOffers(old(),[{id:'selected',validUntil:now+5000}],map,now+1000,false)[0].validUntil,now+5000);assert.equal(reconcileSourceOffers(old(),[{id:'selected',validUntil:now+60000}],map,now+1000,false)[0].validUntil,now+30000);});
+test('Expired saved selection cannot revive when returned on another page',()=>{assert.deepEqual(reconcileSourceOffers(old(),[{id:'selected',validUntil:now+90000}],new Map([['selected',offer()]]),now+30000,false),[]);});

@@ -11,5 +11,7 @@ export function cartOfferFromCandidate(row:CouponCandidateRow,now:number):CartOf
   return {id:row.id,title:row.label.slice(0,500),kind:percent!==null?'percent':'amount',mechanism:'other',scope:{kind:'items',itemIds:[itemId]},
     ...(percent!==null?{percentBps:percent}:{amountCents:amount!}),maximumEligibleQuantity:1,
     ...(row.productIdentity?.sellerId?{sellerId:row.productIdentity.sellerId}:{}),
+    ...(row.productIdentity?.variantId?{variantId:row.productIdentity.variantId}:{}),
+    ...(row.productIdentity?.offerId?{listingOfferId:row.productIdentity.offerId}:{}),
     channel:'any',expiresAt:row.expiresAt,verified:false,sourceUrl:`https://www.walmart.com/ip/${itemId}`};
 }

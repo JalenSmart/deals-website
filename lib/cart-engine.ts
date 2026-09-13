@@ -1,8 +1,9 @@
+import {cartIdentityMatch} from './cart-identity';
 export type Channel = 'shipping' | 'pickup' | 'delivery' | 'in_store';
 export type CartItem = {
   key: string; title: string; itemId?: string; quantity: number;
   unitPriceCents: number | null; priceVerified?: boolean;
-  sellerId?: string;
+  sellerId?: string; variantId?: string; listingOfferId?: string;
 };
 export type CartOffer = {
   id: string; title: string;
@@ -12,7 +13,7 @@ export type CartOffer = {
   amountCents?: number; percentBps?: number;
   minimumSpendCents?: number; minimumQuantity?: number;
   maximumSavingCents?: number; maximumEligibleQuantity?: number;
-  channel: Channel | 'any'; sellerId?: string;
+  channel: Channel | 'any'; sellerId?: string; variantId?: string; listingOfferId?: string;
   requiresClip?: boolean; requiresAccountEligibility?: boolean;
   expiresAt: string | null;
   verified: boolean; sourceUrl?: string;
@@ -103,7 +104,7 @@ function validate(input: CartInput) {
   for (const item of input.items) {
     text(item.key, 'Item key required'); text(item.title, 'Item title required', 500);
     if (item.itemId !== undefined && (typeof item.itemId !== 'string' || !/^[1-9]\d{0,19}$/.test(item.itemId))) fail('Invalid numeric Walmart item ID');
-    if (item.sellerId !== undefined) text(item.sellerId, 'Invalid seller ID');
+    for (const field of ['sellerId','variantId','listingOfferId'] as const) if (item[field] !== undefined) text(item[field], `Invalid item ${field}`);
     integer(item.quantity, 1, 99, 'Quantity must be 1–99');
     money(item.unitPriceCents, 'Price must be integer cents or null', true);
     if (item.priceVerified !== undefined && typeof item.priceVerified !== 'boolean') fail('Invalid price verification');
@@ -130,7 +131,7 @@ function validate(input: CartInput) {
     for (const flag of [offer.requiresClip, offer.requiresAccountEligibility]) if (flag !== undefined && typeof flag !== 'boolean') fail('Invalid eligibility flag');
     if (offer.expiresAt !== null && (typeof offer.expiresAt !== 'string' || !Number.isFinite(Date.parse(offer.expiresAt)) || !/T.*(?:Z|[+-]\d\d:\d\d)$/.test(offer.expiresAt))) fail('Invalid offer expiry');
     if (offer.sourceUrl !== undefined && (typeof offer.sourceUrl !== 'string' || offer.sourceUrl.length > 2048)) fail('Invalid source URL');
-    if (offer.sellerId !== undefined) text(offer.sellerId, 'Invalid offer seller ID');
+    for (const field of ['sellerId','variantId','listingOfferId'] as const) if (offer[field] !== undefined) text(offer[field], `Invalid offer ${field}`);
     for (const key of ['minimumSpendCents', 'maximumSavingCents'] as const) if (offer[key] !== undefined) money(offer[key], `Invalid ${key}`);
     for (const key of ['minimumQuantity', 'maximumEligibleQuantity'] as const) if (offer[key] !== undefined) integer(offer[key], 1, 4950, `Invalid ${key}`);
     if (offer.allowedWith !== undefined) stringList(offer.allowedWith, 9, 'Invalid combination list');
@@ -139,9 +140,9 @@ function validate(input: CartInput) {
   return now;
 }
 
-type Unit = { itemKey: string; itemId?: string; sellerId?: string; cents: number; index: number };
+type Unit = { itemKey: string; itemId?: string; sellerId?: string; variantId?: string; listingOfferId?: string; cents: number; index: number };
 function eligibleUnits(offer: CartOffer, units: Unit[]) {
-  return units.filter(unit => (offer.scope.kind === 'cart' || (!!unit.itemId && offer.scope.itemIds.includes(unit.itemId))) && (!offer.sellerId || unit.sellerId === offer.sellerId));
+  return units.filter(unit => (offer.scope.kind === 'cart' || (!!unit.itemId && offer.scope.itemIds.includes(unit.itemId))) && cartIdentityMatch(unit, offer) === 'match');
 }
 function cappedUnits(offer: CartOffer, units: Unit[]) {
   const cap = offer.mechanism === 'paper_manufacturer' ? 1 : (offer.maximumEligibleQuantity ?? units.length);
@@ -155,19 +156,25 @@ function assessment(offer: CartOffer, units: Unit[], input: CartInput, now: numb
   const reasons: string[] = [], missing: string[] = [];
   const eligible = eligibleUnits(offer, units);
   const matchingLines = input.items.filter(item => offer.scope.kind === 'cart' || (!!item.itemId && offer.scope.itemIds.includes(item.itemId)));
-  const sellerCandidateLines = matchingLines.filter(item => !offer.sellerId || item.sellerId === undefined || item.sellerId === offer.sellerId);
-  const incomplete = sellerCandidateLines.some(item => item.unitPriceCents === null);
-  const unknownSeller = !!offer.sellerId && matchingLines.some(item => item.sellerId === undefined);
+  const identityCandidateLines = matchingLines.filter(item => cartIdentityMatch(item, offer) !== 'mismatch');
+  const incomplete = identityCandidateLines.some(item => item.unitPriceCents === null);
+  const unknownIdentity = identityCandidateLines.some(item => cartIdentityMatch(item, offer) === 'unknown');
   if (offer.channel !== 'any' && offer.channel !== input.shopper.channel) reasons.push('Offer uses a different fulfillment channel.');
   if (offer.mechanism === 'paper_manufacturer' && input.shopper.channel !== 'in_store') reasons.push('Paper manufacturer coupons are in-store only.');
   if (offer.expiresAt !== null && Date.parse(offer.expiresAt) <= now) reasons.push('Offer has expired.');
   if (!matchingLines.length) reasons.push('No exact eligible items in the basket.');
-  if (unknownSeller) missing.push('Confirm the exact eligible seller.');
-  if (offer.sellerId && matchingLines.length && matchingLines.every(item => item.sellerId !== undefined && item.sellerId !== offer.sellerId)) reasons.push('The basket seller does not match this offer.');
+  for (const [field,label] of [['sellerId','seller'],['variantId','variant'],['listingOfferId','listing offer']] as const) {
+    if (offer[field] !== undefined && identityCandidateLines.some(item => item[field] === undefined)) missing.push(`Confirm the exact eligible ${label}.`);
+  }
+  if (matchingLines.length && !identityCandidateLines.length) {
+    const conflict = (['sellerId','variantId','listingOfferId'] as const).find(field => offer[field] !== undefined && matchingLines.every(item => item[field] !== undefined && item[field] !== offer[field]));
+    const label = conflict === 'sellerId' ? 'seller' : conflict === 'variantId' ? 'variant' : conflict === 'listingOfferId' ? 'listing offer' : 'seller, variant or listing offer';
+    reasons.push(`The basket ${label} does not match this offer.`);
+  }
   if (incomplete) missing.push('Enter the eligible item prices.');
-  if (!incomplete && !unknownSeller && eligible.length < (offer.minimumQuantity ?? 1)) reasons.push('Eligible quantity is below the offer minimum.');
+  if (!incomplete && !unknownIdentity && eligible.length < (offer.minimumQuantity ?? 1)) reasons.push('Eligible quantity is below the offer minimum.');
   const subtotal = eligible.reduce((total, unit) => total + unit.cents, 0);
-  if (!incomplete && !unknownSeller && subtotal < (offer.minimumSpendCents ?? 0)) reasons.push('Eligible merchandise is below the offer minimum; fees and tax do not count.');
+  if (!incomplete && !unknownIdentity && subtotal < (offer.minimumSpendCents ?? 0)) reasons.push('Eligible merchandise is below the offer minimum; fees and tax do not count.');
   if (!offer.verified) missing.push('Verify the offer and its exact rules.');
   if (!validSource(offer.sourceUrl)) missing.push('Supply a valid HTTPS offer source.');
   if (offer.expiresAt === null) missing.push('Confirm an offer expiry.');
@@ -175,7 +182,7 @@ function assessment(offer: CartOffer, units: Unit[], input: CartInput, now: numb
   if (offer.requiresAccountEligibility && !input.shopper.eligibleOfferIds?.includes(offer.id)) missing.push('Confirm account eligibility.');
   if (offer.mechanism === 'manufacturer_cash' && !input.shopper.eligibleOfferIds?.includes(offer.id)) missing.push('Confirm this account can earn the manufacturer offer.');
   if (offer.mechanism === 'manufacturer_cash' && !input.shopper.clippedOfferIds?.includes(offer.id)) missing.push('Claim the manufacturer offer before purchase.');
-  return { id: offer.id, kind: offer.kind, status: reasons.length ? 'ineligible' : missing.length ? 'needs_verification' : 'eligible', requirements: [...new Set([...reasons, ...missing])], potentialSavingCents: reasons.length || incomplete || unknownSeller ? null : reward(offer, cappedUnits(offer, eligible).reduce((total, unit) => total + unit.cents, 0)) };
+  return { id: offer.id, kind: offer.kind, status: reasons.length ? 'ineligible' : missing.length ? 'needs_verification' : 'eligible', requirements: [...new Set([...reasons, ...missing])], potentialSavingCents: reasons.length || incomplete || unknownIdentity ? null : reward(offer, cappedUnits(offer, eligible).reduce((total, unit) => total + unit.cents, 0)) };
 }
 function overlap(a: CartOffer, b: CartOffer, units: Unit[]) {
   const left = new Set(eligibleUnits(a, units).map(unit => unit.index));
@@ -199,7 +206,7 @@ function certainty(payNow: number | null, pricesVerified: boolean, charges: Char
 
 export function evaluateCart(input: CartInput): CartResult {
   const now = validate(input), units: Unit[] = [];
-  for (const item of input.items) if (item.unitPriceCents !== null) for (let i = 0; i < item.quantity; i++) units.push({ itemKey: item.key, itemId: item.itemId, sellerId: item.sellerId, cents: item.unitPriceCents, index: units.length });
+  for (const item of input.items) if (item.unitPriceCents !== null) for (let i = 0; i < item.quantity; i++) units.push({ itemKey: item.key, itemId: item.itemId, sellerId: item.sellerId, variantId: item.variantId, listingOfferId: item.listingOfferId, cents: item.unitPriceCents, index: units.length });
   const knownSubtotalCents = units.reduce((sum, unit) => sum + unit.cents, 0);
   const subtotalCents = input.items.some(item => item.unitPriceCents === null) ? null : knownSubtotalCents;
   const assessments = input.offers.map(offer => assessment(offer, units, input, now));
@@ -284,7 +291,7 @@ export function compareAddon(baseline: CartInput, candidate: CartInput) {
   const additions = candidate.items.filter(item => !baseline.items.some(original => original.key === item.key));
   const unchanged = baseline.items.every(original => {
     const match = candidate.items.find(item => item.key === original.key);
-    return match && match.itemId === original.itemId && match.sellerId === original.sellerId && match.quantity === original.quantity && match.unitPriceCents === original.unitPriceCents;
+    return match && match.itemId === original.itemId && match.sellerId === original.sellerId && match.variantId === original.variantId && match.listingOfferId === original.listingOfferId && match.quantity === original.quantity && match.unitPriceCents === original.unitPriceCents;
   });
   const canonical = (value: unknown): string => {
     if (Array.isArray(value)) return `[${value.map(canonical).sort().join(',')}]`;

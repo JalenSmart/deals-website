@@ -77,6 +77,19 @@ Public catalog reads now return the shared saved catalog without initiating reta
 
 The live browser also exposed three category errors: a TURBRO air conditioner under Beauty and outdoor chair pads/a swimming pool under Tools. Narrow product-phrase rules correct them to Appliances and Garden without brand-wide overrides. Eight regression groups preserve hair care, mouse pads, billiards, AC manuals/games/software and existing category precedence. Existing stored observations are reclassified when read; retained feed cursors keep their original snapshot until normal refresh.
 
+
+## Cart usability and evidence follow-up — September 13, 08:49 UTC
+
+V16 added actual observed listing price history and fixed shared mobile dialog centering. Production history was verified at 08:28 UTC for Amazon and Best Buy; it starts from observations after deployment and is not a backfilled lifetime history. The earlier gaps for pagination, direct links, both price directions and ending-soon sorting are also resolved.
+
+This pass adds browser-local Walmart shopping-list import: CSV, TSV or pipe rows, exact unit prices, optional product URL/item ID, unknown prices, preview and atomic append. Invalid rows, mismatched IDs, oversized text and capacity changes cannot partially add a list. This is manual shopping-list import, not a Walmart-account/cart connection or full-catalog feed.
+
+An independent audit found and fixed known variant/listing-offer mismatches producing conditional coupon amounts. Complete source identity now survives coupon projection, cart persistence and calculation. Known contradictions are ineligible; a required but unknown identity has no computed amount. A newer selected coupon amount or identity also survives page changes; a complete accepted response removes absent selections without inferring withdrawal from partial pages.
+
+The public competitor roster and 209-post distribution above remain dated 06:33 UTC observations. No new exhaustive count or private latency measurement was made. Their core eight chains were already listed; eBay, Disney Store, Mattress Firm and LG were added earlier as connection-pending directory entries. Carter’s single 08:33 UTC public clearance request returned a verification challenge and no products. Its official affiliate page links CJ; actual program approval, feed availability and refresh schedule remain unconfirmed. [Carter’s affiliate program](https://www.carters.com/affiliateprogram).
+
+The highest-value remaining competitor gaps are reviewed store/SKU clearance reports, exact condition-level discovery, functioning feeds for missing chains, working saved-item targets and eventual verified alerts, and explicit bundle/upfront-spend economics. Product-specific local evidence remains the largest difference. Our broader online observation count is not a measure of superiority or comprehensive coverage. Saved finds with exact identity and passive freshness checks is a useful next bounded feature; cross-device personalization and alert sending still depend on connected account services.
+
 ## Historical comparison and supporting research
 
 **Audit date:** September 13, 2026. Public website observations approximately 04:36–04:49 UTC; production Price Deals snapshot 04:42:35 UTC and exact-item comparison approximately 04:49 UTC. The competitor comparison used read-only public observations. No accounts, subscriptions, messages, purchases, or retailer inventory requests were made for this audit. Root implemented separate UI improvements while this report was prepared; they are recorded below.

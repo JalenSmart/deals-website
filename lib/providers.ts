@@ -131,7 +131,7 @@ export function getProviders(config: Record<string,string|undefined> = {}): Prov
   { id:"amazon", name:config.KEEPA_API_KEY?"Amazon · Keepa":"Amazon · All departments", intervalMs:config.KEEPA_API_KEY?60000:30000, ttlMs:config.KEEPA_API_KEY?12*3600000:2*3600000, run:cursor=>config.KEEPA_API_KEY?amazon(config.KEEPA_API_KEY,cursor):amazonPublic(cursor), configured:true },
   { id:"ulta", name:"Ulta Beauty", intervalMs:180000, run:ulta, configured:true },
   { id:"bestbuy", name:config.BESTBUY_API_KEY?"Best Buy · Catalog API":"Best Buy · Public clearance", intervalMs:config.BESTBUY_API_KEY?30000:60000, ttlMs:config.BESTBUY_API_KEY?3600000:10800000, run:cursor=>config.BESTBUY_API_KEY?bestbuy(config.BESTBUY_API_KEY,cursor):bestbuyPublic(cursor), configured:true },
-  {id:"carters",name:"Carter’s",intervalMs:30000,run:async()=>[],configured:false,external:true,setup:"Browser collector connection required"},
+  {id:"carters",name:"Carter’s",intervalMs:30000,run:async()=>[],configured:false,external:true,setup:"Approved product feed required; public clearance returned a verification challenge"},
 ];return result.map(p=>({...p,external:p.external||externallyCollected(p.id,config)})); }
 export const providers = getProviders().filter(p=>p.configured);
 export async function collectAll() {

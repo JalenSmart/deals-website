@@ -7,7 +7,7 @@ export const CART_SCHEMA = Object.freeze({
 
 export type CartLine = Readonly<{
   key: string; title: string; itemId: string | null; sellerId: string | null;
-  variantId: string | null; unitPriceCents: number | null; quantity: number;
+  variantId: string | null; listingOfferId?: string | null; unitPriceCents: number | null; quantity: number;
   entrySource: 'catalog' | 'manual'; checkedAt: string | null;
   referenceIds: readonly string[];
 }>;
@@ -70,7 +70,11 @@ function opaque(value: unknown, path: string): string {
   if (typeof value !== 'string' || !opaquePattern.test(value)) invalid('invalid_id', path, 'Use a bounded opaque reference ID.');
   return value;
 }
-function identity(value: unknown, path: string): string | null { return value === null || value === undefined ? null : opaque(value, path); }
+function identity(value: unknown, path: string, max = 160): string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== 'string' || value.length > max || !/^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(value)) invalid('invalid_id', path, 'Use a bounded opaque reference ID.');
+  return value;
+}
 function integer(value: unknown, min: number, max: number, path: string): number {
   if (!Number.isSafeInteger(value) || (value as number) < min || (value as number) > max) invalid('invalid_integer', path, `Enter a whole number from ${min} to ${max}.`);
   return value as number;
@@ -84,7 +88,7 @@ function checked(value: unknown, now: number, path: string): string | null {
   if (canonical !== (value.includes('.') ? value : value.replace('Z', '.000Z'))) invalid('invalid_time', path, 'The check time is not a real calendar date.');
   return canonical;
 }
-const fields = ['key', 'title', 'itemId', 'sellerId', 'variantId', 'unitPriceCents', 'quantity', 'entrySource', 'checkedAt', 'referenceIds'] as const;
+const fields = ['key', 'title', 'itemId', 'sellerId', 'variantId', 'listingOfferId', 'unitPriceCents', 'quantity', 'entrySource', 'checkedAt', 'referenceIds'] as const;
 function line(value: unknown, index: number, options: NormalizeOptions, now: number): CartLine {
   const path = `items[${index}]`;
   const row = plain(value, fields, ['key', 'title', 'unitPriceCents', 'quantity', 'entrySource'], path);
@@ -95,7 +99,7 @@ function line(value: unknown, index: number, options: NormalizeOptions, now: num
   if (new Set(refs).size !== refs.length) invalid('duplicate_reference', path + '.referenceIds', 'Reference IDs must be distinct.');
   if (options.knownReferenceIds && refs.some(id => !options.knownReferenceIds!.has(id))) invalid('unknown_reference', path + '.referenceIds', 'A referenced catalog item or offer is no longer available. Review it before importing.');
   return Object.freeze({key: opaque(row.key, path + '.key'), title: text(row.title, CART_SCHEMA.maxTitleLength, path + '.title'), itemId: itemId as string | null,
-    sellerId: identity(row.sellerId, path + '.sellerId'), variantId: identity(row.variantId, path + '.variantId'),
+    sellerId: identity(row.sellerId, path + '.sellerId'), variantId: identity(row.variantId, path + '.variantId', 200), listingOfferId: identity(row.listingOfferId, path + '.listingOfferId', 200),
     unitPriceCents: row.unitPriceCents === null ? null : integer(row.unitPriceCents, 0, CART_SCHEMA.maxUnitPriceCents, path + '.unitPriceCents'),
     quantity: integer(row.quantity, 1, CART_SCHEMA.maxQuantity, path + '.quantity'), entrySource: row.entrySource,
     checkedAt: checked(row.checkedAt, now, path + '.checkedAt'), referenceIds: Object.freeze(refs),
@@ -118,19 +122,19 @@ export function normalize(value: unknown, options: NormalizeOptions = {}): Resul
     if (rows.reduce((sum, row) => sum + row.quantity, 0) > CART_SCHEMA.maxUnits) invalid('unit_limit', 'items', 'The basket can contain at most 500 units.');
     const items: CartLine[] = [], identities = new Map<string, number>(), notices: CartIssue[] = [];
     for (const row of rows) {
-      const completeIdentity = row.itemId !== null && row.sellerId !== null && row.variantId !== null;
-      const identityKey = completeIdentity ? JSON.stringify([row.itemId, row.sellerId, row.variantId]) : null;
+      const completeIdentity = row.itemId !== null && row.sellerId !== null && row.variantId !== null && row.listingOfferId != null;
+      const identityKey = completeIdentity ? JSON.stringify([row.itemId, row.sellerId, row.variantId, row.listingOfferId]) : null;
       const position = identityKey === null ? undefined : identities.get(identityKey);
       if (position === undefined) { if (identityKey !== null) identities.set(identityKey, items.length); items.push(row); continue; }
       const previous = items[position];
       if (previous.title !== row.title || previous.unitPriceCents !== row.unitPriceCents || previous.entrySource !== row.entrySource || previous.checkedAt !== row.checkedAt)
-        invalid('conflicting_duplicate', 'items', 'The same product, seller and variant has conflicting price or entry details. Review those lines before combining.');
+        invalid('conflicting_duplicate', 'items', 'The same product, seller, variant and listing offer has conflicting price or entry details. Review those lines before combining.');
       const quantity = previous.quantity + row.quantity;
       if (quantity > CART_SCHEMA.maxQuantity) invalid('merged_quantity_limit', 'items', 'Combined quantity for an exact item exceeds 99.');
       const refs = [...new Set([...previous.referenceIds, ...row.referenceIds])];
       if (refs.length > CART_SCHEMA.maxReferences) invalid('reference_limit', 'items', 'Combined item references exceed the limit.');
       items[position] = Object.freeze({...previous, quantity, referenceIds: Object.freeze(refs)});
-      notices.push(issue('merged_duplicate', 'items', 'Exact product, seller and variant lines were combined; the first line key was retained.'));
+      notices.push(issue('merged_duplicate', 'items', 'Exact product, seller, variant and listing offer lines were combined; the first line key was retained.'));
     }
     return ok(Object.freeze({version: 1, retailer: 'walmart', items: Object.freeze(items)}), notices);
   } catch (error) { return failed(error); }

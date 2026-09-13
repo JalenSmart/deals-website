@@ -12,7 +12,7 @@ export async function couponFeed(params:URLSearchParams){
   if(query.length>120||!/^\d{1,5}$/.test(pageText)||Number(pageText)<1||Number(pageText)>10000||!(/^[a-z0-9][a-z0-9_-]{0,63}$/).test(retailer))throw new TypeError('Invalid coupon filters');
   const ids=params.has('dealIds')?params.get('dealIds')!.split(','):null;
   if(ids&&(ids.length>50||ids.some(id=>!/^walmart-[1-9]\d{0,19}$/.test(id))))throw new TypeError('Choose up to 50 Walmart item IDs');
-  const now=Date.now(),rev=await revision(),key=`coupon-feed-v1:${Math.floor(now/30000)}:${rev}`;
+  const now=Date.now(),rev=await revision(),key=`coupon-feed-v2:${Math.floor(now/30000)}:${rev}`;
   let rows=memo?.key===key?memo.rows:null;
   if(!rows){
     const stored=await getRecord<EncodedSnapshot>(key);

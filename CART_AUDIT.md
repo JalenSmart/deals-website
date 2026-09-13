@@ -31,3 +31,15 @@ The archived promotion fixture is an observed public listing from September 13; 
 - [Walmart Extra Savings](https://www.walmart.com/shop/savings/extra-savings)
 - [Walmart seller promotional-code terms](https://www.walmart.com/help/article/seller-promocodes-customer-terms-and-conditions/95b4360203064554beed861fa7db3376)
 - [Walmart Add To Cart documentation](https://walmart.io/docs/atc/v1/add-to-cart) — reviewed, not activated in the planner.
+
+## Shopping-list import and coupon identity — V17 candidate
+
+Imported list text/files stay in the current tab; only reviewed cart items are persisted in the existing browser storage. The strict parser accepts Name/Unit price/Qty plus optional Walmart URL or Item ID, quoted CSV/TSV/pipe, exact cents and explicitly unknown prices. It rejects unknown/duplicate headers, unsafe or mismatched product links, malformed money, control characters and ambiguous pasted cart pages. Limits are 128,000 UTF-8 bytes, 50 total lines, 500 total units and 99 per line. Formula-like names remain literal React text; numeric formulas are rejected.
+
+Previewing does not change the basket. Append reparses against the current basket and normalizes all lines atomically before creating a state update. Imported items have fresh line IDs, manual origin and no seller/variant/listing-offer/check evidence. File-read generations discard late results after edits, replacement reads or unmount. Oversized pastes are explicitly rejected, never silently truncated.
+
+Coupon projection preserves validated item/seller/variant/listing-offer identity; cache format v2 prevents reuse of older incomplete projections. The calculator uses the same identity match for eligibility and allocation. Known mismatch produces no amount; unknown required dimensions require verification without numeric savings. Source IDs up to 200 characters survive persistence for variants/offers. Existing v1 saved baskets restore missing listingOfferId as null. Only fully known four-field identities merge; conflicting or unknown offers remain separate. A title edit detaches source identity with an explanatory editor note; price edits retain identity and clear the old price check; quantity edits retain both.
+
+Selected source snapshots reconcile synchronously before calculation and persist new accepted values across pages. A newer amount/identity cannot revert to an older retained one; complete accepted empty results remove absent selections, while partial pages preserve unseen selections until their original deadline. No reconciliation extends that deadline.
+
+Browser validation used synthetic local lists: 360px light and 320px dark previews, centered buttons at least 44px tall, no horizontal page overflow, exact $15.93 known subtotal with a separately unknown-price line, atomic invalid-ID rejection, cancel and persisted six-unit/three-line basket after reload. Full-catalog access, retailer account-cart import, automatic add-on recommendations and checkout-verified coupons remain unconnected.

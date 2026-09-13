@@ -28,7 +28,7 @@ test('Unknown identity fields stay null and cannot become an assumed seller or v
  assert.equal(result.value.items[0].itemId, null); assert.equal(result.value.items[0].sellerId, null); assert.equal(result.value.items[0].variantId, null); assert.equal(result.value.items[0].unitPriceCents, null);
 });
 test('Exact complete identities merge cents-preserving quantities and references', () => {
- const result = normalize(cart(line('a', {sellerId: 'seller1', variantId: 'red', quantity: 2, referenceIds: ['ref-1']}), line('b', {sellerId: 'seller1', variantId: 'red', quantity: 3, referenceIds: ['ref-2']})), options);
+ const result = normalize(cart(line('a', {sellerId: 'seller1', variantId: 'red', listingOfferId: 'listing-red', quantity: 2, referenceIds: ['ref-1']}), line('b', {sellerId: 'seller1', variantId: 'red', listingOfferId: 'listing-red', quantity: 3, referenceIds: ['ref-2']})), options);
  assert.ok(result.ok); assert.equal(result.value.items.length, 1); assert.equal(result.value.items[0].key, 'a'); assert.equal(result.value.items[0].quantity, 5); assert.equal(result.value.items[0].unitPriceCents, 1099); assert.deepEqual(result.value.items[0].referenceIds, ['ref-1', 'ref-2']); assert.equal(result.notices[0].code, 'merged_duplicate');
 });
 test('Unknown product/seller/variant identities never merge just because nulls match', () => {
@@ -40,7 +40,7 @@ test('Different known sellers and variants remain separate', () => {
  const result = normalize(cart(line('a', {sellerId: 's1', variantId: 'v1'}), line('b', {sellerId: 's2', variantId: 'v1'}), line('c', {sellerId: 's1', variantId: 'v2'})), options); assert.ok(result.ok); assert.equal(result.value.items.length, 3);
 });
 test('Exact duplicate conflicting data or merged bounds reject without choosing a price', () => {
- const first = line('a', {sellerId: 's', variantId: 'v'});
+ const first = line('a', {sellerId: 's', variantId: 'v', listingOfferId: 'offer-v'});
  for (const changes of [{unitPriceCents: 1199}, {unitPriceCents: null}, {title: 'Other'}, {entrySource: 'catalog' as const}, {checkedAt: '2026-09-13T17:00:00Z'}]) failure(cart(first, {...first, key: 'b', ...changes}), 'conflicting_duplicate');
  failure(cart({...first, quantity: 99}, {...first, key: 'b'}), 'merged_quantity_limit');
 });
