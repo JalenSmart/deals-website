@@ -133,3 +133,13 @@ The latest interface adds privacy-preserving share links (`/?deal=ID`), native S
 Best Buy's coordinated external collector first published four real products to production at 2026-09-13 04:42:20 UTC and completed subsequent pages successfully. Its active Windows process uses the protected local configuration and shared source leases/cooldowns. The computer must remain awake. The regular Cloudflare scanner continues the other sources. Default public product images remain suppressed until reuse rights are established; original category artwork is used instead.
 
 Validation: 176 automated checks, TypeScript, mobile direct-link/Copy/close/inactive-offer checks, 44-pixel share controls, no observed page overflow at 360/390 pixels, and no browser console errors in the checked flows. Shared links do not include search, location, or account parameters. They still respect the site's existing owner-private audience; separate public sharing approval is required to change that audience.
+
+## Paged catalog
+
+The browser uses GET /api/feed with server-side search, category, store, condition, price, discount and coupon-aware sorting. Each response returns up to24 rows, up to24 featured picks and summaries across the complete current catalog. Load-more cursors bind the normalized query to a120-second immutable shared snapshot; new scans refresh the loaded window atomically. GET /api/deal?id=... resolves an exact shared offer independently of page position. The legacy GET /api/deals remains available for collector compatibility.
+
+D1 is the active backend. Before enabling Supabase storage, apply every migration, including20260913051101_feed_storage_expiry.sql. It adds authoritative expiry metadata and the service-role-only pd_read_deals_page keyset RPC. No remote Supabase migration was applied in this pass.
+
+Shared prepared catalogs contain public deal data, never saved search text or account preferences. gzip records are bounded at1.8MB encoded /24MB raw. Growth past those bounds requires partitioned catalog preparation; it must not silently truncate offers. Response pages retain individual offer/coupon validity deadlines.
+
+Validation: npm test, npm run typecheck, npm run test:feed against a running local preview. Feed API smoke checks use real local data and do not purchase or subscribe.

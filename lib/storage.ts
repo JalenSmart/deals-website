@@ -9,17 +9,30 @@ function db() { const binding = (env as unknown as {DB?: D1Database}).DB; if (!b
 function supabase() { const c=config(); return c.SUPABASE_URL && c.SUPABASE_SERVICE_ROLE_KEY ? {url:c.SUPABASE_URL.replace(/\/$/,""), key:c.SUPABASE_SERVICE_ROLE_KEY} : null; }
 async function rpc<T>(name:string,body:unknown,range?:string):Promise<T> { const s=supabase()!; const r=await fetch(`${s.url}/rest/v1/rpc/${name}`,{method:"POST",headers:{apikey:s.key,Authorization:`Bearer ${s.key}`,"Content-Type":"application/json",...(range?{"Range":range,"Range-Unit":"items"}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}); if(!r.ok)throw new Error(`Database operation failed (${r.status})`);return r.json(); }
 export function storageName(){return supabase()?"Supabase":"D1";}
-async function readSupabaseDeals(now:number){const rows:any[]=[];for(let offset=0;;offset+=1000){const page=await rpc<any[]>("pd_read_deals",{p_now:now},`${offset}-${offset+999}`);rows.push(...page);if(page.length<1000)break;}return rows;}
+async function readSupabaseDeals(now:number){
+  type Row={data:string;first_seen:string;id:string;expires_at?:number};
+  const rows:Row[]=[];let before:{firstSeen:string;id:string}|null=null;
+  for(;;){
+    const page:Row[]=await rpc<Row[]>("pd_read_deals_page",{p_now:now,p_before_first_seen:before?.firstSeen??null,p_before_id:before?.id??null,p_limit:1000});
+    rows.push(...page);if(page.length<1000)break;
+    const last:Row=page.at(-1)!,next:{firstSeen:string;id:string}={firstSeen:last.first_seen,id:last.id};
+    if(!next.id||before?.firstSeen===next.firstSeen&&before?.id===next.id)throw new Error("Catalog cursor did not advance");
+    before=next;
+  }
+  return rows;
+}
 export async function readDeals():Promise<Deal[]> {
   const now=Date.now();
-  const rows = supabase()?await readSupabaseDeals(now):(await db().prepare("SELECT data,first_seen FROM price_deals WHERE expires_at > ? ORDER BY first_seen DESC,id").bind(now).all<{data:string;first_seen:string}>()).results;
-  return rows.map(row=>{const deal={...JSON.parse(row.data),firstSeen:row.first_seen};return {...deal,category:retailCategory(deal)};}).filter(d=>!d.endsAt||Date.parse(d.endsAt)>now);
+  const rows = supabase()?await readSupabaseDeals(now):(await db().prepare("SELECT data,first_seen,expires_at FROM price_deals WHERE expires_at > ? ORDER BY first_seen DESC,id").bind(now).all<{data:string;first_seen:string;expires_at:number}>()).results;
+  const deals=rows.map(row=>{const data=JSON.parse(row.data);const deal={...data,firstSeen:row.first_seen,validUntil:row.expires_at??data.validUntil};return {...deal,category:retailCategory(deal)};}).filter(d=>!d.endsAt||Date.parse(d.endsAt)>now);
+  return [...new Map(deals.map(deal=>[deal.id,deal])).values()];
 }
 export async function readDeal(id:string):Promise<Deal|null>{
   const now=Date.now();
-  const row=supabase()?(await rpc<any[]>("pd_get_deal",{p_id:id,p_now:now}))[0]:await db().prepare("SELECT data,first_seen FROM price_deals WHERE id=? AND expires_at>?").bind(id,now).first<{data:string;first_seen:string}>();
+  const row=supabase()?(await rpc<any[]>("pd_get_deal",{p_id:id,p_now:now}))[0]:await db().prepare("SELECT data,first_seen,expires_at FROM price_deals WHERE id=? AND expires_at>?").bind(id,now).first<{data:string;first_seen:string;expires_at:number}>();
   if(!row)return null;
-  const deal={...JSON.parse(row.data),firstSeen:row.first_seen} as Deal;
+  const data=JSON.parse(row.data);
+  const deal={...data,firstSeen:row.first_seen,validUntil:row.expires_at??data.validUntil,category:retailCategory(data)} as Deal;
   return deal.endsAt && !(Date.parse(deal.endsAt)>now)?null:deal;
 }
 export async function writeDeals(deals:Deal[],ttlMs=2*3600000) {

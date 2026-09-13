@@ -10,6 +10,7 @@ export type Deal = {
   firstSeen: string; lastChecked: string; availableAt: string | null; endsAt: string | null;
   coupon: string | null; note: string | null; reference: string;
   priceChangedAt?: string;
+  validUntil?: number;
   imageFallbacks?: string[];
   membershipRequired?:boolean;
   priceContext?:"source-location"|"warehouse-advertised"|"online-advertised";

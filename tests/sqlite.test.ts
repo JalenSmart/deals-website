@@ -9,7 +9,7 @@ test("catalog expansion keeps older active stores beyond 2500 newer deals",()=>{
   const db=database();try{const insert=db.prepare(insertFor("price_deals"));const now=Date.now();
     for(let i=0;i<2501;i++)insert.run("new-"+i,JSON.stringify({id:"new-"+i,source:"woot"}),"2026-09-13","2026-09-13",now+60000);
     insert.run("older-amazon",JSON.stringify({id:"older-amazon",source:"amazon"}),"2026-09-01","2026-09-13",now+60000);
-    const sql=source.match(/prepare\("(SELECT data,first_seen FROM price_deals WHERE expires_at > \?[^"\n]+)"\)/)?.[1];assert.ok(sql);
+    const sql=source.match(/prepare\("(SELECT data,first_seen,expires_at FROM price_deals WHERE expires_at > \?[^"\n]+)"\)/)?.[1];assert.ok(sql);
     const rows=db.prepare(sql).all(now);assert.equal(rows.length,2502);assert.ok(rows.some(row=>JSON.parse(String(row.data)).id==="older-amazon"));
   }finally{db.close();}
 });
