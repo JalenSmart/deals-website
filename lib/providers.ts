@@ -6,6 +6,7 @@ import {discoverPromotions} from "./coupons";
 import {additionalProviders} from "./retailers";
 import {collectNeweggPages} from "./retail-source-integrity.js";
 import {amazonPublic} from "./amazon-public";
+import {CHEAPSHARK,createCheapSharkCollector} from "./cheapshark-progressive";
 import {bestbuyPublic} from "./bestbuy-public";
 import {externallyCollected} from "./public-collector";
 export {parseAmazon,amazonPublic} from "./amazon-public";
@@ -13,14 +14,7 @@ export async function steam(): Promise<Deal[]> {
   const data = await (await request("https://store.steampowered.com/api/featuredcategories?cc=us&l=en")).json() as { specials: { items: any[] } };
   return (data.specials?.items ?? []).filter(p => p.discounted && p.discount_percent > 0).map(p => normalize({ id: `steam-${p.type}-${p.id}`, source: "steam", retailer: "Steam", retailerId: "steam", title: p.name, price: p.final_price / 100, originalPrice: p.original_price / 100, currency: p.currency || "USD", image: p.large_capsule_image || p.header_image, imageFallbacks:[p.header_image].filter(Boolean), url: `https://store.steampowered.com/${p.type === 1 ? "sub" : p.type === 2 ? "bundle" : "app"}/${p.id}/`, endsAt: p.discount_expiration ? new Date(p.discount_expiration * 1000).toISOString() : null }));
 }
-export async function cheapshark(): Promise<Deal[]> {
-  const [items, stores] = await Promise.all([
-    request("https://www.cheapshark.com/api/1.0/deals?pageSize=60&sortBy=Deal%20Rating&onSale=1").then(r => r.json()),
-    request("https://www.cheapshark.com/api/1.0/stores").then(r => r.json()),
-  ]) as [any[], any[]];
-  const names = new Map(stores.filter(s => s.isActive).map(s => [s.storeID, s.storeName]));
-  return items.filter(p => names.has(p.storeID) && Number(p.salePrice) < Number(p.normalPrice)).map(p => normalize({ id: `cheapshark-${p.dealID}`, source: "cheapshark", retailer: names.get(p.storeID), retailerId: p.storeID === "1" ? "steam" : `cs-${p.storeID}`, title: p.title, price: Number(p.salePrice), originalPrice: Number(p.normalPrice), image: /^\d+$/.test(p.steamAppID||"") && Number(p.steamAppID)>0 ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${p.steamAppID}/capsule_616x353.jpg` : p.thumb, imageFallbacks: [p.thumb], url: `https://www.cheapshark.com/redirect?dealID=${encodeURIComponent(p.dealID)}`, availableAt: p.lastChange ? new Date(Number(p.lastChange) * 1000).toISOString() : null, note: "Price supplied by CheapShark. Store price is confirmed at checkout." }));
-}
+export const cheapshark=createCheapSharkCollector({request,normalize});
 export async function gamerpower(): Promise<Deal[]> {
   const data = await (await request("https://www.gamerpower.com/api/giveaways?type=game&sort-by=date")).json() as any[];
   return (Array.isArray(data) ? data : []).filter(p => p.status === "Active").map(p => normalize({ id: `gamerpower-${p.id}`, source: "gamerpower", retailer: "GamerPower giveaways", retailerId: "giveaways", title: p.title, price: 0, originalPrice: Number(String(p.worth).replace(/[^\d.]/g, "")) || null, image: p.image || p.thumbnail, url: p.open_giveaway_url, note: `${p.platforms || "See giveaway details"}\n${p.instructions || p.description}`, reference: "Publisher-listed value" }));
@@ -123,7 +117,7 @@ export type Provider = { id: string; name: string; intervalMs: number; ttlMs?:nu
 export function getProviders(config: Record<string,string|undefined> = {}): Provider[] { const result:Provider[]=[
   ...additionalProviders(),
   { id: "steam", name: "Steam", intervalMs:300000, run: steam, configured:true },
-  { id: "cheapshark", name: "CheapShark stores", intervalMs:600000, run: cheapshark, configured:true },
+  { id: "cheapshark", name: "CheapShark stores", intervalMs:CHEAPSHARK.intervalMs, ttlMs:CHEAPSHARK.ttlMs, run: cheapshark, configured:true },
   { id: "gamerpower", name: "GamerPower", intervalMs:600000, run: gamerpower, configured:true },
   { id:"newegg", name:"Newegg", intervalMs:60000, run:newegg, configured:true },
   { id:"nike", name:"Nike", intervalMs:120000, run:nike, configured:true },

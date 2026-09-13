@@ -12,7 +12,8 @@ const compile=path=>ts.transpileModule(readFileSync(path,'utf8'),{compilerOption
 const code=compile(process.env.FEED_MODULE||site+'/lib/feed.ts');
 const engine={},coupons={},search={};
 vm.runInNewContext(compile(site+'/lib/product-search.ts'),{exports:search,URL});
-vm.runInNewContext(compile(site+'/lib/feed-query.ts'),{exports:engine,require:key=>{if(key==='./product-search')return search;throw Error('Unexpected import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
+const freshness={};vm.runInNewContext(compile(site+'/lib/source-freshness.ts'),{exports:freshness,Date,TypeError});
+vm.runInNewContext(compile(site+'/lib/feed-query.ts'),{exports:engine,require:key=>{if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
 vm.runInNewContext(compile(site+'/lib/coupons.ts'),{exports:coupons,Date});
 const start=Date.parse('2026-09-13T12:00:00Z');
 const gate=()=>{let resolve;return {promise:new Promise(done=>resolve=done),resolve:value=>resolve(value)};};

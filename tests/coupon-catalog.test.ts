@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { Deal } from '../lib/catalog';
-import { buildCouponCatalog, projectCouponCandidates, pageCouponCatalog, MAX_COUPON_DEALS, type NormalizedCouponCandidate } from '../lib/coupon-catalog';
+import { buildCouponCatalog, projectCouponCandidates, pageCouponCatalog, MAX_COUPON_CATALOG_DEALS, type NormalizedCouponCandidate } from '../lib/coupon-catalog';
 
 const NOW = Date.parse('2026-09-13T06:00:00Z');
 const iso = (offset = 0) => new Date(NOW + offset).toISOString();
@@ -77,7 +77,7 @@ test('bad values and NaN placeholders excluded',()=>{
 });
 test('source candidate cents must be bounded integer',()=>assert.equal(project([deal({promotions:undefined,couponCandidates:[{id:'x',title:'Extra saving',code:null,requirements:[],additionalSavingCents:1.2}]})]).length,0));
 test('per-deal candidate bound rejects over-cap source without partial output',()=>assert.equal(project([deal({promotions:Array.from({length:11},(_,i)=>offer({id:String(i)}))})]).length,0));
-test('input bound is explicit error, never a fabricated complete count',()=>assert.throws(()=>projectCouponCandidates(Array(MAX_COUPON_DEALS+1),{now:NOW}),RangeError));
+test('input bound is explicit error, never a fabricated complete count',()=>assert.throws(()=>projectCouponCandidates(Array(MAX_COUPON_CATALOG_DEALS+1),{now:NOW}),RangeError));
 
 test('projection order is independent of input ordering',()=>{
   const input=[deal({id:'b',title:'B'}),deal({id:'a',title:'A'}),deal({id:'c',title:'C',lastChecked:iso()})];

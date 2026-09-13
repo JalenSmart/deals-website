@@ -3,6 +3,8 @@ import type { Deal } from './catalog';
 import { discoverPromotions } from './coupons';
 
 export const COUPON_PAGE_SIZE = 24;
+// Raw input matches the public feed bound; output limits remain independent.
+export const MAX_COUPON_CATALOG_DEALS = 100_000;
 export const MAX_COUPON_DEALS = 20_000;
 export const MAX_COUPON_ROWS = 50_000;
 const MAX_PER_DEAL = 10;
@@ -161,7 +163,7 @@ export function projectCouponCandidates(deals: readonly Deal[], options: CouponP
   validateNow(options.now);
   const maxAge = options.maxAgeMs ?? DEFAULT_MAX_AGE;
   if (!Number.isSafeInteger(maxAge) || maxAge < 1 || maxAge > DEFAULT_MAX_AGE) throw new RangeError('Invalid coupon maximum age');
-  if (!Array.isArray(deals) || deals.length > MAX_COUPON_DEALS) throw new RangeError('Coupon deal input exceeds bounds');
+  if (!Array.isArray(deals) || deals.length > MAX_COUPON_CATALOG_DEALS) throw new RangeError('Coupon deal input exceeds bounds');
 
   // Prefer the newest observation even if that newer observation withdraws offers.
   const latest = new Map<string, Deal>();
@@ -176,12 +178,14 @@ export function projectCouponCandidates(deals: readonly Deal[], options: CouponP
     }
   }
   const output: CouponCandidateRow[] = [];
+  let couponDeals = 0;
   for (const deal of latest.values()) {
     if (conflicted.has(deal.id) || !retailerId(deal.source) || !retailerId(deal.retailerId) || !boundedText(deal.retailer, 100) || !boundedText(deal.title, 1_000) || !retailerId(deal.category)) continue;
     if (!Number.isFinite(deal.price) || deal.price < 0 || deal.price >= 1_000_000 || !/^[A-Z]{3}$/.test(deal.currency) || !['in-stock','unknown'].includes(deal.availability)) continue;
     if (deal.availableAt !== null && (!Number.isFinite(millis(deal.availableAt)) || millis(deal.availableAt) > options.now)) continue;
     const baseUntil = deadline(deal, options);
     if (baseUntil === null) continue;
+    let projectedDeal = false;
     const rowIds = new Set<string>();
     const entryIds = new Map<string, number>();
     const entries = entriesFor(deal);
@@ -198,6 +202,11 @@ export function projectCouponCandidates(deals: readonly Deal[], options: CouponP
       rowIds.add(id);
       const productIdentity=validProductIdentity(deal.productIdentity)&&/^[1-9]\d{0,19}$/.test(deal.productIdentity!.itemId)?{...deal.productIdentity!}:undefined;
       if(deal.productIdentity!==undefined&&!productIdentity)continue;
+      // Count only resolved deals that contribute a valid current coupon row.
+      if (!projectedDeal) {
+        if (++couponDeals > MAX_COUPON_DEALS) throw new RangeError('Coupon-bearing deal projection exceeds bounds');
+        projectedDeal = true;
+      }
       output.push({ id, candidateId: entry.id, dealId: deal.id, source: deal.source, retailerId: deal.retailerId, retailer: deal.retailer, title: deal.title, category: deal.category, price: deal.price, currency: deal.currency, checkedAt: new Date(millis(deal.lastChecked)).toISOString(), expiresAt: sourceExpiry === Infinity ? null : new Date(sourceExpiry).toISOString(), validUntil, code: entry.code, label: entry.label, requirements: [...new Set([GENERIC_REQUIREMENT, ...entry.requirements])], scope: 'deal', evidence: 'needs-verification', origin: entry.origin, offerType: entry.offerType, value: entry.value, additionalSavingCents: entry.additionalSavingCents ?? null, sourceLabel: entry.sourceLabel ?? null,...(productIdentity?{productIdentity}:{}) });
       if (output.length > MAX_COUPON_ROWS) throw new RangeError('Coupon projection exceeds bounds');
     }

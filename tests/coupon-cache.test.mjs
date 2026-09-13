@@ -125,7 +125,7 @@ test('Late row expiration is still enforced after waiting for shared publication
  const s=shared(),feed=isolate(s);s.locks.set(cacheKey(s)+':build',{owner:'other',until:s.clock+20000});let seen=0;const key=cacheKey(s);s.onGet=async()=>{if(++seen===2){s.clock+=1000;s.records.set(key,{expiresAt:s.clock+120000,value:{encoding:'test-json',data:JSON.stringify([projected('walmart-123',epoch+1000)])}});}return null;};assert.equal((await feed('')).total,0);assert.equal(s.counts.read,0);
 });
 test('Projection and decoded internal-data failures are server errors, not user-query errors',async()=>{
- const s=shared(),feed=isolate(s);s.deals=Array(20001).fill(deal());await assert.rejects(feed(''),error=>error instanceof Error&&!(error instanceof TypeError)&&!(error instanceof RangeError));assert.equal(s.locks.size,0);s.deals=[deal()];assert.equal((await feed('')).total,1);
+ const s=shared(),feed=isolate(s);s.deals=Array(100001).fill(deal());await assert.rejects(feed(''),error=>error instanceof Error&&!(error instanceof TypeError)&&!(error instanceof RangeError));assert.equal(s.locks.size,0);s.deals=[deal()];assert.equal((await feed('')).total,1);
  const t=shared();t.records.set(cacheKey(t),{expiresAt:t.clock+120000,value:{data:'{}'}});await assert.rejects(isolate(t)(''),error=>error instanceof Error&&!(error instanceof TypeError));assert.equal(t.counts.claim,0);
 });
 test('Owner read completing after lease expiry never starts a late projection and next request recovers',async()=>{

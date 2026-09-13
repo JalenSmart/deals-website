@@ -1,3 +1,4 @@
+import {createSourceFreshness,type SourceFreshness} from './source-freshness';
 import {productSearchKeys,productSearchNeedle} from './product-search';
 export type Sort = 'best' | 'newest' | 'discount' | 'savings' | 'price' | 'price-desc' | 'ending-soon';
 export type Condition = 'new' | 'used' | 'open-box' | 'refurbished' | 'unknown';
@@ -12,7 +13,7 @@ export type Deal = {
   sourceLocation?:{postalCode?:string;city?:string;state?:string;storeId?:string};
   promotions?:Promotion[];productIdentity?:{itemId:string;sellerId?:string;variantId?:string;offerId?:string};
 };
-export type SourceStatus = {id:string;name:string;state:'live'|'error'|'needs-key'|'pending';count:number;checkedAt:string|null;lastSuccess?:string;message:string;durationMs?:number};
+export type SourceStatus = {id:string;name:string;state:'live'|'error'|'needs-key'|'pending';count:number;checkedAt:string|null;lastSuccess?:string;message:string;durationMs?:number;freshness?:SourceFreshness};
 export type Catalog = {deals:readonly Deal[];sources:readonly SourceStatus[];updatedAt:string;scanning:boolean;storage?:string};
 export type CouponPlan = {price:number;savings:number;requirements:string[];promotions:Promotion[]};
 export type FeedQuery = {query:string;category:string;retailer:string;condition:Condition|'all';maxPrice:number|null;minDiscount:number;sort:Sort;includeCoupons:boolean};
@@ -204,10 +205,11 @@ export function createFeedEngine({categoryIds,bestCouponPlan}:Dependencies){
     // Skip expired positions after the page, so nextCursor never promises an empty page.
     while(end<surviving.length&&!surviving[end])end++;
     const nextCursor=end<snapshot.rows.length?encodeCursor({v:1,s:snapshot.id,r:snapshot.revision,o:end,l:limit}):null;
+    const freshness=createSourceFreshness(now);
     const summary=copySummary(snapshot.summary),counts=new Map<string,number>(),stores=new Map<string,number>(),sources=new Map<string,number>(),zips=new Map<string,number>();
-    for(const row of snapshot.catalogRows){if(row.validUntil<=now)continue;const d=row.deal;counts.set(d.category,(counts.get(d.category)||0)+1);stores.set(d.retailerId,(stores.get(d.retailerId)||0)+1);sources.set(d.source,(sources.get(d.source)||0)+1);if(row.postalCode)zips.set(row.postalCode,(zips.get(row.postalCode)||0)+1);}
+    for(const row of snapshot.catalogRows){if(row.validUntil<=now)continue;const d=row.deal;freshness.record(d.source,d.lastChecked);counts.set(d.category,(counts.get(d.category)||0)+1);stores.set(d.retailerId,(stores.get(d.retailerId)||0)+1);sources.set(d.source,(sources.get(d.source)||0)+1);if(row.postalCode)zips.set(row.postalCode,(zips.get(row.postalCode)||0)+1);}
     summary.totalCurrent=[...counts.values()].reduce((a,b)=>a+b,0);summary.categories=summary.categories.map(c=>({...c,count:c.id==='all'?summary.totalCurrent:counts.get(c.id)||0}));
-    summary.retailers=summary.retailers.map(s=>({...s,count:stores.get(s.id)||0})).filter(s=>s.count>0);summary.sources=summary.sources.map(s=>({...s,count:sources.get(s.id)||0}));summary.localZipCounts=summary.localZipCounts.map(z=>({...z,count:zips.get(z.postalCode)||0})).filter(z=>z.count>0);
+    summary.retailers=summary.retailers.map(s=>({...s,count:stores.get(s.id)||0})).filter(s=>s.count>0);summary.sources=summary.sources.map(s=>({...s,count:sources.get(s.id)||0,freshness:freshness.summarize(s.id)}));summary.localZipCounts=summary.localZipCounts.map(z=>({...z,count:zips.get(z.postalCode)||0})).filter(z=>z.count>0);
     return {ok:true,snapshot:{id:snapshot.id,revision:snapshot.revision,asOf:snapshot.asOf,expiresAt:snapshot.expiresAt,hasNewerRevision:latestRevision!==undefined&&latestRevision!==snapshot.revision},
       totalMatching:surviving.filter(Boolean).length,summary,highlights:snapshot.highlights.flatMap(row=>{const current=remainingRow(row,snapshot.query,now,snapshot.asOf);return current?[project(current,now,snapshot.expiresAt)]:[];}),results,offset,nextCursor,personalized:snapshot.personalized};
   }

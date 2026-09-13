@@ -1,0 +1,22 @@
+{
+  "stores": {
+    "url": "https://www.cheapshark.com/api/1.0/stores",
+    "status": 200,
+    "observedAt": "2026-09-13T10:55:36.008Z",
+    "date": "Sun, 13 Sep 2026 10:55:36 GMT",
+    "lastModified": "Sun, 13 Sep 2026 10:54:11 GMT",
+    "cacheControl": "max-age=300, public",
+    "age": "141",
+    "totalPages": null
+  },
+  "deals": {
+    "url": "https://www.cheapshark.com/api/1.0/deals?pageSize=60&pageNumber=0&sortBy=Recent&desc=1&onSale=0",
+    "status": 200,
+    "observedAt": "2026-09-13T10:55:37.937Z",
+    "date": "Sun, 13 Sep 2026 10:55:38 GMT",
+    "lastModified": "Sun, 13 Sep 2026 10:55:38 GMT",
+    "cacheControl": "max-age=300, public",
+    "age": null,
+    "totalPages": "50"
+  }
+}

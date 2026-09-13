@@ -72,11 +72,11 @@ export async function amazonPublic(cursor?:string):Promise<CollectionBatch>{
     state.targets.push({key:candidate.key,label:candidate.label.slice(0,160),kind:candidate.kind,url:u.href,...(candidate.departmentId?{departmentId:candidate.departmentId}:{})});seen.add(u.href);
   }
   target.retryAt=undefined;target.failures=0;
-  const now=Date.now(),fingerprint=batch.observed.map((d:any)=>d.id).sort().join(",");
-  const repeated=choice.depth&&fingerprint===target.fingerprint;
+  const now=Date.now(),fingerprint=batch.pageFingerprint;
+  const repeated=choice.depth&&fingerprint!==null&&fingerprint===target.fingerprint;
   if(choice.depth)target.depthAt=now;else target.headAt=now;
   // Revisit category heads independently without rewinding a useful deep-page cursor.
-  if(choice.depth||!target.next){target.next=repeated?null:batch.cursor?.url||null;target.fingerprint=fingerprint;}
+  if(choice.depth||!target.next){target.next=repeated?null:batch.cursor?.url||null;target.fingerprint=fingerprint??undefined;}
   state.tick++;
   let featured:Deal[]=[];if(target.key==="all"&&!choice.depth){try{featured=parseFeatured(html);}catch{}}
   const invalid=invalidIds(batch.observed),grid=batch.deals.map(mapGrid),deals=[...new Map([...featured,...grid].map(d=>[d.id,d])).values()].filter(d=>!invalid.has(d.id)&&validDeal(d));

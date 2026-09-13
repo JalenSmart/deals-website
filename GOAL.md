@@ -149,3 +149,9 @@ The live V18 coupon path passed simultaneous requests, but a feed waiter still r
 Implemented conditional single-item comparison with independent before/after coupon choice, full addition cost, optional scenario-specific shipping/tax/fees, exact preview-product matching and explicit current-basket Add. Unknown evidence remains unknown; future rewards are separate. Independent reviews fixed false baseline savings, preview races, retention/deadline gaps and stale worker results. All 1,026 tests and typecheck/build pass; 320/360px dark and 1440px light browser checks pass. Details: ADDON_AUDIT_V21.md.
 
 Automatic full-catalog candidate discovery, local SKU/store evidence, connected missing feeds, account preferences and real alerts remain active requirements. This is progress toward the overnight goal, not completion or measured universal coverage.
+
+## V22 discovery and freshness
+
+Fixed Amazon depth traversal across distinct unpriced pages with an equal-request regression; expanded CheapShark into a bounded head/recent/depth rotation at its unchanged ten-minute interval, with explicit ending-sale withdrawals and two-hour retention. Scanner status now exposes actual listing ages across each current source catalog. Coupon browsing no longer fails merely because unrelated couponless categories exceed 20,000 rows; independent raw/output/codec limits remain.
+
+All 1,077 tests, typecheck and build pass. See DISCOVERY_AUDIT_V22.md and data/v22-* for local and release evidence. Continue branch-specific evidence, working source connections and account/alert activation; preserve honest coverage and timing claims. The goal remains active.
