@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {createFeedEngine,cursorSnapshotId,type Deal,type Catalog,type FeedQuery,type QuerySnapshot,type PageResult} from '../lib/feed-query';
 import {bestCouponPlan} from '../lib/coupons';
 import {categoryIds} from '../lib/catalog';
+import {giveawayLabel} from '../lib/giveaway-labels';
+import {encodeSnapshot,decodeSnapshot} from '../lib/feed-codec';
 const engine=createFeedEngine({categoryIds,bestCouponPlan});
 const now=Date.parse('2026-09-13T12:00:00Z');
 const iso=(n:number)=>new Date(n).toISOString();
@@ -34,6 +36,16 @@ function reference(deals:readonly Deal[],query:FeedQuery){
   return {filtered,highlights,priced};
 }
 const tenThousand=Array.from({length:10000},(_,i)=>deal(i,i%19===0?{promotions:[{id:'coupon-'+i,code:'SAVE',label:'Extra',type:'amount',value:3,requirements:['Membership required.','Apply the code at checkout.'],stackWith:[]}]}:{}));
+
+test('giveaway type and source deadline survive listing projection and stored snapshot roundtrip',async()=>{
+ const input=(['game','loot','playtest'] as const).map((giveawayType,i)=>deal(i,{source:'gamerpower',retailerId:'giveaways',price:0,originalPrice:null,discount:null,giveawayType,giveawayEndsText:'2026-09-17 23:59:00'}));
+ const restored=await decodeSnapshot(await encodeSnapshot(snapshot(input))) as QuerySnapshot;
+ const result=page(restored);
+ assert.deepEqual(result.results.map(giveawayLabel),['Game giveaway','DLC / in-game item','Playtest access']);
+ for(const row of result.results){assert.equal(row.giveawayEndsText,'2026-09-17 23:59:00');assert.equal(row.originalPrice,null);assert.equal(row.discount,null);assert.equal(row.filterSavings,0);}
+ const unrelated=page(snapshot([deal(4,{source:'walmart',giveawayType:'loot',giveawayEndsText:'wrong'})])).results[0];
+ assert.equal(unrelated.giveawayType,undefined);assert.equal(unrelated.giveawayEndsText,undefined);
+});
 
 test('10,000 rows match every current explicit sort and combined filter exactly',()=>{
   const base=prepared(tenThousand);

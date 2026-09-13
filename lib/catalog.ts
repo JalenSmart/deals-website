@@ -11,6 +11,8 @@ export type Deal = {
   coupon: string | null; note: string | null; reference: string;
   priceChangedAt?: string;
   validUntil?: number;
+  giveawayType?:'game'|'loot'|'playtest';
+  giveawayEndsText?:string;
   imageFallbacks?: string[];
   membershipRequired?:boolean;
   priceContext?:"source-location"|"warehouse-advertised"|"online-advertised";

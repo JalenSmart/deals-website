@@ -78,6 +78,12 @@ test('disabled startup hides any prior data and is explicitly loading',async()=>
   assert.equal(out.pending,true);assert.equal(out.loading,true);assert.equal(out.count,null);assert.equal(out.deals.length,0);
 });
 
+test('tool consumers retain game, loot and playtest distinctions with eligibility caveats',async()=>{
+  const body=page('giveaways',['game','loot','playtest']);body.results=body.results.map((row,i)=>({...row,source:'gamerpower',price:0,giveawayType:['game','loot','playtest'][i]}));
+  const {feed}=setup([response(body)]);await feed.setQuery(query);
+  assert.deepEqual(plain(read(feed).deals.map(row=>({type:row.giveawayType,eligibility:row.requiresEligibilityCheck}))),[{type:'game',eligibility:true},{type:'loot',eligibility:true},{type:'playtest',eligibility:true}]);
+});
+
 test('registered hook tools use the latest actions ref rather than permanently capturing mount state',()=>{
   const registrations=[],refs=[],effects=[];let index=0,first=true,flushes=0;
   const hooks={useRef:initial=>{const i=index++;if(!refs[i])refs[i]={current:initial};return refs[i];},useEffect:effect=>{if(first)effects.push(effect);}};

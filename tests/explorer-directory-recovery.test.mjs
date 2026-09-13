@@ -4,6 +4,7 @@ import {compile,reactHarness,fakeClock,browser,find,nodes,textOf} from './v25-ux
 const catalog=compile('lib/catalog.ts'),stores=compile('lib/stores.ts');
 const filterModule=compile('lib/explorer-filters.ts',{'./catalog':catalog});
 const links=compile('lib/deal-links.ts'),freshness=compile('lib/deal-freshness.ts');
+const qualifierModule=compile('app/offer-qualifiers.tsx',{'../lib/giveaway-labels':compile('lib/giveaway-labels.ts')});
 const icons=new Proxy({},{get:(_target,key)=>String(key)});
 const baseSummary={totalCurrent:20,categories:[],retailers:[{id:'amazon',name:'Amazon',count:20}],localZipCounts:[],sources:[],updatedAt:'',scanning:false};
 const rowFor=(view,name)=>find(view,node=>node.props?.className==='directory-row'&&[...nodes(node)].some(child=>child.type==='strong'&&textOf(child)===name));
@@ -17,7 +18,7 @@ function explorer(start='https://example.test/',detail={deal:null,history:null,l
   const filterHook=compile('app/use-explorer-filters.ts',{'react':h.react,'../lib/explorer-filters':filterModule},globals);
   const feed={data:{summary:baseSummary,totalMatching:0,highlights:[]},results:[],loading:false,pending:false,loadingMore:false,error:null,refresh(){},loadMore(){},read(){return this;}};
   const dependencies={
-    'react':h.react,'lucide-react':icons,'./use-explorer-filters':filterHook,'../lib/explorer-filters':filterModule,'../lib/catalog':catalog,'../lib/stores':stores,
+    'react':h.react,'lucide-react':icons,'./offer-qualifiers':qualifierModule,'./use-explorer-filters':filterHook,'../lib/explorer-filters':filterModule,'../lib/catalog':catalog,'../lib/stores':stores,
     '../lib/deal-links':links,'../lib/deal-freshness':freshness,'../lib/product-search':{productLinkKey:()=>null},
     './use-saved-finds':{useSavedFinds:()=>({state:{items:[]}})},'./use-paged-feed':{usePagedFeed:(query,enabled)=>{feedQueries.push({query,enabled});return feed;}},
     './use-deal-detail':{useDealDetail:()=>detail},'./use-deal-tools':{useDealTools(){}},'../lib/deal-tool-results':{projectDealToolResults(){}},'../lib/images':{imageCandidates:()=>[]},

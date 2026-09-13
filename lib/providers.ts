@@ -9,16 +9,14 @@ import {amazonPublic} from "./amazon-public";
 import {CHEAPSHARK,createCheapSharkCollector} from "./cheapshark-progressive";
 import {bestbuyPublic} from "./bestbuy-public";
 import {externallyCollected} from "./public-collector";
+import {gamerpower} from './gamerpower';
+export {gamerpower} from './gamerpower';
 export {parseAmazon,amazonPublic} from "./amazon-public";
 export async function steam(): Promise<Deal[]> {
   const data = await (await request("https://store.steampowered.com/api/featuredcategories?cc=us&l=en")).json() as { specials: { items: any[] } };
   return (data.specials?.items ?? []).filter(p => p.discounted && p.discount_percent > 0).map(p => normalize({ id: `steam-${p.type}-${p.id}`, source: "steam", retailer: "Steam", retailerId: "steam", title: p.name, price: p.final_price / 100, originalPrice: p.original_price / 100, currency: p.currency || "USD", image: p.large_capsule_image || p.header_image, imageFallbacks:[p.header_image].filter(Boolean), url: `https://store.steampowered.com/${p.type === 1 ? "sub" : p.type === 2 ? "bundle" : "app"}/${p.id}/`, endsAt: p.discount_expiration ? new Date(p.discount_expiration * 1000).toISOString() : null }));
 }
 export const cheapshark=createCheapSharkCollector({request,normalize});
-export async function gamerpower(): Promise<Deal[]> {
-  const data = await (await request("https://www.gamerpower.com/api/giveaways?type=game&sort-by=date")).json() as any[];
-  return (Array.isArray(data) ? data : []).filter(p => p.status === "Active").map(p => normalize({ id: `gamerpower-${p.id}`, source: "gamerpower", retailer: "GamerPower giveaways", retailerId: "giveaways", title: p.title, price: 0, originalPrice: Number(String(p.worth).replace(/[^\d.]/g, "")) || null, image: p.image || p.thumbnail, url: p.open_giveaway_url, note: `${p.platforms || "See giveaway details"}\n${p.instructions || p.description}`, reference: "Publisher-listed value" }));
-}
 export function parseNewegg(html: string): Deal[] {
   const state = html.match(/window\.__initialState__\s*=\s*(\{.*?\})\s*;?\s*<\/script>/s);
   if (!state) throw new Error("Newegg's page format changed");

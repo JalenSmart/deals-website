@@ -2,6 +2,7 @@
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {ArrowLeft,ArrowRight,ArrowUpRight,Flame,Pause,Play} from "lucide-react";
 import {money,relative,saving,type Deal} from "../lib/catalog";
+import {giveawayLabel} from '../lib/giveaway-labels';
 
 const SPEED=32;
 type View={visible:number[];first:number;canScroll:boolean;left:boolean};
@@ -110,7 +111,7 @@ export default function SpotlightCarousel({deals,onSelect,renderImage,blocked=fa
       onClickCapture={event=>{if(suppressClick.current){event.preventDefault();event.stopPropagation();suppressClick.current=false;}}}>
       {slides.map((d,index)=>{const i=index%deals.length;return <article key={`${index<deals.length?"original":"loop"}:${d.id}`} className="spotlight-slide" data-deal-id={d.id} data-copy={index<deals.length?"original":"loop"} role="group" aria-roledescription="slide" aria-label={`${i+1} of ${deals.length}`} inert={!view.visible.includes(index)}>
         <button className={`spotlight spotlight-${i%3}`} aria-label={`View featured deal: ${d.title}`} onClick={()=>onSelect(d)}>
-          <div className="spotlight-copy"><span className="spotlight-label">{d.retailer}<ArrowUpRight size={13}/></span><h3>{d.title}</h3><div className="spotlight-price"><strong>{money(d.price,d.currency)}</strong>{d.originalPrice!==null&&<del>{money(d.originalPrice,d.currency)}</del>}</div><span className="spotlight-saving">Save {money(saving(d),d.currency)} <ArrowRight size={14}/></span><span className="spotlight-found">Found {relative(d.priceChangedAt||d.firstSeen).toLowerCase()}</span></div><div className="spotlight-image">{renderImage(d)}</div>{d.discount!==null&&<span className="spotlight-discount">−{d.discount}%</span>}
+          <div className="spotlight-copy"><span className="spotlight-label">{d.retailer}<ArrowUpRight size={13}/></span><h3>{d.title}</h3>{giveawayLabel(d)&&<span className="spotlight-found">{giveawayLabel(d)}</span>}<div className="spotlight-price"><strong>{d.price===0?"FREE":money(d.price,d.currency)}</strong>{d.originalPrice!==null&&<del>{money(d.originalPrice,d.currency)}</del>}</div>{saving(d)>0&&<span className="spotlight-saving">Save {money(saving(d),d.currency)} <ArrowRight size={14}/></span>}<span className="spotlight-found">Found {relative(d.priceChangedAt||d.firstSeen).toLowerCase()}</span></div><div className="spotlight-image">{renderImage(d)}</div>{d.discount!==null&&<span className="spotlight-discount">−{d.discount}%</span>}
         </button>
       </article>;})}
     </div>

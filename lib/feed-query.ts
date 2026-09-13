@@ -9,6 +9,7 @@ export type Deal = {
   condition:Condition;availability:'in-stock'|'unknown'|'out-of-stock';firstSeen:string;lastChecked:string;
   availableAt:string|null;endsAt:string|null;coupon:string|null;note:string|null;reference:string;
   priceChangedAt?:string;imageFallbacks?:string[];membershipRequired?:boolean;
+  giveawayType?:'game'|'loot'|'playtest';giveawayEndsText?:string;
   priceContext?:'source-location'|'warehouse-advertised'|'online-advertised';
   sourceLocation?:{postalCode?:string;city?:string;state?:string;storeId?:string};
   promotions?:Promotion[];productIdentity?:{itemId:string;sellerId?:string;variantId?:string;offerId?:string};
@@ -18,7 +19,7 @@ export type Catalog = {deals:readonly Deal[];sources:readonly SourceStatus[];upd
 export type CouponPlan = {price:number;savings:number;requirements:string[];promotions:Promotion[]};
 export type FeedQuery = {query:string;category:string;retailer:string;condition:Condition|'all';maxPrice:number|null;minDiscount:number;sort:Sort;includeCoupons:boolean;sourceZip:string|null};
 export type CouponSummary = {price:number;savings:number;requiresEligibility:true;requirements:readonly string[]};
-export type ListingDeal = Pick<Deal,'id'|'source'|'retailer'|'retailerId'|'title'|'category'|'price'|'originalPrice'|'currency'|'discount'|'image'|'condition'|'availability'|'firstSeen'|'lastChecked'|'endsAt'|'priceChangedAt'|'membershipRequired'|'priceContext'>;
+export type ListingDeal = Pick<Deal,'id'|'source'|'retailer'|'retailerId'|'title'|'category'|'price'|'originalPrice'|'currency'|'discount'|'image'|'condition'|'availability'|'firstSeen'|'lastChecked'|'endsAt'|'priceChangedAt'|'membershipRequired'|'priceContext'|'giveawayType'|'giveawayEndsText'>;
 export type ListingRow = ListingDeal & {
   coupon:CouponSummary|null;couponText:string|null;
   filterPrice:number;filterDiscount:number|null;filterOriginalPrice:number|null;filterSavings:number;
@@ -153,7 +154,8 @@ export function createFeedEngine({categoryIds,bestCouponPlan}:Dependencies){
       const d:ListingDeal={id:deal.id,source:deal.source,retailer:deal.retailer,retailerId:deal.retailerId,title:deal.title,category:deal.category,
         price:deal.price,originalPrice:deal.originalPrice,currency:deal.currency,discount:deal.discount,image:deal.image,condition:deal.condition,availability:deal.availability,
         firstSeen:deal.firstSeen,lastChecked:deal.lastChecked,endsAt:deal.endsAt,
-        ...(deal.priceChangedAt?{priceChangedAt:deal.priceChangedAt}:{}),...(deal.membershipRequired?{membershipRequired:true}:{}),...(deal.priceContext?{priceContext:deal.priceContext}:{})};
+        ...(deal.priceChangedAt?{priceChangedAt:deal.priceChangedAt}:{}),...(deal.membershipRequired?{membershipRequired:true}:{}),...(deal.priceContext?{priceContext:deal.priceContext}:{}),
+        ...(deal.source==='gamerpower'&&deal.giveawayType?{giveawayType:deal.giveawayType}:{}),...(deal.source==='gamerpower'&&deal.giveawayEndsText?{giveawayEndsText:deal.giveawayEndsText}:{})};
       const postalCode=/^\d{5}$/.test(deal.sourceLocation?.postalCode||'')?deal.sourceLocation!.postalCode!:null;
       rows.push(Object.freeze({deal:Object.freeze(d),searchKeys:productSearchKeys(deal),coupon,couponStages,couponText:deal.coupon,couponTextUntil:Math.min(expiresAt,...promotionEnds),postalCode,validUntil:Math.min(expiresAt,end,storageEnd),index:rows.length}));
       counts.set(deal.category,(counts.get(deal.category)||0)+1);sources.set(deal.source,(sources.get(deal.source)||0)+1);

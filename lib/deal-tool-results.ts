@@ -15,6 +15,7 @@ export function projectDealToolResults(state:FeedState,{enabled=true,now=Date.no
     deals:(hasData?state.results:[]).filter(row=>row.validUntil>now).slice(0,24).map(row=>({
       id:row.id,title:row.title,retailer:row.retailer,price:row.price,currency:row.currency,
       lastChecked:row.lastChecked,firstSeen:row.firstSeen,
+      ...(row.source==='gamerpower'&&row.giveawayType?{giveawayType:row.giveawayType,requiresEligibilityCheck:true}:{}),
     })),
   };
 }
