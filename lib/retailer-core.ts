@@ -1,4 +1,5 @@
 import type {Deal} from "./catalog";
+import {isAirConditioner,isOutdoorLiving} from "./category-rules";
 import {readBoundedText} from "./security";
 import {outbound} from "./affiliate";
 export class SourceError extends Error { constructor(message:string,public retryAfterMs=0,public status?:number,public nextCursor?:string){super(message);} }
@@ -28,7 +29,7 @@ export function classify(title:string,fallback:Deal["category"]="other"):Deal["c
   if (/\b(jewelry|jewellery|necklace|earrings?|bracelet|engagement ring|wristwatch|watches|diamond ring)\b/i.test(title)) return "jewelry";
   if (/\b(luggage|suitcase|carry.on|duffel|travel bag|backpack)\b/i.test(title)) return "luggage";
   if (/\b(shirts?|hoodies?|jeans|dress|pants?|jackets?|shorts|socks|leggings|bra|coats?|blazer|clutch|crossbody|wallet|handbag|bucket bag|polo|sweater|bikini|swimsuit)\b/i.test(title)) return "clothing";
-  if (/\b(makeup|skincare|serum|lipstick|perfume|moisturizer|shampoo|beauty|cologne|fragrance|eau de|mascara|conditioner)\b/i.test(title)) return "beauty";
+  if (/\b(makeup|skincare|serum|lipstick|perfume|moisturizer|shampoo|beauty|cologne|fragrance|eau de|mascara)\b/i.test(title) || (/\bconditioner\b/i.test(title) && !isAirConditioner(title))) return "beauty";
   if (/\b(vitamins?|supplements?|toothbrush|toothpaste|mouthwash|bandages?|first aid|blood pressure|thermometer|hearing aid|shaver|razor|sunscreen|pain relief)\b/i.test(title)) return "health";
   if (/\b(camera|camcorder|mirrorless|dslr|photography|camera lens|tripod)\b/i.test(title)) return "cameras";
   if (/\b(iphone|smartphone|cell phone|galaxy (s\d|z |a\d)|pixel \d|smartwatch|apple watch|fitness tracker)\b/i.test(title)) return "phones";
@@ -39,8 +40,10 @@ export function classify(title:string,fallback:Deal["category"]="other"):Deal["c
   if (/\b(printer|scanner|office chair|office desk|stationery|notepads?|notebooks|pencils?|ballpoint|paper shredder|school supplies|binder|laminator|ink cartridge)\b/i.test(title)) return "office";
   if (/\b(sewing|crochet|knitting|embroidery|yarn|art supplies|paint brush|watercolor|canvas panels|cricut|craft kit)\b/i.test(title)) return "arts";
   if (/\b(paperback|hardcover|audiobook|textbook|novel|book set|kindle edition|blu.ray|vinyl record|dvd)\b/i.test(title)) return "books";
+  if (isOutdoorLiving(title)) return "garden";
   if (/\b(mower|leaf blower|hedge trimmer|mulch|grill|planter|gazebo|pergola|garden|patio|seed packet|greenhouse|fire pit)\b/i.test(title)) return "garden";
   if (/\b(tent|camping|hiking|bicycle|scooter|fitness|dumbbell|golf|kayak|binoculars|fishing|treadmill|yoga|pickleball|basketball|soccer)\b/i.test(title)) return "sports";
+  if (isAirConditioner(title)) return "appliances";
   if (/\b(vacuum|cookware|blender|mixer|refrigerator|coffee maker|air fryer|dishwasher|washer|dryer|oven|cook system|microwave|air purifier|dehumidifier|rice cooker|toaster|slow cooker|pressure cooker)\b/i.test(title)) return "appliances";
   if (/\b(mattress|sofa|furniture|faucet|toilet|bidet|tub filler|shower|bedding|sheets|duvet|curtain|pillow|bed frame|cabinet|bedside|nightstand|dresser|bookshelf|bookcase|wall shelf|storage box|towel|bathroom|kitchen sink|rug|table lamp|dining table)\b/i.test(title)) return "home";
   if (/\b(industrial|commercial equipment|pallet jack|forklift|laboratory|safety harness|respirator|bulk packaging)\b/i.test(title)) return "industrial";

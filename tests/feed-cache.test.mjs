@@ -33,9 +33,13 @@ test('a stale pointer read cannot duplicate the completed shared catalog build',
     './feed-codec':{encodeSnapshot:async value=>value,decodeSnapshot:async value=>value},
     'next/server':{after:()=>{}},
   };
-  const exported={};
-  vm.runInNewContext(compiled,{exports:exported,require:key=>{if(!(key in stubs))throw Error(key);return stubs[key];},crypto,Date,Map,Set,URLSearchParams});
-  const a=exported.feed(new URLSearchParams());await started.promise;
-  const b=exported.feed(new URLSearchParams());const output=await Promise.all([a,b]);
+  const instance=()=>{
+    const exported={};
+    vm.runInNewContext(compiled,{exports:exported,require:key=>{if(!(key in stubs))throw Error(key);return stubs[key];},crypto,Date,Map,Set,URLSearchParams,setTimeout,clearTimeout});
+    return exported;
+  };
+  const first=instance(),second=instance();
+  const a=first.feed(new URLSearchParams());await started.promise;
+  const b=second.feed(new URLSearchParams());const output=await Promise.all([a,b]);
   assert.equal(builds,1);assert.equal(output[0].id,output[1].id);
 });

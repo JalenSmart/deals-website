@@ -41,4 +41,8 @@ The live browser confirmed global counts and exact shared details, and caught a 
 
 ## Remaining work
 
+The September 13 competitive follow-up also removes visitor-triggered collection from both public catalog routes. Scheduled and authenticated scanning remain independent. Highest-price and ending-soon sorting now operate on the complete prepared catalog before pagination.
+
+At 07:03 UTC, a parallel production check reproduced a temporary 503 when another instance held the same catalog-build lease. The follow-up shares one local in-flight promise per revision/status bucket and waits at most 1.2 seconds for a remote owner's exact shared pointer. Failed builds clean up; expired/wrong-revision pointers are rejected; cursor reads remain independent. Fifteen regression checks cover these races, including stalled pointer reads and bounded revision churn. The existing three-second Retry-After remains the fallback when no valid snapshot becomes available within that wait. No retailer scan is triggered by the waiter.
+
 The Walmart cart planner and coupon shelf are now live (CART_AUDIT.md). Full-catalog/cart-import access, account preference ranking, additional verified source adapters and alert delivery remain separately tracked in GOAL.md. Coverage and discovery-speed claims require separate source-level measurements; the body-size figures establish delivery efficiency only.
