@@ -125,3 +125,9 @@ The public competitor roster and 209-post distribution above remain dated 06:33 
 The highest-value remaining competitor gaps are reviewed store/SKU clearance reports, exact condition-level discovery, functioning feeds for missing chains, working saved-item targets and eventual verified alerts, and explicit bundle/upfront-spend economics. Product-specific local evidence remains the largest difference. Our broader online observation count is not a measure of superiority or comprehensive coverage. Saved finds with exact identity and passive freshness checks is a useful next bounded feature; cross-device personalization and alert sending still depend on connected account services.
 
 Continue the broader overnight goal. Full Walmart catalog access, automatic net-positive add-ons, local product/store observations and connected account preferences/alerts remain unfinished.
+
+## V18 work — September 13, 09:23 UTC
+
+Added exact-listing Saved finds with browser-local persistence, USD targets, bounded passive checks and unavailable-offer retention. Independent audits cover cross-tab reset races, cancellation, query replacement, cooldowns and pagination focus. Coupon cold-cache contention now shares builds and permits a bounded additional wait; client Retry-After deadlines apply across basket/library panels. All 836 tests and TypeScript pass; production build succeeds. A noncanonical account-challenge encoding discovered by the full suite is now rejected. Deployment evidence is recorded separately after publishing.
+
+Continue the existing active goal after this release. Product/store-specific clearance, full Walmart product access, approved missing retailer feeds, account-linked preferences and verified alert services remain the highest-impact incomplete work. Do not represent directory entries as live catalog connections, mapped stores as verified stock, or observed row counts as total market coverage.

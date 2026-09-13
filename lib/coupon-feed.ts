@@ -3,7 +3,89 @@ import {encodeSnapshot,decodeSnapshot,type EncodedSnapshot} from './feed-codec';
 import {projectCouponCandidates,pageCouponCatalog,type CouponCandidateRow} from './coupon-catalog';
 import {revision} from './scanner';
 
+const SHARED_WAIT_MS=2500;
+const MAX_LOCAL_FLIGHTS=4;
 let memo:{key:string;rows:CouponCandidateRow[]}|null=null;
+// Only shared public rows are coalesced; query/contact/account values stay local.
+const flights=new Map<string,Promise<CouponCandidateRow[]>>();
+function busy(){return new Error('Coupon catalog is refreshing');}
+async function cachedRows(key:string,cancelled?:()=>boolean):Promise<CouponCandidateRow[]|null>{
+  if(cancelled?.())return null;
+  const stored=await getRecord<EncodedSnapshot>(key);
+  if(cancelled?.()||!stored)return null;
+  let rows:unknown;
+  try{rows=await decodeSnapshot(stored);}
+  catch{if(cancelled?.())return null;throw new Error('Coupon catalog unavailable');}
+  if(cancelled?.())return null;
+  if(!Array.isArray(rows))throw new Error('Coupon catalog unavailable');
+  return rows as CouponCandidateRow[];
+}
+async function waitForRows(key:string):Promise<CouponCandidateRow[]|null>{
+  let ended=false,timer:ReturnType<typeof setTimeout>|undefined,delayTimer:ReturnType<typeof setTimeout>|undefined;
+  let settleDelay:(()=>void)|undefined;
+  const delayFor=(ms:number)=>new Promise<void>(resolve=>{
+    const finish=()=>{delayTimer=undefined;settleDelay=undefined;resolve();};
+    settleDelay=finish;delayTimer=setTimeout(finish,ms);
+  });
+  const attempts=(async()=>{
+    // One immediate recheck closes the claim/read race. Do not repeatedly claim.
+    for(const delay of [0,80,160,320,640,1280]){
+      if(delay)await delayFor(delay);
+      if(ended)return null;
+      const rows=await cachedRows(key,()=>ended);
+      if(ended)return null;
+      if(rows)return rows;
+    }
+    return null;
+  })();
+  try{
+    return await Promise.race([attempts,new Promise<null>(resolve=>{
+      timer=setTimeout(()=>{ended=true;resolve(null);},SHARED_WAIT_MS);
+    })]);
+  }finally{
+    ended=true;
+    if(timer!==undefined)clearTimeout(timer);
+    if(delayTimer!==undefined)clearTimeout(delayTimer);
+    settleDelay?.();
+  }
+}
+async function loadRows(key:string,now:number):Promise<CouponCandidateRow[]>{
+  const stored=await cachedRows(key);
+  if(stored)return stored;
+  const owner=crypto.randomUUID(),lock=`${key}:build`,claimedAt=Date.now();
+  if(!await claim(lock,owner,20000)){
+    const shared=await waitForRows(key);
+    if(!shared)throw busy();
+    return shared;
+  }
+  const leaseCurrent=()=>{if(Date.now()>=claimedAt+20000)throw busy();};
+  try{
+    leaseCurrent();
+    const completed=await cachedRows(key);
+    if(completed)return completed;
+    leaseCurrent();
+    const deals=await readDeals();
+    leaseCurrent();
+    let rows:CouponCandidateRow[];
+    try{rows=projectCouponCandidates(deals,{now:Date.now()});}
+    catch{throw new Error('Coupon catalog unavailable');}
+    const encoded=await encodeSnapshot(rows);
+    leaseCurrent();
+    await putRecord(key,'coupon-feed',encoded,now+120000);
+    return rows;
+  }finally{await release(lock,owner);}
+}
+async function latestRows(key:string,now:number):Promise<CouponCandidateRow[]>{
+  if(memo?.key===key)return memo.rows;
+  const prior=flights.get(key);if(prior)return prior;
+  if(flights.size>=MAX_LOCAL_FLIGHTS)throw busy();
+  const pending=loadRows(key,now);flights.set(key,pending);
+  try{
+    const rows=await pending;
+    memo={key,rows};return rows;
+  }finally{if(flights.get(key)===pending)flights.delete(key);}
+}
+
 export async function couponFeed(params:URLSearchParams){
   const allowed=new Set(['q','retailer','page','dealIds']);
   for(const key of params.keys())if(!allowed.has(key)||params.getAll(key).length!==1)throw new TypeError('Invalid coupon query');
@@ -13,22 +95,7 @@ export async function couponFeed(params:URLSearchParams){
   const ids=params.has('dealIds')?params.get('dealIds')!.split(','):null;
   if(ids&&(ids.length>50||ids.some(id=>!/^walmart-[1-9]\d{0,19}$/.test(id))))throw new TypeError('Choose up to 50 Walmart item IDs');
   const now=Date.now(),rev=await revision(),key=`coupon-feed-v2:${Math.floor(now/30000)}:${rev}`;
-  let rows=memo?.key===key?memo.rows:null;
-  if(!rows){
-    const stored=await getRecord<EncodedSnapshot>(key);
-    if(stored)rows=await decodeSnapshot(stored) as CouponCandidateRow[];
-    else{
-      const owner=crypto.randomUUID();
-      if(!await claim(`${key}:build`,owner,20000))throw new Error('Coupon catalog is refreshing');
-      try{
-        const completed=await getRecord<EncodedSnapshot>(key);
-        rows=completed?await decodeSnapshot(completed) as CouponCandidateRow[]:projectCouponCandidates(await readDeals(),{now:Date.now()});
-        if(!completed)await putRecord(key,'coupon-feed',await encodeSnapshot(rows),now+120000);
-      }finally{await release(`${key}:build`,owner);}
-    }
-    if(!Array.isArray(rows))throw new Error('Coupon catalog unavailable');
-    memo={key,rows};
-  }
+  const rows=await latestRows(key,now);
   const selected=ids?rows.filter(row=>ids.includes(row.dealId)):rows;
   return {...pageCouponCatalog(selected,{now:Date.now(),query,retailer,page:Number(pageText)}),refreshedAt:new Date(Math.floor(now/30000)*30000).toISOString()};
 }

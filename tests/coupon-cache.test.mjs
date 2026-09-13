@@ -1,30 +1,33 @@
 import test from 'node:test';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {setTimeout as pause} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import vm from 'node:vm';
-import * as productIdentity from '../lib/product-identity.js';
-const site=fileURLToPath(new URL('../',import.meta.url));
+const site=process.env.COUPON_TEST_SITE||fileURLToPath(new URL('../',import.meta.url));
+const productIdentity=await import(pathToFileURL(site+'/lib/product-identity.js').href);
 const require=createRequire(site+'/package.json'),ts=require('typescript');
-const compiled={};for(const name of ['coupons','coupon-catalog','coupon-feed'])compiled[name]=ts.transpileModule(await readFile(`${site}/lib/${name}.ts`,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const compiled={};for(const name of ['coupons','coupon-catalog','coupon-feed'])compiled[name]=ts.transpileModule(await readFile(name==='coupon-feed'&&(process.env.COUPON_FEED_MODULE)?process.env.COUPON_FEED_MODULE:`${site}/lib/${name}.ts`,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 const epoch=Date.parse('2026-09-13T18:00:01.000Z');
 const deal=(id='walmart-123',extra={})=>({id,source:'walmart',retailer:'Walmart',retailerId:'walmart',title:'Example product '+id,category:'electronics',price:20,originalPrice:30,currency:'USD',discount:33,image:'',url:'https://www.walmart.com/ip/123',condition:'unknown',availability:'unknown',firstSeen:new Date(epoch-1000).toISOString(),lastChecked:new Date(epoch-1000).toISOString(),availableAt:null,endsAt:null,coupon:null,note:null,reference:'Source',validUntil:epoch+120000,couponCandidates:[{id:'offer-'+id,title:'Extra saving',code:null,requirements:['Check terms'],additionalSavingCents:100}],...extra});
-function shared(){return {clock:epoch,rev:'revision-a',deals:[deal()],records:new Map(),locks:new Map(),counts:{read:0,get:0,put:0,claim:0,release:0,encode:0,decode:0,revision:0},reads:[],writes:[],readError:null,beforeRead:null};}
+function shared(){return {clock:epoch,rev:'revision-a',deals:[deal()],records:new Map(),locks:new Map(),counts:{read:0,get:0,put:0,claim:0,release:0,encode:0,decode:0,revision:0},reads:[],writes:[],readError:null,beforeRead:null,onGet:null,onDecode:null,activeTimers:new Map(),timerDelays:[],clearedTimers:[],projections:0};}
 function isolate(s){
  const modules={};class Clock extends Date{static now(){return s.clock;}}
- const globals={Date:Clock,URLSearchParams,crypto,console};
+ const globals={Date:Clock,URLSearchParams,crypto,console,Error,TypeError,RangeError,
+ setTimeout:(fn,ms)=>{const handle=setTimeout(()=>{s.activeTimers.delete(handle);fn();},ms);s.activeTimers.set(handle,ms);s.timerDelays.push(ms);return handle;},
+ clearTimeout:handle=>{assert.notEqual(handle,undefined);if(s.activeTimers.has(handle)){s.clearedTimers.push(s.activeTimers.get(handle));s.activeTimers.delete(handle);}clearTimeout(handle);}};
  const run=(name,deps)=>{const exports={};vm.runInNewContext(compiled[name],{...globals,exports,require:key=>{if(!(key in deps))throw Error(key);return deps[key];}});return exports;};
  modules.coupons=run('coupons',{});modules.catalog=run('coupon-catalog',{'./coupons':modules.coupons,'./product-identity.js':productIdentity});
  const storage={
   readDeals:async()=>{s.counts.read++;await s.beforeRead?.();if(s.readError)throw s.readError;return structuredClone(s.deals);},
-  getRecord:async key=>{s.counts.get++;s.reads.push(key);const record=s.records.get(key);return record&&record.expiresAt>s.clock?structuredClone(record.value):null;},
+  getRecord:async key=>{s.counts.get++;s.reads.push(key);const hook=await s.onGet?.(key);if(hook?.override)return hook.value;const record=s.records.get(key);return record&&record.expiresAt>s.clock?structuredClone(record.value):null;},
   putRecord:async(key,kind,value,expiresAt)=>{s.counts.put++;s.writes.push({key,kind,expiresAt});s.records.set(key,{value:structuredClone(value),expiresAt});},
   claim:async(key,owner,ttl)=>{s.counts.claim++;const lock=s.locks.get(key);if(lock&&lock.until>s.clock)return false;s.locks.set(key,{owner,until:s.clock+ttl});return true;},
   release:async(key,owner)=>{s.counts.release++;if(s.locks.get(key)?.owner===owner)s.locks.delete(key);},
  };
- const codec={encodeSnapshot:async rows=>{s.counts.encode++;return {encoding:'test-json',data:JSON.stringify(rows)};},decodeSnapshot:async record=>{s.counts.decode++;return JSON.parse(record.data);}};
- const exports=run('coupon-feed',{'./storage':storage,'./feed-codec':codec,'./coupon-catalog':modules.catalog,'./scanner':{revision:async()=>{s.counts.revision++;return s.rev;}}});
+ const codec={encodeSnapshot:async rows=>{s.counts.encode++;return {encoding:'test-json',data:JSON.stringify(rows)};},decodeSnapshot:async record=>{s.counts.decode++;return s.onDecode?await s.onDecode(record):JSON.parse(record.data);}};
+ const exports=run('coupon-feed',{'./storage':storage,'./feed-codec':codec,'./coupon-catalog':{...modules.catalog,projectCouponCandidates:(...args)=>{s.projections++;return modules.catalog.projectCouponCandidates(...args);}},'./scanner':{revision:async()=>{s.counts.revision++;return s.rev;}}});
  return params=>exports.couponFeed(new URLSearchParams(params));
 }
 
@@ -71,4 +74,63 @@ test('Failed read releases its lease, does not cache failure, and can recover',a
 });
 test('Empty catalogs are cached and do not rebuild on each filter change',async()=>{
  const s=shared();s.deals=[];const feed=isolate(s);await feed('');await feed('q=example');await feed('retailer=walmart');assert.equal(s.counts.read,1);assert.equal(s.counts.put,1);
+});
+
+const gate=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
+const cacheKey=s=>`coupon-feed-v2:${Math.floor(s.clock/30000)}:${s.rev}`;
+const publish=(s,rows)=>s.records.set(cacheKey(s),{expiresAt:s.clock+120000,value:{encoding:'test-json',data:JSON.stringify(rows)}});
+const projected=(id='walmart-123',validUntil=epoch+60000)=>({id:'coupon-'+id,candidateId:'coupon',dealId:id,source:'walmart',retailerId:'walmart',retailer:'Walmart',title:'Shared example '+id,category:'home',price:20,currency:'USD',checkedAt:new Date(epoch-1000).toISOString(),expiresAt:null,validUntil,code:null,label:'Conditional',requirements:[],scope:'deal',evidence:'needs-verification',origin:'source-candidate',offerType:'text',value:null,additionalSavingCents:100,sourceLabel:'Listing'});
+
+test('Two cold queries in one isolate share one product read, projection and lease',async()=>{
+ const s=shared(),started=gate(),finish=gate(),feed=isolate(s);s.deals=[deal(),deal('walmart-456')];s.beforeRead=async()=>{started.resolve();await finish.promise;};
+ const first=feed('');await started.promise;const second=feed('dealIds=walmart-456&retailer=walmart');await pause(0);assert.equal(s.counts.read,1);assert.equal(s.counts.claim,1);finish.resolve();
+ const [all,basket]=await Promise.all([first,second]);assert.equal(all.total,2);assert.equal(basket.total,1);assert.equal(basket.rows[0].dealId,'walmart-456');assert.equal(s.projections,1);assert.equal(s.counts.encode,1);assert.equal(s.counts.put,1);assert.equal(s.counts.release,1);
+});
+test('Two cold isolates wait for one shared projection instead of returning immediate busy',async()=>{
+ const s=shared(),started=gate(),finish=gate(),a=isolate(s),b=isolate(s);s.beforeRead=async()=>{started.resolve();await finish.promise;};
+ const first=a('');await started.promise;const second=b('dealIds=walmart-123');await pause(20);assert.equal(s.counts.read,1);finish.resolve();
+ const [all,basket]=await Promise.all([first,second]);assert.equal(all.total,1);assert.equal(basket.total,1);assert.equal(s.projections,1);assert.equal(s.counts.release,1);assert.equal(s.activeTimers.size,0);
+});
+test('A failed shared product read rejects both callers then permits a clean retry',async()=>{
+ const s=shared(),feed=isolate(s);s.readError=Error('database unavailable');const outcomes=await Promise.allSettled([feed(''),feed('q=other')]);assert.ok(outcomes.every(out=>out.status==='rejected'));assert.equal(s.counts.read,1);assert.equal(s.projections,0);assert.equal(s.locks.size,0);assert.equal(s.counts.put,0);
+ s.readError=null;assert.equal((await feed('')).total,1);assert.equal(s.counts.read,2);assert.equal(s.counts.put,1);assert.equal(s.counts.release,2);
+});
+test('Contended wait is bounded, does not reclaim or release foreign lease, and cleans timers',async()=>{
+ const s=shared(),feed=isolate(s);s.locks.set(cacheKey(s)+':build',{owner:'other',until:s.clock+20000});const began=performance.now();await assert.rejects(feed(''),/refreshing/);const duration=performance.now()-began;
+ assert(duration>=2400&&duration<3600,`duration ${duration}`);assert.equal(s.counts.claim,1);assert.equal(s.counts.read,0);assert.equal(s.projections,0);assert.equal(s.counts.release,0);assert.equal(s.locks.get(cacheKey(s)+':build').owner,'other');assert(s.counts.get<=7);assert.equal(s.activeTimers.size,0);
+ s.locks.clear();assert.equal((await feed('')).total,1);assert.equal(s.projections,1);
+});
+test('A late valid shared record after timeout never starts decode or poisons the next request',async()=>{
+ const s=shared(),feed=isolate(s),late=gate();s.locks.set(cacheKey(s)+':build',{owner:'other',until:s.clock+20000});let seen=0;s.onGet=async()=>++seen===2?{override:true,value:await late.promise}:null;
+ await assert.rejects(feed(''),/refreshing/);const count=s.counts.get;late.resolve({encoding:'test-json',data:JSON.stringify([projected()])});await pause(10);assert.equal(s.counts.decode,0);assert.equal(s.counts.get,count);assert.equal(s.activeTimers.size,0);
+ s.onGet=null;publish(s,[projected('walmart-456')]);const next=await feed('');assert.equal(next.rows[0].dealId,'walmart-456');assert.equal(s.counts.decode,1);
+});
+test('A late decode is ignored after timeout and cannot populate memo',async()=>{
+ const s=shared(),feed=isolate(s),late=gate();s.locks.set(cacheKey(s)+':build',{owner:'other',until:s.clock+20000});let seen=0;s.onGet=async()=>++seen===2?{override:true,value:{encoding:'test-json',data:'[]'}}:null;s.onDecode=()=>late.promise;
+ await assert.rejects(feed(''),/refreshing/);late.resolve([projected()]);await pause(10);assert.equal(s.activeTimers.size,0);s.onDecode=null;s.onGet=null;publish(s,[projected('walmart-456')]);assert.equal((await feed('')).rows[0].dealId,'walmart-456');assert.equal(s.counts.decode,2);
+});
+test('Claim/read publication race reuses completed shared rows without projecting',async()=>{
+ const s=shared(),feed=isolate(s);let seen=0;s.onGet=async()=>{if(++seen===1){publish(s,[projected()]);return {override:true,value:null};}return null;};assert.equal((await feed('')).total,1);assert.equal(s.counts.read,0);assert.equal(s.projections,0);assert.equal(s.counts.claim,1);assert.equal(s.counts.release,1);
+});
+test('Empty shared catalog terminates waiter as success instead of waiting for nonempty results',async()=>{
+ const s=shared(),feed=isolate(s);s.locks.set(cacheKey(s)+':build',{owner:'other',until:s.clock+20000});let seen=0;s.onGet=async()=>{if(++seen===2)publish(s,[]);return null;};assert.equal((await feed('')).total,0);assert.equal(s.counts.read,0);assert.equal(s.activeTimers.size,0);
+});
+test('Different revisions and time buckets never join an old-key in-flight build',async()=>{
+ const s=shared(),feed=isolate(s),finish=gate();s.clock+=28000;s.beforeRead=()=>finish.promise;const first=feed('');await pause(0);s.rev='revision-b';const second=feed('');await pause(0);s.clock+=2000;const third=feed('');await pause(0);assert.equal(s.counts.read,3);finish.resolve();await Promise.all([first,second,third]);assert.equal(new Set(s.writes.map(x=>x.key)).size,3);
+});
+test('Local in-flight key count is capped while callers for an existing key can still join',async()=>{
+ const s=shared(),feed=isolate(s),finish=gate();s.beforeRead=()=>finish.promise;const pending=[];for(let i=0;i<4;i++){s.rev='revision-'+i;pending.push(feed(''));await pause(0);}assert.equal(s.counts.read,4);pending.push(feed('q=private-contact-looking-text'));s.rev='fifth';await assert.rejects(feed(''),/refreshing/);assert.equal(s.counts.read,4);finish.resolve();await Promise.all(pending);assert.ok(!JSON.stringify([...s.records]).includes('private-contact-looking-text'));assert.ok(!JSON.stringify(s.writes).includes('q='));
+});
+test('Late row expiration is still enforced after waiting for shared publication',async()=>{
+ const s=shared(),feed=isolate(s);s.locks.set(cacheKey(s)+':build',{owner:'other',until:s.clock+20000});let seen=0;const key=cacheKey(s);s.onGet=async()=>{if(++seen===2){s.clock+=1000;s.records.set(key,{expiresAt:s.clock+120000,value:{encoding:'test-json',data:JSON.stringify([projected('walmart-123',epoch+1000)])}});}return null;};assert.equal((await feed('')).total,0);assert.equal(s.counts.read,0);
+});
+test('Projection and decoded internal-data failures are server errors, not user-query errors',async()=>{
+ const s=shared(),feed=isolate(s);s.deals=Array(20001).fill(deal());await assert.rejects(feed(''),error=>error instanceof Error&&!(error instanceof TypeError)&&!(error instanceof RangeError));assert.equal(s.locks.size,0);s.deals=[deal()];assert.equal((await feed('')).total,1);
+ const t=shared();t.records.set(cacheKey(t),{expiresAt:t.clock+120000,value:{data:'{}'}});await assert.rejects(isolate(t)(''),error=>error instanceof Error&&!(error instanceof TypeError));assert.equal(t.counts.claim,0);
+});
+test('Owner read completing after lease expiry never starts a late projection and next request recovers',async()=>{
+ const s=shared(),feed=isolate(s);s.beforeRead=()=>{s.clock+=20001;};await assert.rejects(feed(''),/refreshing/);assert.equal(s.projections,0);assert.equal(s.counts.encode,0);assert.equal(s.counts.put,0);assert.equal(s.locks.size,0);s.beforeRead=null;assert.equal((await feed('')).total,1);assert.equal(s.projections,1);
+});
+test('Late original owner cannot delete a replacement lease',async()=>{
+ const s=shared(),feed=isolate(s),lock=cacheKey(s)+':build';s.beforeRead=()=>{s.clock+=20001;s.locks.set(lock,{owner:'replacement',until:s.clock+20000});};await assert.rejects(feed(''),/refreshing/);assert.equal(s.projections,0);assert.equal(s.counts.put,0);assert.equal(s.locks.get(lock).owner,'replacement');
 });
