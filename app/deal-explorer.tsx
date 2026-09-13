@@ -106,7 +106,7 @@ export default function DealExplorer() {
     {sidebarOpen && <button className="nav-scrim" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}
     <aside id="category-navigation" className={`sidebar ${sidebarOpen ? "is-open" : ""}`}>
       <a className="brand" href="/" aria-label="Price Deals home"><span className="brand-symbol"><Zap size={23} fill="currentColor" /></span><span>price<span className="brand-light">deals</span><span className="brand-period">.</span></span></a>
-      <div className="sidebar-section-label">DISCOVER</div>
+      <a href="/coupons" className="nav-item"><Tag size={19}/><span>Coupons & cart planner</span><ArrowUpRight size={15}/></a><div className="sidebar-section-label">DISCOVER</div>
       <label className="category-search"><Search size={15}/><input aria-label="Find a category" value={categoryQuery} onChange={e=>setCategoryQuery(e.target.value)} placeholder="Find a category"/>{categoryQuery&&<button aria-label="Clear category search" onClick={()=>setCategoryQuery("")}><X size={14}/></button>}</label>
       <nav aria-label="Deal categories">{categories.filter(c=>c.id==="all"||c.name.toLowerCase().includes(categoryQuery.toLowerCase().trim())).map(c => { const Icon = categoryIcons[c.id]; const count = catalog.categories.find(item=>item.id===c.id)?.count||0; return <button key={c.id} aria-pressed={category === c.id} className={`nav-item ${category === c.id ? "active" : ""}`} onClick={() => chooseCategory(c.id)}><Icon size={19} /><span>{c.name}</span>{count > 0 && <span className="nav-count">{count}</span>}</button>; })}</nav>
       <div className="sidebar-divider" />
@@ -129,7 +129,7 @@ export default function DealExplorer() {
       </header>
 
       <main id="main-content" className="content">
-        <div className="page-intro"><div><div className="eyebrow"><span/> THE GOOD FINDS</div><h1>{category === "all" ? "Big deals. Small prices." : categoryName + ". Better prices."}</h1><p>Fresh drops from the stores you love. Find something worth grabbing.</p></div><div className="intro-stat"><span>{!totalCurrent&&loading ? "—" : totalCurrent.toLocaleString()}</span><div>current offers<br/><small>across {stores.length} stores</small></div></div></div>
+        <div className="page-intro"><div><div className="eyebrow"><span/> THE GOOD FINDS</div><h1>{category === "all" ? "Big deals. Small prices." : categoryName + ". Better prices."}</h1><p>Fresh drops from the stores you love. Find something worth grabbing.</p><a className="planner-entry" href="/coupons"><Tag size={16}/> Coupons & Walmart cart planner <ArrowRight size={15}/></a></div><div className="intro-stat"><span>{!totalCurrent&&loading ? "—" : totalCurrent.toLocaleString()}</span><div>current offers<br/><small>across {stores.length} stores</small></div></div></div>
 
         {error && <div className="notice error" role="alert">{error}<button onClick={() => refresh()}>Try again</button></div>}
         {loading && <div className="loading-panel" role="status"><RefreshCw className="spin" size={23}/><div><strong>Finding the good stuff</strong><p>Checking the latest prices across your stores…</p></div></div>}

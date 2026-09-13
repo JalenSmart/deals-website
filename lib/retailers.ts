@@ -1,20 +1,21 @@
 import {load} from "cheerio";
-import {request,normalize,classify} from "./retailer-core";
+import {request,normalize,classify,SourceError} from "./retailer-core";
 import type {CollectionBatch,Provider} from "./providers";
 import {parseWalmart,parseHomeDepot,parseIkea,parseSams,parseCostcoWarehouse} from "./retail-parsers.js";
 import type {Deal} from "./catalog";
 import {woot} from "./woot";
 import {fixedIkea,fixedCostco} from "./retail-validity.js";
+import {walmartDiscoveryRequest,walmartDiscoveryCursor} from './walmart-discovery.js';
 export {parseWalmart,parseHomeDepot,parseIkea,parseSams,parseCostcoWarehouse} from "./retail-parsers.js";
 function finish(row:any):Deal {
   return normalize({...row,category:row.category||classify(row.title),priceContext:row.priceContext||(["walmart","homedepot","samsclub"].includes(row.source)?"source-location":undefined),sourceLocation:row.sourceLocation?{postalCode:String(row.sourceLocation.postalCode||""),city:row.sourceLocation.city,state:row.sourceLocation.stateOrProvinceCode,storeId:String(row.sourceLocation.storeId||row.sourceLocation.pickupStore||"")}:row.sourceStoreId?{storeId:row.sourceStoreId}:undefined});
 }
 function cursorState(cursor?:string){try{return JSON.parse(cursor||"{}");}catch{return {};}}
 export async function walmart(cursor?:string):Promise<CollectionBatch>{
-  const pages=["https://www.walmart.com/shop/deals/clearance","https://www.walmart.com/shop/deals/clearance/tech","https://www.walmart.com/shop/savings"];
-  const index=Number(cursorState(cursor).index)||0;const batch=parseWalmart(await(await request(pages[index%pages.length])).text());
+  const plan=walmartDiscoveryRequest(cursor);const batch=parseWalmart(await(await request(plan.url)).text());
+  if(plan.page>1&&Number(batch.page)!==plan.page)throw new SourceError('Walmart did not confirm the requested listing page',30000,undefined,walmartDiscoveryCursor(plan,batch));
   const deals=batch.deals.map(finish);const present=new Set(deals.map((d:Deal)=>d.id));
-  return {deals,withdraw:batch.observedIds.filter((id:string)=>!present.has(id)),snapshot:false,cursor:JSON.stringify({index:(index+1)%pages.length}),message:`Clearance and savings · ${batch.productCount} listings observed · source location shown on each offer`};
+  return {deals,withdraw:batch.observedIds.filter((id:string)=>!present.has(id)),snapshot:false,cursor:walmartDiscoveryCursor(plan,batch),message:`Clearance, savings and Extra Savings · page ${batch.page||1} · ${batch.productCount} listings observed · source location shown on each offer`};
 }
 export async function homedepot():Promise<CollectionBatch>{const batch=parseHomeDepot(await(await request("https://www.homedepot.com/daily-deals")).text());return {deals:batch.deals.map(finish),snapshot:false,message:"Featured Daily Deals · source-store pricing; local stock unverified"};}
 export async function ikea(cursor?:string):Promise<CollectionBatch>{

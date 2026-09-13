@@ -1,0 +1,148 @@
+{
+  "selected": [
+    {
+      "usItemId": "7560869745",
+      "name": "Siivton Dog Car Seat Covers for Back Seat Waterproof Bench Seat Cover Protector Nonslip Durable Soft Pet Back Seat Covers for Car, Truck, & SUV (Black)",
+      "canonicalUrl": "/ip/Siivton-Dog-Car-Seat-Covers-Back-Seat-Waterproof-Bench-Seat-Cover-Protector-Nonslip-Durable-Soft-Pet-Back-Seat-Covers-Car-Truck-SUV-Black/7560869745?classType=REGULAR&athbdg=L1900",
+      "offerId": "07F439AEDBF635D7B1CD0B2033B39F03",
+      "sellerId": "E9812A30B2FD40F2A449E4B59B792139",
+      "sellerName": "Siivton",
+      "sellerType": null,
+      "priceInfo": {
+        "itemPrice": "",
+        "linePrice": "$26.98",
+        "linePriceDisplay": "Now $26.98",
+        "savings": "SAVE $19.01",
+        "savingsAmt": 19.01,
+        "wasPrice": "$45.99",
+        "unitPrice": "",
+        "shipPrice": "",
+        "minPrice": 0,
+        "minPriceForVariant": "",
+        "priceRangeString": "",
+        "subscriptionPrice": "",
+        "subscriptionString": "",
+        "priceDisplayCondition": "",
+        "finalCostByWeight": false,
+        "submapType": "",
+        "eaPricingText": "",
+        "eaPricingPreText": "",
+        "memberPriceString": "",
+        "subscriptionDualPrice": null,
+        "subscriptionPercentage": null,
+        "isB2BPrice": false,
+        "priceDisplayType": "UNKNOWN",
+        "taxInfo": null
+      },
+      "promoDiscount": {
+        "discount": 1.35,
+        "discountEligible": true,
+        "discountEligibleVariantPresent": false,
+        "promotionId": "1a7c7142-976c-468a-bb51-5a825dbf66de",
+        "promoOffer": "1000501979",
+        "state": "UNLOCK",
+        "showOtherEligibleItemsCTA": false,
+        "type": "CONFIG_PROMO",
+        "min": 1,
+        "awardValue": 5,
+        "awardSubType": null,
+        "maxPerTxn": 5,
+        "maxPerOrder": 5,
+        "tiers": null
+      },
+      "availabilityStatusV2": {
+        "display": "In stock",
+        "value": "IN_STOCK"
+      },
+      "fulfillmentSummary": [
+        {
+          "fulfillment": "DELIVERY",
+          "storeId": "0",
+          "deliveryDate": "2026-09-14T21:59:00Z",
+          "fulfillmentMethods": [
+            "UNSCHEDULED"
+          ],
+          "fulfillmentBadge": null,
+          "outOfCountryEligible": null
+        }
+      ],
+      "variantCriteria": [],
+      "variantList": [],
+      "rewards": null,
+      "badges": {
+        "flags": [
+          {
+            "__typename": "BaseBadge",
+            "key": "TODAYS_DEAL",
+            "text": "Deal ",
+            "type": "LABEL",
+            "id": "L1900",
+            "styleId": "TERTIARY_SPARK_BOLD"
+          }
+        ],
+        "tags": [
+          {
+            "__typename": "BaseBadge",
+            "key": "SAVE_WITH_W_PLUS",
+            "text": "Save with",
+            "type": "ICON"
+          }
+        ],
+        "groups": [
+          {
+            "__typename": "UnifiedBadgeGroup",
+            "name": "fulfillment",
+            "members": [
+              {
+                "__typename": "BadgeGroupMember",
+                "id": "L1053",
+                "key": "FF_SHIPPING",
+                "memberType": "badge",
+                "otherInfo": null,
+                "rank": 1,
+                "textTemplate": null,
+                "textValues": null,
+                "slaText": "tomorrow",
+                "slaDate": null,
+                "slaDateISO": null,
+                "sla": null,
+                "styleId": "FF_STYLE",
+                "text": "Shipping arrives ",
+                "type": "LABEL",
+                "iconId": null,
+                "templates": null,
+                "badgeContent": null
+              }
+            ]
+          }
+        ],
+        "groupsV2": [
+          {
+            "name": "flags",
+            "pos": "ProdTileBadgeModule1",
+            "flow": "HORIZONTAL",
+            "members": [
+              {
+                "memType": "badge",
+                "memId": "L1900",
+                "memStyleId": "PRIMARY_MIDNIGHTBLUE",
+                "content": [
+                  {
+                    "type": "TEXT",
+                    "value": "Deal ",
+                    "styleId": "WHITE_BOLD",
+                    "contDesc": null,
+                    "url": null,
+                    "actionId": null,
+                    "actionContent": null
+                  }
+                ],
+                "contentVariants": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

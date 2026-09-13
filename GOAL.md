@@ -73,7 +73,7 @@ Audit Hidden Clearances across https://www.hiddenclearances.com/deals/in-store a
 
 ## Prepared work for the next implementation pass
 
-Walmart cart calculation prototype: C:/Users/Jonat/AppData/Local/Temp/pd-walmart-cart-engine/cart-engine.ts and its README/tests. Independent audit fixed seller eligibility with unknown prices; 38 tests and strict TypeScript pass. It is not yet integrated into the Site. Use integer cents, bounded exhaustive stacking, immediate discounts separate from future Cash, and add-ons only when they reduce the comparable net cost.
+Walmart cart calculator is integrated at /coupons with browser-local shopping lists, manual regular-price items, exact saved-item lookup, conditional coupon estimates, a shared coupon shelf, and a browser worker. See CART_AUDIT.md for validation and remaining full-catalog/add-on/checkout integration work.
 
 Signed-in preference ranker: C:/Users/Jonat/AppData/Local/Temp/pd-personalization/personalization.mjs and INTEGRATION.md. Database prototype: C:/Users/Jonat/AppData/Local/Temp/pd-personalization-db/preferences-prototype.sql, README.md, verify-preferences.mjs; 213 PGlite checks pass. Defaults are enabled/learning enabled, with verified own-account enforcement and epoch/revision stale-write protection. Root must create the real migration through the Supabase CLI before integrating it. No remote preference schema has been applied.
 
