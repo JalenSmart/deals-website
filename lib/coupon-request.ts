@@ -34,7 +34,7 @@ function validPage(value:unknown):value is CouponCatalogPage{
     ||!integer(value.total)||!integer(value.queryTotal)||!integer(value.page,1)||!integer(value.totalPages)||value.pageSize!==24
     ||(value.nextPage!==null&&!integer(value.nextPage,1,value.totalPages as number))||(value.validUntil!==null&&!integer(value.validUntil,1)))return false;
   if(!value.retailers.every(store=>record(store)&&text(store.id,64)&&text(store.name,100)&&integer(store.count)))return false;
-  return value.rows.every(row=>record(row)&&text(row.id,4000)&&text(row.candidateId,200)&&text(row.dealId,200)
+  return value.rows.every(row=>record(row)&&text(row.id,4000)&&text(row.candidateId,300)&&text(row.dealId,200)
     &&text(row.source,64)&&text(row.retailerId,64)&&text(row.retailer,100)&&text(row.title,1000)&&text(row.category,64)&&text(row.label,500)
     &&typeof row.price==='number'&&Number.isFinite(row.price)&&row.price>=0&&row.price<1000000&&text(row.currency,3)
     &&integer(row.validUntil,1)&&text(row.checkedAt,64)&&Number.isFinite(Date.parse(row.checkedAt))

@@ -68,6 +68,13 @@ test('Invalid successful payloads fail cleanly before reaching card renderers',a
  for(const payload of bad){const h=harness();h.responses.push(response(200,payload));await assert.rejects(h.request.readCouponPage('',new AbortController().signal),/could not be read/);assert.equal(h.calls.length,1);}
  const h=harness();h.responses.push(response(200,page({rows:[row()],total:1,queryTotal:1,totalPages:1,validUntil:epoch+60000})));assert.equal((await h.request.readCouponPage('',new AbortController().signal)).rows.length,1);
 });
+
+test('supported composite coupon IDs survive the browser boundary while oversized IDs fail',async()=>{
+ const candidateId=['a'.repeat(80),'b'.repeat(80),'c'.repeat(80)].join(':');
+ const h=harness();h.responses.push(response(200,page({rows:[{...row(),candidateId}],total:1,queryTotal:1,totalPages:1,validUntil:epoch+60000})));
+ assert.equal((await h.request.readCouponPage('',new AbortController().signal)).rows[0].candidateId,candidateId);
+ for(const change of [{candidateId:'a'.repeat(301)},{dealId:'a'.repeat(201)}]){const bad=harness();bad.responses.push(response(200,page({rows:[{...row(),...change}]})));await assert.rejects(bad.request.readCouponPage('',new AbortController().signal),/could not be read/);}
+});
 test('Abort during late JSON prevents delivery even if the body parser ignores the signal',async()=>{
  const h=harness(),ctrl=new AbortController(),body=gate();h.responses.push({...response(),json:()=>body.promise});const result=assert.rejects(h.request.readCouponPage('',ctrl.signal),e=>e.name==='AbortError');await flush();ctrl.abort();body.resolve(page());await result;
 });
