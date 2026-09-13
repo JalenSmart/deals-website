@@ -1,0 +1,1525 @@
+{
+  "at": "2026-09-13T15:40:57.700Z",
+  "sampleSize": 9007,
+  "otherBefore": 1892,
+  "cases": [
+    {
+      "id": "amazon-B09GRZXCB1",
+      "title": "Frameo 10.1 inch Digital Picture Frame WiFi Smart Digital Photo Frame Wood | IPS HD 1280 * 800 1080P Touch Screen Auto-Rotate Easy Setup to use Free Share Photos and Videos Gift for mon Father Women",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6599492",
+      "title": "Samsung - Galaxy Tab S10 Ultra/S9 Ultra Smart Book Cover - Blue",
+      "expected": "computers",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0DSSYG3T8",
+      "title": "YIOIOIO Womens Shapewear Tank Top Square Neck Tummy Control Compression | No Bust Compression, Anti-Roll Hem, Back Support, Seamless Design, 4-Way Stretch, All-Day Wear Comfort",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0DP4KMZ8B",
+      "title": "SUPCASE for Samsung Galaxy S25 Ultra Case with Screen Protector, Black | 2 Front Frames, Built-in Stand & Belt-Clip, Military-Grade Protection, Phone Case for S25 Ultra 6.9 Inch, Unicorn Beetle Pro",
+      "expected": "phones",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0DXV9HVT9",
+      "title": "FNTCASE for Samsung Galaxy S25 Edge Case with Built-in Screen Protector | Rugged Kickstand, 20FT Military-Grade Drop Protection, Matte Textured, Heavy Duty Shockproof TPU Protective Cover",
+      "expected": "phones",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0G1MNMWHJ",
+      "title": "LEKEEPGO Door Mat 24\"x36\", Non Slip Door Mat Indoor Entrance, Cyan Blue | Rubber Backing Absorbent Indoor Door Mats, Washable Low-Profile Doormat Front Entryway Entry Resist Dirt Inside Door Mats",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B07KVWHJCS",
+      "title": "Homeve Car Trunk Organizer for SUV, 18.5Gal Large Capacity No-Sag Heavy Duty, Foldable Waterproof Anti-Slip Storage with 12 Pockets, Fit Sedan, Truck, Universal Car Accessories, Grey, 2 Compart,Large",
+      "expected": "automotive",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0FMJVS2DL",
+      "title": "DINGHAO Car Cover Waterproof All Weather for Sedan(185 * 73 * 59 inch) | 6 Layers Outdoor Full Exterior Cover Sun UV Rain Snow Wind Protection with Hot Stitching",
+      "expected": "automotive",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6401083",
+      "title": "Pioneer - DMH-W4660NEX 6.8\" Digital Media Receiver - Wireless Apple CarPlay & Android Auto - Black",
+      "expected": "automotive",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0FZQP4FD3",
+      "title": "Ohuhu Acrylic Glitter Markers 24 Colors Fine Tip for Painting Coloring | AP Certified Glitter Paint Pens for Fine Details & Shimmer Accents, Water-Based & Quick Dry, for Crafts Cards Journaling",
+      "expected": "arts",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0GFYPVQFP",
+      "title": "Butterfly Animals Diamond Painting Kits for Adults,5D Diamond Art Kits | Flower Diamond Art Kits for Adults,DIY Gem Art,Home Wall Decor,13.8 X 13.8Inch",
+      "expected": "arts",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B07N9JTJ6K",
+      "title": "S&T INC. Dish Drying Mat, 18\" x 24\", XL, Charcoal Grey | Absorbent Microfiber, Extra Large Kitchen Counter Mat for Dishes, Utensils, Pots and Pans, Machine Washable",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0924LFT21",
+      "title": "COMFEE' Wall Mount Range Hood 30 Inch, 450 CFM Ducted/Ductless Convertible | Stainless Steel Chimney-Style Vent Hood, 3-Speed Exhaust Fan with 2 LED Lights and 5-Layer Aluminum Permanent Filters",
+      "expected": "appliances",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0FRS9L3DH",
+      "title": "Empava 36“ Island Range Vent Hood Ceiling-Mount, Dual-Side Touch Control | 400CFM, 3-Speed, 4 LED light, Ductless Ready (Requires Charcoal Filter #ACC-YS22, Sold Separately), Stainless Steel",
+      "expected": "appliances",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-5798800",
+      "title": "Epson - 702 3-Pack Standard Capacity Ink Cartridges - Cyan/Magenta/Yellow",
+      "expected": "office",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0F4CZW4SD",
+      "title": "FNTCASE for Samsung Galaxy Z-Fold-8-Ultra Case Samsung Z Fold 7 Clear Case | Compatible with Magsafe, Screen Protector, Anti Yellowing, Military Grade Drop Protection, Shockproof, Transparent Cases",
+      "expected": "phones",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0GT98BPMY",
+      "title": "Height Adjustable Candle Warmer Lamp with Timer, 3 Dimmable Wax Melt Warmer, Birthday Gifts for Women Mom, House Warming Gifts New Home Decor, Candle Warmer for Jar Candles with 2 Bulbs, Gold-Clear",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0FJRNL66G",
+      "title": "Upgraded One Way Window Privacy Film Sun Heat Blocking, 29.5\" x 157.4\" | Reflective Mirror Window Tint for Home Glass Windows Cover, Static Cling, Removable, Anti-UV, Anti-Glare, Black-Silver",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0GWHSBFVQ",
+      "title": "Roc Inflatable Stand Up Paddle Board 10' 6\" with Premium SUP Paddle Board Accessories, Wide Stable Design, Non-Slip Comfort Deck for Youth & Adults",
+      "expected": "sports",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0002GYSNC",
+      "title": "Sennheiser Professional e 609 Silver Super-Cardioid Instrument Microphone,Wired, Wireless",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B005BSOVRY",
+      "title": "PylePro Dynamic Handheld Microphone, Professional Moving Coil Mic with Built-in Pop Filter, Wide Frequency Response, High Signal Output, Rugged Design, Low Noise Circuitry, 15' ft. XLR Cable Included",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0H6K5DGDM",
+      "title": "UHF Wireless Microphone System Kit - Portable Professional Cordless Microphone Set Wireless Mic - Headset, Lavalier, Handheld Mic, Beltpack Transmitter, Receiver - Karaoke, Conference - Pyle PDWMU114",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0GQVT8HXB",
+      "title": "Hanes Men's Boxer Brief Underwear Pack, Stretch Cotton Boxer Briefs for Men, Moisture-wicking, 6-pack",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0006HXDME",
+      "title": "Pendaflex Recycled Hanging File Folders, 25 Pack, Green, Legal Size (8.5\" x 14\"), 5 Tab Positions, Includes Tabs and Inserts, Eco-Friendly Hanging Files for Office and Document Organization",
+      "expected": "office",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B07GXX11ZV",
+      "title": "Hiccapop 2-Pack, Inflatable Bed Bumper for Toddlers, Travel Bed Rails",
+      "expected": "kids",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0DK5V2K26",
+      "title": "Munchkin® Carseat Tray, Grey",
+      "expected": "kids",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0FQNXL6YC",
+      "title": "MIULEE 100% Blackout Linen Curtains for Bedroom 52x72 Inches Birch | Room Darkening, Light Blocking, Thermal Insulated, Grommet Top, Linen Textured, Window Curtains for Living Room, 2 Panels",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0CYCC41W4",
+      "title": "FIXSMITH Microfiber Cleaning Cloth, 100 Pack Shop Towels, Micro Fiber Cloth for Cleaning Car, All-Purpose Absorbent Cleaning Rags for Housekeeping, Dust Cloth for Office, Car Wash Towels, 12inx12in",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0GWMK8NDJ",
+      "title": "Homeve Car Trunk Organizer for SUV, 18.5Gal Large Capacity No-Sag Heavy Duty, Foldable Waterproof Anti-Slip Storage with 12 Pockets, Fit Sedan, Truck, Universal Car Accessories, Black 2Pack, Large",
+      "expected": "automotive",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0FN67ZL4P",
+      "title": "Squirrel-Proof Bird Feeder 360° Feeding Perch Tray for Outdoor Hanging | Weight-Activated Closure System",
+      "expected": "garden",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6636590",
+      "title": "Google - Pixel 10 Pro XL Case - Moonstone",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6583490",
+      "title": "iOttie - Auto Sense 2 Wireless Air Vent Car Mount - Black",
+      "expected": "automotive",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0GWLYYLVT",
+      "title": "PRETTYGARDEN Womens Lace Long Sleeve Tops Sheer Mesh Blouse | Mock Neck Floral See Through, Slim Fitted, Soft Stretchy Elegant, Going Out Concert, Club Party Outfits, Fall Fashion Clothes",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0DR2SVDMZ",
+      "title": "NiPaMi Women's Chiffon White Flowy Maxi Skirts Boho Summer Elastic Waisted Pleated A Line Long Skirt for Women 2026",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0DYV6WRZC",
+      "title": "XIEERDUO Blouses for Women Dressy Casual 3/4 Length Sleeve Womens Tops with Smocked Cuffs",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0CZPRXQ3F",
+      "title": "APEXUP Weighted Vest Men, Adjustable Weight Vest for Running | 1000D Durable Nylon, Removable Cast Iron Weights, Reflective Strips, Reinforced Stitching, for Walking Strength Training",
+      "expected": "sports",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6567228",
+      "title": "Insignia™ - Hard-Shell Case for Samsung Galaxy S24 - Clear",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0FFG7BJLV",
+      "title": "Passky 20\" Caged Ceiling Fans with Lights and Remote, Low Profile Fandelier | Reversible DC Motor, 1/2/4H Timer, 6 Speeds, Farmhouse Style, Quiet Operation, for Bedroom, Kitchen, Dining Room, Living Room",
+      "expected": "appliances",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0CMXQ6F12",
+      "title": "Roc Inflatable Stand Up Paddle Board 10' 6\" with Premium SUP Paddle Board Accessories, Wide Stable Design, Non-Slip Comfort Deck for Youth & Adults",
+      "expected": "sports",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-2543153",
+      "title": "Energizer - MAX 9V Batteries (2 Pack), 9 Volt Alkaline Batteries",
+      "expected": "electronics",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-3870902",
+      "title": "Energizer - Ultimate Lithium AA Batteries (4 Pack), Double A Batteries",
+      "expected": "electronics",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0CXMV6FBG",
+      "title": "Nutravita NSF Certified Creatine Gummy - Creatine Monohydrate Gummies for Men & Women-5g of Creatine Monohydrate per Serving - Sugar Free,Vegan, Strawberry Flavor, 120 Count",
+      "expected": "health",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0CPF299JY",
+      "title": "Pureegg Plastic Table Cloth Disposable 10 Pack, 84'' Round Table Cloths, Easter Party, Decorative Tablecloths, Round, Light Purple, Pastel, Plastic Cover, Leakproof & Sturdy, Lilac, Lavender",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0DDKPJH5D",
+      "title": "Kordisen Non Stick Frying Pan Skillet, 8 inch Small Egg Pan | Non Toxic, Healthy, Induction Compatible, Heat Resistant Handle, PFOA Free",
+      "expected": "appliances",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0GSQF9QTH",
+      "title": "Titanium Cutting Board for Kitchen, Dual-Sided Pure Titanium Surface & Food-Safe PP Chopping Board, Non-Porous, Odor Resistant, Juice Groove, Grinder, Anti-Slip Edges, Easy Clean, 16 x 11 Inch",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B09Y34Q3P4",
+      "title": "ChrisDowa 100% Blackout Curtains for Bedroom 95 Inches Long 2 Panels Set | 2 Thick Layers, Thermal Insulated, Light Blocking for Living Room, Grommet, Long Window Drapes, Grey, 52 x 95 Inch",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B09GNF1SBT",
+      "title": "Amazon Essentials Mens Skinny-Fit Stretch Jean - Discontinued Colors",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0FVSF3DXV",
+      "title": "Ekouaer Satin Pajamas Set Women Short Sleeve Sleepwear Soft Button Down Loungewear Pjs Set",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B09FCKXM5Q",
+      "title": "Hanes Men's Boxer Brief Underwear Pack, Stretch Cotton Boxer Briefs for Men, Moisture-wicking, 6-pack",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0B3M8S4CQ",
+      "title": "BAMBOO COOL Men's Cooling Underwear Ultra Soft Breathable Boxer Briefs Pack | 92% Viscose From Bamboo, Softer and Cooler Than Cotton, Moisture Wicking, No Riding Up , Daily Wear&Outdoor Work",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0C61BZBQ5",
+      "title": "NICETOWN Oatmeal Vintage Open Linen Weave Flax Thermal Curtains, 100% Blackout Curtains 84 inches Long for Dining Room, Soundproof Window Treatment Drapes for Hall Room, 52\" Wide Per Panel, Set of 2",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0DDB7GYFT",
+      "title": "Pagather Metallic Acrylic Paint Markers, 24 Colors Dual Tip Pens Set | For Rocks, Fabric, Wood, Glass & More, Perfect for DIY Crafts and Creative Art Projects with Bright, Smooth and Quick-Dry Ink",
+      "expected": "arts",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6557866",
+      "title": "Maestro - Wiring Harness for Select Chrysler, Dodge, and Jeep Vehicles 2013 and Up - Black",
+      "expected": "automotive",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6567221",
+      "title": "Insignia™ - Hard-Shell Case for Samsung Galaxy S24 Ultra - Glitter Gradient (Clear)",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6568674",
+      "title": "Speck - ImpactHero Slim Case for Samsung Galaxy A15 5G - Black",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0D59CDX35",
+      "title": "LIBERECOO Round Vinyl Fitted Tablecloth with Flannel Backing Elastic Edge Table Cover Waterproof Stain-Resistant Wipeable Tablecloths Fits 57-65\" Round Tables",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0FMRYPB2L",
+      "title": "MIULEE Beige Rectangle Tablecloth with Decorative Cutouts 60x84 Inch | Waterproof Stain Resistant & Shrink-Proof Table Cloth, Farmhouse Style, for Dining Wedding Kitchen Party Outdoor",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0FN79B8XZ",
+      "title": "Squirrel-Proof Bird Feeder for Outdoor Wild Bird",
+      "expected": "garden",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6197110",
+      "title": "Kenwood - Road Series 6\" x 8\" 2-Way Car Speakers with Cloth Cones (Pair) - Black",
+      "expected": "automotive",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6333181",
+      "title": "Canon - 054 H XL High-Yield Toner Cartridge - Cyan",
+      "expected": "office",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6607947",
+      "title": "UAG - Civilian LT w/Magnet for Galaxy S25 Ultra - Olive",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B09MT485FQ",
+      "title": "INOVADAY 100% Blackout Curtains for Bedroom Black Out Curtains 84 Inch Long | Beige Curtains for Living Room 2 Panels, Clip Rings Linen Look Blackout Drapes, Light Blocking, Thermal Insulated, W50xL84",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0CQT3K1B9",
+      "title": "LAMIT Cream Ivory Linen Semi Sheer Curtains 84 inch Length for Bedroom | Light Filtering, Living Room Curtains, Soft Thick Neutral, Drapes for Farmhouse, Bronze Grommet, 2 Panels, 52 x 84 Inch",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0CY542P52",
+      "title": "ChrisDowa White 100% Blackout Curtains for Bedroom 90 Inches Long 2 Panels | 2 Thick Layers, Thermal Insulated, Grommet, Window Treatment, Living Room Drapes with Black Liner, Pure White, 52 x 90 Inch",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0FK58TZKM",
+      "title": "TWODRAPES Charcoal Grey Pleated Thick Linen Blackout Curtains 120 Inches Long with Liner",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6668316",
+      "title": "ZAGG - InvisibleShield Glass Elite Anti-Reflective Lens Protector for Samsung Galaxy S26+ - Black",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0C7KCQFBY",
+      "title": "RENPHO Eyeris 3 Eye Massager with Heat and Cooling, Massaging Eye Mask | Voice Control, Vibration & Compression Massager for Dry Eyes & Head Tension, FSA Eligible HSA, Gifts for Women & Men",
+      "expected": "health",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6605712",
+      "title": "Insignia™ - Hard-Shell Case for Samsung Galaxy S25 Ultra - Glitter",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0H118NCTT",
+      "title": "LEKEEPGO Door Mat Indoor Entrance, Indoor Door Mat, 24\"x47\", Olive Green | Non Slip Rubber Backing Washable Absorbent Low-Profile Entryway Entry Resist Dirt Inside Door Mats",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0D41ZMYB2",
+      "title": "Frameo Digital Picture Frame, 10.1'' Frameo Digital Photo Frame WiFi, 32GB | 1280*800 HD Touch Screen Digital Photo Frame for Wall, Share Photo Video, Birthday Gifts for Women, Wedding Gifts for Couple",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-2543144",
+      "title": "Energizer - MAX D Batteries (4 Pack), D Cell Alkaline Batteries",
+      "expected": "electronics",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0F4KLZP7P",
+      "title": "CHICME Pajama Sets for Women 2 Piece Short Sleeve Lounge Pj Sets | Comfy PJs with Pockets, Soft Stretchy Fabric, Elastic Waist, Available in S-XXL, Versatile for Year-Round Wear",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0G2BYNSNS",
+      "title": "FNTCASE for Samsung Galaxy S26 Case, Built-in Screen Protector, Kickstand | with 2 Front Frames, 20FT Military-Grade Drop Protection, Rugged Heavy Duty Shockproof Full Body Protective Cover",
+      "expected": "phones",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0GTP2KF4W",
+      "title": "Samcorn 3 Pack Galaxy S23 Ultra Screen Protector, HD Clear Tempered Glass, Fingerprint Unlock, 3D Curved, Scratch Resistant, No Bubble for Samsung Galaxy S23 Ultra 5G Glass Screen Protector",
+      "expected": "phones",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0DLB6H6NM",
+      "title": "Paruu Hands Free Breast Pump P16, Wearable Breast Pump Electric Portable with 4 Modes & 12 Levels, Max 309mmHg Strong Suction 24mm with 19/21mm Inserts Wearable Breastfeeding Pump, 2 Pack White",
+      "expected": "kids",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6578850",
+      "title": "Rayovac - High Energy AAA Batteries (16 Pack), Alkaline Triple A Batteries",
+      "expected": "electronics",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B088H5LCSS",
+      "title": "IKTCH 36-inch Wall Mount Range Hood 900 CFM Ducted/Ductless Convertible, Kitchen Chimney Vent Stainless Steel with Gesture Sensing & Touch Control Switch Panel, 4 Pcs Adjustable Lights",
+      "expected": "appliances",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0GC67RZHR",
+      "title": "SAQXK 2pcs 99110437 Range Hood Light Lens, Compatible with Bro-an Nu-tone",
+      "expected": "appliances",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B08QTW4GJT",
+      "title": "Pendaflex Hanging File Folders, 25 Pack, Letter Size (8.5\" x 11\"), Assorted Colors: Green, Blue, Red, Yellow, Orange, 5 Tab Positions, Reinforced, Includes Tabs and Inserts, Durable Hanging Files",
+      "expected": "office",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0CYZ7Q53D",
+      "title": "SAMMIX Digital Picture Frame 10.1 Inch WiFi Digital Photo Frame Electronic, IPS Touch Screen, 16GB, Tabletop&Wall-Mounted, Share Photos and Video with Uhale App, Birthday Gifts for Mom Women",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B07MGV1HYD",
+      "title": "TownCat Cardigans for Women Loose Casual Long Sleeved Open Front Breathable Cardigans with Pockets",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0D4Z868KM",
+      "title": "SHEWIN Women Fall Sweatshirt Casual Half Zip Pullover Fall Top 2026 Clothes | Overszied, Long Sleeve, Quarter Zip, Trendy, Loose Fit, Zipper",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0DYTCG7NG",
+      "title": "Micticsi Womens Crewneck Ruched Sleeveless Tank Top Fitted Chic Casual Top | Soft Fabric, Breathable, Lightweight, Skin-friendly, Stylish, Multi Occasion, Easy Care, Beach Vacation, Daily Wear",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6527378",
+      "title": "Insignia™ - Glass Screen Protector for Samsung Galaxy S23+ (2-Pack) - Clear",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-5900940",
+      "title": "Energizer - Ultimate Lithium AAA Batteries (8 Pack), Triple A Batteries",
+      "expected": "electronics",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6609649",
+      "title": "CASETiFY - Galaxy S25 Ultra - Force Case - (Wireless Charging Compatible) - Black",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6428833",
+      "title": "Samson - MBA38 38-inch Microphone Boom Arm - Black",
+      "expected": "electronics",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6459141",
+      "title": "TERK - Amplified Multi-Directional Ultra-Thin XL HDTV Antenna - Reversible for Black or White",
+      "expected": "electronics",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6621846",
+      "title": "Speck - Samsung Galaxy S25 Edge Presidio2 Grip with MagSafe - Black",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0DSS151BS",
+      "title": "YIOIOIO Womens Shapewear Tank Top Square Neck Tummy Control Compression | No Bust Compression, Anti-Roll Hem, Back Support, Seamless Design, 4-Way Stretch, All-Day Wear Comfort",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0D795K88R",
+      "title": "Phone Holders for Your Car, 2 in 1 Universal Stable Cup Car Phone Holder | Adjustable Base with Phone Mount, Hand Free, Long Arm, Non-Slip, 360°Rotation Cup Holder Phone Mount for All Smartphones",
+      "expected": "phones",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0FHHD5M7T",
+      "title": "Venture Pal 100% Pure Micronized Creatine Monohydrate Powder 5g Per Serving | Vegan, Keto, GMO-Free & Gluten Free, Creatina Monohidratada en Polvo for Women & Men, Unflavored",
+      "expected": "health",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B09TS3BQFJ",
+      "title": "Natural Dental Floss Picks 75 Pack – Organic Biodegradable Floss Sticks with Strong Bamboo Charcoal Thread & Vegan Cornstarch Handle – No Plastics, No Artificial Flavours - Kraft Paper Box",
+      "expected": "health",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6624010",
+      "title": "PopSockets - Adhesive Plant-Based PopGrip Universal Grip & Stand for Cell Phones - Reading DNS",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-2362122",
+      "title": "Rayovac - High Energy D Batteries (4 Pack), Alkaline D Cell Batteries",
+      "expected": "electronics",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0CKN1N2YH",
+      "title": "LISEN Airplane Travel Essentials for Flying Airplane Phone Holder for Desk | Phone Stand Hands Free MagSafe Travel Accessories Flying Long Flight Essentials Airplane Gadgets Gifts for Men",
+      "expected": "phones",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6567218",
+      "title": "Insignia™ - 2x Reinforced HD Glass Screen Protector for Samsung Galaxy S24 Ultra (2-pack) - Clear",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B00141DTFM",
+      "title": "Yamaha NS-AW390 All Weather Indoor/Outdoor 6.5-inch 2-Way Speakers includes Wall/Ceiling Mounts - Pair (White)",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B09G4MCLF2",
+      "title": "Hanes mens Underwear Boxer Briefs Pack, Cool & Breathable Cotton Moisture-wicking Underwear for Men, No Ride Up",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0F3JBGGGZ",
+      "title": "Natures Aid NSF Certified Creatine Gummy 5g - Creatine Monohydrate Gummies – Pre-Workout Energy & Muscle Growth Support for Men & Women | Blueberry Electrolyte Gummies (135 Count)",
+      "expected": "health",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6574939",
+      "title": "Case-Mate - Universal Travel Tech Organizer for Most Cell Phones - Black",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6608584",
+      "title": "Samsung - Galaxy S25 Ultra Flipsuit Rugged Case - Black",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6567459",
+      "title": "OtterBox - Commuter Series Hard Shell for Samsung Galaxy S24+ - Black",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6567220",
+      "title": "Insignia™ - 2x Reinforced HD Glass Screen Protector for Samsung Galaxy S24+ (2-pack) - Clear",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-2088486",
+      "title": "Energizer - MAX AA Batteries (16 Pack), Double A Alkaline Batteries",
+      "expected": "electronics",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0BFBY6SQM",
+      "title": "Amazon Essentials Unisex Babies' Hooded Sherpa Fleece Bunting Suit",
+      "expected": "kids",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0D9ZGJM9M",
+      "title": "Amazon Essentials x Sofia Grainge Unisex Babies' Side Snap Short Sleeve Bodysuit, Pack of 3",
+      "expected": "kids",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B08DS1MZJW",
+      "title": "Chakir Turkish Linens 100% Cotton 4-Pack Washcloths 13x13, Gray | Premium Cotton Turkish Washcloths, 4-Pack 13x13, Oeko-Tex Certified, Soft Absorbent Face Towels",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6648648",
+      "title": "Energizer - Ultimate Lithium AAA Batteries (4-Pack)",
+      "expected": "electronics",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6668320",
+      "title": "ZAGG - Glass+ Defense Privacy Screen Protector for Samsung Galaxy S26 - Clear",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0DR29LY5J",
+      "title": "Granicell 12-Pack Lithium AA Batteries | 1.5V for Blink Cameras, Smart Locks Alarms & Tech Devices|10-Year Life Leak-Proof, Extreme-Temp Resistant (Non-Rechargeable)",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6608571",
+      "title": "Samsung - Galaxy S25 Ultra Standing Grip Case - Gray",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6608578",
+      "title": "Samsung - Galaxy S25 Ultra Flipsuit Case - White",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6605713",
+      "title": "Insignia™ - Recycled Silicone Case for Samsung Galaxy S25 Ultra - Black",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B09KGZZYWG",
+      "title": "SENSARTE 2.0 Quarts Nonstick Saucepan with Lid, PFOA/PFOS Free | Small Pot with Swiss Granite Coating, Stay-cool Handle, Induction Compatible",
+      "expected": "appliances",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "bestbuy-6605711",
+      "title": "Insignia™ - Recycled Silicone Case for Samsung Galaxy S25 - Black",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6607951",
+      "title": "UAG - Essential Armor w/Magnet for Galaxy S25+ - Translucent Ash",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6607950",
+      "title": "UAG - Pathfinder w/Magnet for Galaxy S25 Ultra - Dark Earth",
+      "expected": "phones",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6344104",
+      "title": "Canon - 055 Standard Capacity Toner Cartridge - Cyan",
+      "expected": "office",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6535606",
+      "title": "Canon - Toner 069 Standard Capacity Toner Cartridge - Cyan",
+      "expected": "office",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "bestbuy-6583491",
+      "title": "iOttie - Velox Qi2 Wireless Dashboard & Windshield Car Mount - Carbon Black",
+      "expected": "automotive",
+      "retailerId": "bestbuy"
+    },
+    {
+      "id": "amazon-B0BNP9M6WV",
+      "title": "Bambody Period Underwear for Women - Bamboo Rayon - 24 hrs Full Protection | Absorbent Period Panties - Breatheable Period Underwear for Teens - All Day Long and Overnight Protection",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "woot-24103499-ccd8-4ed4-ab52-9ac35d24b221",
+      "title": "Samsung Type-C to Type-C 1.8m Cable",
+      "expected": "electronics",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-6a70886f-9fec-44e5-9208-bb3192f67f72",
+      "title": "Harbor Breeze Mazon 44-in Brushed Nickel Indoor Ceiling Fan",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-1e6f6ceb-5061-4b06-91c4-3ebcbd134be8",
+      "title": "Braves 2X World Series Champs Tapestry",
+      "expected": "home",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-33b48faa-abf6-478d-b13a-2cf92fd58732",
+      "title": "florence by mills Women (S) Cozy Crush Bralette",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-4c00e367-0f50-44e8-b175-310bcea8737a",
+      "title": "Maidenform Women (S) M Smoothing Seamless Camisole",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-63f1e009-3048-4af3-b2b7-4ef2de6061e8",
+      "title": "Carhartt Women (XS) Rain Defender Insulated Vest",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-6748baef-4321-4ca9-92d2-5ca8b2255b16",
+      "title": "The Drop Women (S) Lillie Bubble Hem Cotton Skirt",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-6cea9305-de9e-4695-ab96-40327df66995",
+      "title": "FKEEP Women (S) Cropped Sweatshirts Tops Zpink A",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-91ec14a6-f261-44ec-ab9d-bbf80b8d9d84",
+      "title": "Petal & Pup Women (S) Ari Ribbed Tank-top",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-acec00ea-9db2-4eee-bd4c-20dbbf3ed90c",
+      "title": "Forever 21 Women (XS) Cropped Rib-knit Tee",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-e7242a7c-3a02-472d-ac0e-85634e5d001f",
+      "title": "GAP Women (M) Long Puffed Shoulder Turtleneck",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-eab4c692-77c8-4b67-8ac2-75b7c8d42430",
+      "title": "Forever 21 Women (S) Plaid Mini Skirt Red",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-ee62cdf6-70a8-4a51-ae9c-742b693062d3",
+      "title": "Bonds Women (XS) Underwear Hipster 3-pack Black",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-f0d865f4-d8ea-453d-92ba-b7d20dfbdcd7",
+      "title": "FKEEP Women (S) Oversized Sweatshirt Half Fleece",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-fb77d4c4-ba0c-4824-8847-ed6e8b40d328",
+      "title": "Champion Women (XS) Quilted Packable Puffer Vest",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-1cd2bf10-114c-49a9-9b9d-32f1806c5642",
+      "title": "Amazon Essentials Women (XXL) Relaxed-fit Blouse",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-4c85dba8-8ce2-4bca-ba56-628fdbb78155",
+      "title": "Amazon Essentials Women (1X) Disney Sweatshirts",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-5257a305-884e-4128-9bc0-abbdc5ec7bc3",
+      "title": "FKEEP Women (XXL) Cropped Sweatshirts Long Tops",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-63107f78-f045-4538-82c2-ab0f39d599c6",
+      "title": "adidas Women (L) Ultimate365 Printed Skort",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-911ebbf4-b31e-4a51-9ef9-a342a434c0ce",
+      "title": "GAP Men (2T) Long John Set Pajama Fire Ball 401",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-a118314c-f05a-47b0-a7ae-cccb0590f751",
+      "title": "Holloway Women (XXL) Ventura Soft Knit Jogger",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-aa79316e-4204-4903-a789-db8ad57af902",
+      "title": "Maidenform Women (XXL) Sculpts Thigh Shapewear",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-c7551339-6e26-4c12-8970-701151af9474",
+      "title": "Bonds Women (XXL) Underwear Hipster 3-pack",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-cfe288d2-3336-4738-b0b2-16bbca1ff41e",
+      "title": "Champion Women (M) Quilted Puffer Vest",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-d208343b-59ee-4cbe-adfc-ba300006fd7b",
+      "title": "Amazon Essentials Women (M) Cotton Modal Sleepwear",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-f755870e-f559-4f13-b28f-e2ea808bd686",
+      "title": "Amazon Essentials Women (M) Active Jogger",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-ff414e03-d5e5-42a8-99dd-031b66e68968",
+      "title": "GAP Women (XL) Long Turtleneck Red Delicious",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-12f9a2d1-412e-4d61-a3bd-3255fd73cae3",
+      "title": "GAP Women (L) Long Puffed Turtleneck Red Delicious",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-64558c07-8d67-499a-a843-6fbc0c4e9a4b",
+      "title": "Holloway Women (L) Ventura Soft Knit Jogger",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-f42cf7e5-e4a6-4abc-99f2-631490a0b6fe",
+      "title": "Amazon Essentials Women (L) Blouse",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-38a20c7f-d208-4ba0-b149-34aefcb393c2",
+      "title": "Zikopomi Weighted Vest 8-20lbs Adj Strap",
+      "expected": "sports",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-3b966769-ecff-4085-b9e8-f1647ffc7bd5",
+      "title": "XBM 12in Nonstick Frying Pan Honeycomb",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-40ff6999-e8aa-48ef-810c-838e855e0231",
+      "title": "XDW-GIFTS 109in Metal Bird Feeder Pole",
+      "expected": "garden",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-1fa349f1-ca12-468a-8bd2-39098dd690d8",
+      "title": "Stainless Steel Kitchen Cutting Board",
+      "expected": "home",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-911d7c56-7bcb-4ec0-b343-88baf0fb9b08",
+      "title": "Smart Body Fat Scale BMI 8 Electrode",
+      "expected": "health",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-9a5fecec-25c3-402d-899b-a8cea7e7631e",
+      "title": "Shuttle Art 36 Acrylic Dual Tip Markers",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-b987131c-8805-44f4-a74f-577161750086",
+      "title": "Smart Body Scale 13 Metrics BMI 400lbs",
+      "expected": "health",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-cd301cc9-9af1-45d2-955f-188b5b45515b",
+      "title": "TJJFMM 230FT Drip Irrigation System",
+      "expected": "garden",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-f3f06afd-d594-408d-89f3-3c21ba2f43cd",
+      "title": "Sucipi Tennis Bag for Women & Men",
+      "expected": "sports",
+      "retailerId": "woot"
+    },
+    {
+      "id": "amazon-B0G7P9MMCP",
+      "title": "ARTISTRO 36 Multicolor Dual-Tip Acrylic Paint Marker Pens | For Fabric, Rock, Glass, Wood, Coloring Book, Arts & Crafts Gift, Pumpkin Decorating Kit & Halloween Crafts (Dot & Fine Tips)",
+      "expected": "arts",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "woot-5bc69e6d-1888-4dcc-a8ac-a6d52336dd85",
+      "title": "Paddle Board Electric Pump, 18000mAh",
+      "expected": "sports",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-61986b84-83da-4e88-b914-a4fd23d4fecb",
+      "title": "Digital Body Scale 550lbs Extra Wide LED",
+      "expected": "health",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-b0955cd6-3e7d-49fc-a310-03f09ca6f4bf",
+      "title": "52\" Smart Ceiling Fan w/ Light",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "amazon-B0CM7X424T",
+      "title": "Amazon Kindle Paperwhite and Kindle Colorsoft Case, Lightweight and Water-Safe, Foldable Protective Cover - Fabric",
+      "expected": "computers",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B08N112VY2",
+      "title": "Phenyx Pro Dual UHF Tunable Frequency Wireless Microphone System PTU-52-2H | 2 Metal Mics, 2 x 30 Frequencies, 200 ft Range, Live Vocals, Karaoke, Church Services, Singing, Wedding, DJ Events",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B08QZD9B5P",
+      "title": "InnoGear Mic Stand Microphone Stand Floor with Weighted Base for Singing | Height Adjustable, Detachable, Portable for Travel, Stable Base, Work with Blue Yeti Shure SM58 Samson Q2U Fifine K669B",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0DCNHGY83",
+      "title": "HUACAM 2.4G Wireless Microphone,Dual Microphones for Karaoke, Wireless Dynamic Microphone with Receiver,Plug and Play,Suitable for Speech, Wedding, Church, PA System (W58-2.4g)",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0D8VTQKQX",
+      "title": "Frameo 10.1 Inch WiFi Digital Picture Frame with 32GB Memory, 1280 x 800 IPS Touch Screen Smart Electronic Photo Frame, Wall Mountable, Auto-Rotate, Share Photos/Videos Via Frameo App from Anywhere",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0F8B93ZBM",
+      "title": "64GB 15.6\" Frameo Digital Picture Frame WiFi, Large Electronic Photo Frames | 1920 x 1080 IPS FHD Touch Screen, Send Photos from Your Phone from Anywhere, Best Gifts for Parents and Grandparents Black",
+      "expected": "electronics",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B072K1G53F",
+      "title": "GORILLA GRIP WeatherMAX Door Mat, Indoor Outdoor Use, 29x17 Gray Diamond | 100% Waterproof Outdoor Doormat, US Designed, Stain and Fade Resistant, Low Profile Front Door Mat, Easy to Clean Welcome Mat",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "woot-90fb534e-71c4-4fa2-9c1e-6c1b1c0d7183",
+      "title": "Decocolor Acrylic Jumbo Paint Marker - Red",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "amazon-B0FH7CK7MY",
+      "title": "Blush by Us Angels 2 Piece Jogger Lounge Set for Women | Women's Travel Sweatsuit - Lightweight, Cozy Loungewear",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "woot-119cbf60-445f-4fa1-ad79-7d1677be9e9a",
+      "title": "Sundu Mini Steam Iron",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-defb6b72-85b3-4585-8685-49088f28b56a",
+      "title": "Talmont (6PC) Womens Short Sleeve Pajama Sets",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-8714d6db-3a46-406b-b4f4-34ece7e5b615",
+      "title": "Amazon Essentials Men Straight-fit Stretch Jean",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-b1ddacdb-0908-4d38-975b-dff0abe6edcc",
+      "title": "G-man (3PK) Men's Joggers With Zipper Pockets",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-fddf7cef-ec2b-43c2-b2a2-366cb0936466",
+      "title": "Amazon Essentials Men Relaxed Fleece Joggers",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-2488a543-82d9-4c3f-8529-531fc286a9ad",
+      "title": "Amazon Essentials Men Lightweight Packable Vest",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-52202717-c915-40ba-880a-d4ff2fd015ab",
+      "title": "YOUTH FEAST Heating Pad for Back",
+      "expected": "health",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-53f8927c-efaa-4276-9564-899826dd7929",
+      "title": "WoloyHeatie FSA Shoulder Heating Pad",
+      "expected": "health",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-5994eec9-585d-4ba1-83e4-0825cca6c898",
+      "title": "Amazon Essentials Men Drawstring-waist Jogger",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-6ca9b748-4b9b-45b1-a425-5efd3b271abe",
+      "title": "thetchry Walnut End Grain Cutting Board",
+      "expected": "home",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-e5f171f3-4ca1-4131-aa36-c84a292f468b",
+      "title": "(6PK) Men's Keltex Boxer Briefs",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-fd4ca8e4-ec9e-4465-a861-e7ef15b10424",
+      "title": "Shuttle Art 36 Acrylic Brush Tip Markers",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-be09de41-abb4-46b9-9ba2-bdf8d8fca5a5",
+      "title": "Portable Deep Tissue Massage Gun ",
+      "expected": "health",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-f57d7c24-f09f-458e-973f-54def4a869e5",
+      "title": "OPONL 42in Low Profile Ceiling Fan",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-1b889ca5-5790-4516-b1ee-f4a847e83d10",
+      "title": "Handheld Garment Steamer",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-3a196084-e974-4113-b65b-2ce834e4ef6d",
+      "title": "Ergonomic Hook Massage Gun with 6 Speeds",
+      "expected": "health",
+      "retailerId": "woot"
+    },
+    {
+      "id": "amazon-B0GZ49VZRJ",
+      "title": "Trendy Queen Womens Oversized Sweatshirts with Snap Button Henley Collar | Soft Fleece Pullover with Pockets Tops Fall Winter Clothes 2026 Cute Fashion Outfits",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "woot-a3ba73df-20a6-4c86-87e4-8c9c1ec0fb3f",
+      "title": "1500W Handheld Garment Steamer",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-afdf5092-d809-4e04-8b39-5e5996f53ae6",
+      "title": "16-Pack NiMH Rechargeable AA Batteries",
+      "expected": "electronics",
+      "retailerId": "woot"
+    },
+    {
+      "id": "amazon-B0H397M824",
+      "title": "eufy Heated Massage Wearable Breast Pump S2 Pro, Charging Case | HeatFlow 2.0, VibraPump Massage, Nipple Light, Full Milk Alert, 7-Day Battery, App DIY Rhythm, Double-Sealed Flange",
+      "expected": "kids",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "woot-1f54d4e9-7f14-4ad8-9431-885b9a80d471",
+      "title": "Luca-S Cross Stitch Kit The Cat & Friends,",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-21cb3074-58f3-492c-9fa0-81d3f8edd8a4",
+      "title": "Luca-S Cross Stitch Kit with Hoop Included",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-2a9be132-de72-4b48-a7de-c191ca67e1ee",
+      "title": "Cross Stitch Kit Luca-S - B001",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-2ee2986d-922b-4b87-9969-d1ccf36054be",
+      "title": "Luca-S Cross Stitch Kit - Blissful Bird",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-332553b6-43ad-4742-933d-ccc944b7e20c",
+      "title": "Letter F - Cross Stitch Kit Luca-S",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-36907827-206b-442d-830a-24fb7d0053d9",
+      "title": "Luca-S Cross Stitch Kit Listen Music, B1402",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-3c4b45a4-e283-425f-b641-01964ca3ccd8",
+      "title": "Cross Stitch Kit Luca-S - Santa and Pressies",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-5c1408f6-a878-4310-910c-f603d4f69e46",
+      "title": "Cross Stitch Kit Luca-S - The Perfect",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-8710d79c-2454-41b3-b04d-dcca9db45ca7",
+      "title": "Luca-S Cross Stitch Kit with Hoop (2)",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-b4c23391-4584-4098-804b-40b54d9bab66",
+      "title": "Luca-S Letter N- Cross Stitch Kit",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "amazon-B07T85CNX2",
+      "title": "GENIANI Electric Heating Pad for Back Pain & Cramps Relief, Electric Throw, Self Care Gifts for Women, Heating Pad for Neck & Shoulder, Machine Washable Microplush, Auto Shut Off (12\"x24\", Tabby Gray)",
+      "expected": "health",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B097CY8VMC",
+      "title": "NuPro Antimicrobial Screen Protector for Kindle Paperwhite Signature Edition (11th generation, 2021)",
+      "expected": "computers",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B09CM5S9TW",
+      "title": "NuPro Antimicrobial Screen Protector for Kindle Paperwhite (11th generation, 2021)",
+      "expected": "computers",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0B4F648Z7",
+      "title": "Nupro Kickstand Case for Kindle Paperwhite (2021 Release) and Kindle Paperwhite Signature Edition (2021 Release)",
+      "expected": "computers",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0C73JB15L",
+      "title": "Amazon Kindle Scribe Fabric Folio Cover with Magnetic Attach, Sleek Protective Case - Black",
+      "expected": "computers",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0D5KR2H2Y",
+      "title": "Amazon Kindle Scribe Folio Cover with Magnetic Attach, Sleek Protective Case - Premium Leather",
+      "expected": "computers",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B097CW5J3G",
+      "title": "NuPro Book Cover for Kindle Paperwhite, Black (11th Gen; 2021 release)",
+      "expected": "computers",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0CM7RF1KR",
+      "title": "Amazon Kindle Paperwhite and Kindle Colorsoft Case, Lightweight and Water-Safe, Foldable Protective Cover - Fabric",
+      "expected": "computers",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0DQNBFB59",
+      "title": "Amazon Kindle Scribe Leather Folio Cover with Magnetic Attach, Sleek Protective Case",
+      "expected": "computers",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0FBGRTTVS",
+      "title": "LILLUSORY Cardigan for Women Lightweight Cardigans Fall Fashion Outfits | Open Front Long Cardigan with Pockets, Business Casual Travel Outfits",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0D72ZHX7K",
+      "title": "eufy Wearable Breast Pump E20/S1/S1 Pro, 24mm Flange (2-Pack) | Pump Replacement Parts: Food-Grade Silicone supports HeatFlow Tech for a Durable, Ergonomic & Comfortable Fit.",
+      "expected": "kids",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "woot-a9875423-44cd-4b0e-9a35-a6b4cefe752a",
+      "title": "Jim Beam Cast Iron Skillet Set",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "amazon-B0CYZLT7M2",
+      "title": "eufy Heated Wearable Breast Pump S1 Pro, Charging Case, Hands-Free | HeatFlow, 5-Day Battery, App DIY Rhythm, Powerful 300mmHg, 30% More Output, 46dB Quiet, BPA-Free",
+      "expected": "kids",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "woot-6a1c65b2-0aba-45b1-9616-dc5c3f65ee86",
+      "title": "Jim Beam Cast Iron 10.5\" Square Skillet",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-9790e9dd-f503-4389-b07f-37ada071c5d4",
+      "title": "Jim Beam Cast Iron 3 Piece Skillet",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-f510d486-3357-4d91-b34c-f09185e00fe8",
+      "title": "Jim Beam Cast Iron 10.25 Skillet",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "amazon-B00CAXS3LS",
+      "title": "Hanes mens Underwear Boxers Pack, Cool and Breathable Cotton Underwear, Exposed and Comfortflex Waistbands, Multi-pack",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B09FCBZ4YK",
+      "title": "Hanes Men's Boxer Brief Underwear Pack, Stretch Cotton Boxer Briefs for Men, Moisture-wicking, 6-pack",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "woot-bb288006-4f7b-49ad-a777-83f10c7fb158",
+      "title": "On Running Men's Movement Joggers (Open Box)",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-8580019a-1c5b-4845-9698-4cdb18633dca",
+      "title": "Talmont Womens Pajama 2pc Lounge Set",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-baa3f465-5448-43fd-9156-a330cec7d488",
+      "title": "Suction Cup Phone Stand",
+      "expected": "phones",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-b7849046-d96c-4161-9b99-79c9c90d483a",
+      "title": "Maidenform Flexees Shapewear-Thigh Slimmer",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-de4ec751-cb73-4850-a631-42ce91056206",
+      "title": "Levi's Men's Microfiber Boxer Briefs (4Pk)",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-f9db17c6-be4d-489f-b5eb-60b4f4f65b98",
+      "title": "6-Pack Fruit of the Loom Boxer Briefs",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "amazon-B09G4X7H85",
+      "title": "Hanes mens Underwear Boxer Briefs Pack, Cool & Breathable Cotton Moisture-wicking Underwear for Men, No Ride Up",
+      "expected": "clothing",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B09MKPDJRT",
+      "title": "DREO Tower Fan for Bedroom, 28ft/s Velocity, Ultra Quiet Fan, 8 Speeds | 2026 Upgraded DC Motor, 90° Oscillating, 4 Modes Standing Fan, Bladeless Fan for Indoors, Floor Fans with Remote, Black",
+      "expected": "appliances",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "woot-1da2d810-8367-4919-9970-185f1053f402",
+      "title": "YIXXI Underwater Phone Case 100ft Gen5",
+      "expected": "phones",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-3375feb0-a0f7-4467-8308-4e424e6d6ad6",
+      "title": "ZELUS Adjustable Weighted Vest 1-10lb",
+      "expected": "sports",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-b14cc1b1-c376-4801-933a-95439fe24c66",
+      "title": "ZELUS 30lb Weighted Vest",
+      "expected": "sports",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-d38af010-794a-439a-b201-64d3d3fa5a2c",
+      "title": "Wolliwa Adjustable Weighted Vest 2-20lb",
+      "expected": "sports",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-efdc21fa-8a09-48e5-9b2e-119662a18f57",
+      "title": "ZELUS Violet 4-10lb Weighted Vest",
+      "expected": "sports",
+      "retailerId": "woot"
+    },
+    {
+      "id": "amazon-B08SBYPF14",
+      "title": "MIULEE 100% Blackout Linen Curtains for Bedroom 52x84 Inches Natural Beige | Room Darkening, Light Blocking, Thermal Insulated, Grommet Top, Linen Textured, Window Curtains for Living Room, 2 Panels",
+      "expected": "home",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "amazon-B0BVZFQ4DF",
+      "title": "Levoit Tower Fan for Bedroom, 28ft/s Fans that Blow Cold Air, 28dB Quiet | Standing Floor Fan for Room, 90° Oscillating, 5 Speeds 4 Modes & Temp Sensor, Bladeless, 12H Timer, Remote, 36 inch, White",
+      "expected": "appliances",
+      "retailerId": "amazon"
+    },
+    {
+      "id": "woot-24ab289a-23f9-48e6-9abc-9776e458d322",
+      "title": "TTQ Wireless Lavalier Microphone",
+      "expected": "electronics",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-49b820cd-e578-4368-a7cf-d4da229e94ff",
+      "title": "Simple Deluxe Car Trunk Organizer, 2 Pack",
+      "expected": "automotive",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-6553bc64-cf84-44a8-9727-9be778f8f771",
+      "title": "Sucipi Tennis Bag",
+      "expected": "sports",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-51f9b5e4-b207-4912-af28-fc45fc2e156c",
+      "title": "NETVUE by Birdfy Smart Bird Feeder",
+      "expected": "garden",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-61eb38ed-855b-449b-a7de-442a886283f8",
+      "title": "Lilac Tablecloth 60\"x84\"",
+      "expected": "home",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-b85cfe38-f829-4c83-8f4b-8259587518b3",
+      "title": "Lanarte Spring Cross Stitch Kit",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-d491e62d-ea30-4402-832e-e0b0ae0b3523",
+      "title": "Lanarte Anemone Bouquet Cross Stitch Kit",
+      "expected": "arts",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-b439474a-55dc-427b-a87c-ef5b7c15d249",
+      "title": "KAPOEFAN Black and Gold Ceiling Fan",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-2307906c-a2e3-43e9-b686-efb2a1ef2049",
+      "title": "Elrene Swaying Leaves Tablecloth 52\"",
+      "expected": "home",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-25712763-ad10-48b0-9805-fb56d2c2af34",
+      "title": "CZRLHYT Womens Skorts Modest Knee Length",
+      "expected": "clothing",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-3cb8be0e-b1f7-4c8b-9820-4dea4273298e",
+      "title": "CACI Mall Ceiling Fans with Lights",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-c47983cf-c648-4746-8647-dd5739e0b8fc",
+      "title": "Birdfy 2 Pro Solar Smart Bird Feeder",
+      "expected": "garden",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-d95ba269-9b9e-4978-8069-eff443129429",
+      "title": "Amazon Basics Quick-Dry Towels - 3 Pack",
+      "expected": "home",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-1719e11a-9cde-4559-9478-6a5b4a5b8e04",
+      "title": "Obabala Ceiling Fans with Lights 52IN",
+      "expected": "appliances",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-755bbff9-a979-41ec-a72f-830f5a18c80e",
+      "title": "OtterBox Samsung Galaxy S26+ Symmetry",
+      "expected": "phones",
+      "retailerId": "woot"
+    },
+    {
+      "id": "woot-0a0b1ead-e595-4f1e-a250-78f9fec0109e",
+      "title": "Fresh Protection Disposable Underwear",
+      "expected": "clothing",
+      "retailerId": "woot"
+    }
+  ]
+}

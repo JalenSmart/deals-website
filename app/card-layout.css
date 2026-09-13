@@ -1,0 +1,81 @@
+/* Keep optional offer conditions readable while aligning adjacent card prices. */
+.deal-grid .card-image {
+  flex-shrink: 0;
+  height: 152px;
+}
+.deal-grid .card-body > * { min-width: 0; }
+.deal-grid .card-title h3 { overflow-wrap: anywhere; }
+.deal-grid .offer-qualifiers span {
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.deal-grid .coupon-price { min-height: 44px; }
+.deal-grid .coupon-price > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.deal-grid .coupon-price > svg,
+.deal-grid .coupon-line > svg { flex-shrink: 0; }
+.deal-grid .coupon-line { overflow-wrap: anywhere; }
+.deal-grid .price-freshness { font-size: 12px; }
+.deal-grid .card-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.deal-grid .card-bottom > a {
+  min-height: 44px;
+  white-space: nowrap;
+}
+.deal-grid .card-commission { margin-bottom: 12px; }
+
+/* Shared tracks align each semantic section across adjacent cards.
+   No fixed chip height, clipping, hidden eligibility, or synthetic labels. */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 521px) {
+    .deal-grid { row-gap: 0; }
+    .deal-grid > .deal-card {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 9;
+      row-gap: 0;
+      margin-bottom: 19px;
+    }
+    .deal-grid > .deal-card > .card-image {
+      grid-row: 1;
+      align-self: start;
+    }
+    .deal-grid > .deal-card > .card-body {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: 2 / span 8;
+      row-gap: 0;
+    }
+    .deal-grid .card-body > * { align-self: start; }
+    .deal-grid .card-body > .card-store { grid-row: 1; }
+    .deal-grid .card-body > .card-title { grid-row: 2; }
+    .deal-grid .card-body > .offer-qualifiers { grid-row: 3; }
+    .deal-grid .card-body > .card-prices { grid-row: 4; }
+    .deal-grid .card-body > :is(.coupon-price, .coupon-line) { grid-row: 5; }
+    .deal-grid .card-body > .price-freshness { grid-row: 6; }
+    .deal-grid .card-body > .card-bottom {
+      grid-row: 7;
+      margin-top: 0;
+      align-self: stretch;
+    }
+    .deal-grid .card-body > .card-commission { grid-row: 8; }
+    .deal-grid .card-title h3 {
+      height: auto;
+      min-height: 0;
+      -webkit-line-clamp: 3;
+    }
+  }
+}
+
+/* Single-column cards keep natural, compact height; no empty reserved rows. */
+@media (max-width: 520px) {
+  .deal-grid .card-image { height: 128px; }
+}

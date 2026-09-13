@@ -2,6 +2,7 @@ import type {Deal} from "./catalog";
 import {isAirConditioner,isOutdoorLiving} from "./category-rules";
 import {primaryProductCategory} from "./product-category";
 import {shoppingProductCategory} from "./shopping-category";
+import {uncategorizedProductCategory} from "./uncategorized-category";
 import {readBoundedText} from "./security";
 import {outbound} from "./affiliate";
 export class SourceError extends Error { constructor(message:string,public retryAfterMs=0,public status?:number,public nextCursor?:string){super(message);} }
@@ -55,7 +56,7 @@ export function classify(title:string,fallback:Deal["category"]="other"):Deal["c
   if (/\b(restaurant|meal deal|pizza coupon|burger meal|food delivery|takeout)\b/i.test(title)) return "food";
   if (/\b(hotel stay|flight deal|cruise|vacation package|theme park ticket|admission ticket)\b/i.test(title)) return "travel";
   if (/\b(tv|television|oled|qled|headphones?|earbuds?|speaker|soundbar|projector|charger|usb|power bank|bluetooth|smart plug|hdmi|streaming stick|fire stick|roku)\b/i.test(title)) return "electronics";
-  return fallback;
+  return uncategorizedProductCategory(title)??fallback;
 }
 export function retailCategory(deal:Pick<Deal,"source"|"url"|"title"|"category">):Deal["category"]{
   if(["steam","cheapshark","gamerpower"].includes(deal.source))return deal.category;

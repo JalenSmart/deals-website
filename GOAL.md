@@ -212,3 +212,7 @@ No production Auth configuration, database migration, real send, new source or s
 ## V32 — controlled saved-store recommendations
 
 Implemented full-filtered-catalog favorite-store ranking, discovery positions, remembered opt-out, query-bound cursors and immediate logout/profile ownership updates. Account bootstrap now surfaces a known disabled-configuration response without waiting for a stalled companion. 1,505 tests and built mobile/desktop fixtures pass. Accounts remain unactivated; this slice adds no new live physical retailer or alert delivery. See PERSONALIZATION_AUDIT_V32.md and COMPETITIVE_GAPS_V32.md. Publication and source evidence are recorded separately. The full goal remains active; no coverage percentage or speed advantage is asserted.
+
+## V33 — featured-sale coverage and usable category/card presentation
+
+The same Steam response now yields29 observed discounts versus the previous10 Specials in the captured fixture, at the unchanged five-minute schedule. Strict identity/USD/price/state/deadline validation rejects inconsistent snapshots. A final category fallback resolves253 of1,892 Other rows in the fixed9,007-row sample, with explicit product evidence and collision tests. Shared card tracks align prices/actions and preserve wrapping offer conditions across mobile/desktop layouts. Full suite1,819 checks pass. See COVERAGE_LAYOUT_AUDIT_V33.md and data/v33-* for final build, publication and production evidence. No new physical source, real account or delivery service was activated. The full goal remains active.

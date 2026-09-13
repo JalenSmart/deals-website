@@ -45,7 +45,7 @@ The smoke test requires the local server and a populated feed. If the Windows np
 | Nike | Selected sale, men's shoes and women's shoes listings, including observed regular-price products | No key |
 | Old Navy | Clearance listings, variant prices and published coupon conditions | No key |
 | Ulta | Sale listings with unambiguous single prices | No key |
-| Steam | Featured discounted games/bundles | No key |
+| Steam | Specials, discounted new releases, top sellers and daily picks from one featured response | No key |
 | CheapShark | Bounded top, recent and paged sale discovery across active stores | No key |
 | GamerPower | Active games, DLC/rewards and playable tests; platform promotions excluded | No key |
 | Woot | Sale catalog pagination across its advertised departments | No key |
@@ -149,3 +149,9 @@ Validation: npm test, npm run typecheck, npm run test:feed against a running loc
 When connected, a profile's favorite stores can boost the recommended homepage order across the full filtered catalog. Every fifth position makes room for the next eligible nonfavorite listing when one remains. Search, explicit category/store selection and other sort orders take precedence. Price, condition, ZIP and coupon constraints still apply before ranking. The Favor my stores switch is remembered in this browser; it can be turned off. No raw search history or inferred category profile is persisted by this feature. Accounts remain unactivated in production.
 
 A known account-configuration error now ends both startup requests immediately so a hanging companion cannot hide it until the request timeout. Tests cover both response orders, retry, closing and stale replies. See PERSONALIZATION_AUDIT_V32.md for validation and the distinct unresolved production browser/session transport observation.
+
+## V33 coverage and card alignment
+
+The existing Steam request now consumes discounted new-release/top-seller/daily sections alongside Specials, with strict USD cents, duplicate-state and expiry validation. The captured response yields29 distinct offers instead of the prior10 Specials, without an additional request or a shorter five-minute schedule. This remains a featured selection, not all Steam sales.
+
+A final explicit-product fallback resolves253 of1,892 Other listings in the fixed9,007-row sample. Category lookup on retained deals benefits without renewing prices or timestamps. Current Walmart product-index rows remain unchanged until observed again. Cards now share section heights across adjacent columns so optional eligibility and coupons do not misalign prices/actions. See COVERAGE_LAYOUT_AUDIT_V33.md for evidence and limits.

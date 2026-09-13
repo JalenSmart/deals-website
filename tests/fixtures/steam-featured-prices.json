@@ -1,0 +1,566 @@
+{
+  "6": {
+    "id": "cat_dailydeal",
+    "name": "Daily Deal",
+    "items": [
+      {
+        "id": 212680,
+        "type": 0,
+        "name": "FTL: Faster Than Light",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 999,
+        "final_price": 199,
+        "discount_percent": 80
+      }
+    ]
+  },
+  "status": 1,
+  "specials": {
+    "id": "cat_specials",
+    "name": "Specials",
+    "items": [
+      {
+        "id": 275850,
+        "type": 0,
+        "name": "No Man's Sky",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 5999,
+        "final_price": 2399,
+        "discount_percent": 60,
+        "discount_expiration": 1790010000
+      },
+      {
+        "id": 1390270,
+        "type": 1,
+        "name": "Diablo® IV: Lord of Hatred™ - Standard Edition",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 3999,
+        "final_price": 2999,
+        "discount_percent": 25,
+        "discount_expiration": 1790269200
+      },
+      {
+        "id": 3240220,
+        "type": 0,
+        "name": "Grand Theft Auto V Enhanced",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 2999,
+        "final_price": 1499,
+        "discount_percent": 50,
+        "discount_expiration": 1790010000
+      },
+      {
+        "id": 3624140,
+        "type": 0,
+        "name": "Wanderburg",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 1499,
+        "final_price": 974,
+        "discount_percent": 35,
+        "discount_expiration": 1790096417
+      },
+      {
+        "id": 4739660,
+        "type": 0,
+        "name": "Drag'n Wash",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 1499,
+        "final_price": 1349,
+        "discount_percent": 10,
+        "discount_expiration": 1789664417
+      },
+      {
+        "id": 3195440,
+        "type": 0,
+        "name": "Welcome to Elderfield",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 1799,
+        "final_price": 1619,
+        "discount_percent": 10,
+        "discount_expiration": 1790269239
+      },
+      {
+        "id": 2536520,
+        "type": 0,
+        "name": "Diablo II: Resurrected – Infernal Edition",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 3999,
+        "final_price": 2799,
+        "discount_percent": 30,
+        "discount_expiration": 1790269200
+      },
+      {
+        "id": 3768760,
+        "type": 0,
+        "name": "007 First Light",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 6999,
+        "final_price": 5599,
+        "discount_percent": 20,
+        "discount_expiration": 1789491600
+      },
+      {
+        "id": 3764200,
+        "type": 0,
+        "name": "Resident Evil Requiem",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 6999,
+        "final_price": 4899,
+        "discount_percent": 30,
+        "discount_expiration": 1790010000
+      },
+      {
+        "id": 1850570,
+        "type": 0,
+        "name": "DEATH STRANDING DIRECTOR'S CUT",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 3999,
+        "final_price": 999,
+        "discount_percent": 75,
+        "discount_expiration": 1790269200
+      }
+    ]
+  },
+  "top_sellers": {
+    "id": "cat_topsellers",
+    "name": "Top Sellers",
+    "items": [
+      {
+        "id": 1867240,
+        "type": 0,
+        "name": "WARDOGS",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 3999,
+        "final_price": 3999,
+        "discount_percent": 0
+      },
+      {
+        "id": 4165910,
+        "type": 0,
+        "name": "Steam Machine",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 104900,
+        "final_price": 104900,
+        "discount_percent": 0
+      },
+      {
+        "id": 4165910,
+        "type": 0,
+        "name": "Steam Machine",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 104900,
+        "final_price": 104900,
+        "discount_percent": 0
+      },
+      {
+        "id": 4165910,
+        "type": 0,
+        "name": "Steam Machine",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 104900,
+        "final_price": 104900,
+        "discount_percent": 0
+      },
+      {
+        "id": 4165910,
+        "type": 0,
+        "name": "Steam Machine",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 104900,
+        "final_price": 104900,
+        "discount_percent": 0
+      },
+      {
+        "id": 1746527,
+        "type": 1,
+        "name": "WARDOGS - Supporter Edition",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 4999,
+        "final_price": 4999,
+        "discount_percent": 0
+      },
+      {
+        "id": 3219630,
+        "type": 0,
+        "name": "Halloween: The Game",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 3999,
+        "final_price": 3999,
+        "discount_percent": 0
+      },
+      {
+        "id": 3751260,
+        "type": 0,
+        "name": "The Blood of Dawnwalker",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 6999,
+        "final_price": 6999,
+        "discount_percent": 0
+      },
+      {
+        "id": 2406770,
+        "type": 0,
+        "name": "Bodycam",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 3332,
+        "final_price": 3332,
+        "discount_percent": 0
+      },
+      {
+        "id": 275850,
+        "type": 0,
+        "name": "No Man's Sky",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 5999,
+        "final_price": 2399,
+        "discount_percent": 60,
+        "discount_expiration": 1790010000
+      }
+    ]
+  },
+  "new_releases": {
+    "id": "cat_newreleases",
+    "name": "New Releases",
+    "items": [
+      {
+        "id": 4342670,
+        "type": 0,
+        "name": "The Rallying Ball",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 299,
+        "final_price": 299,
+        "discount_percent": 0
+      },
+      {
+        "id": 5122530,
+        "type": 0,
+        "name": "Water Sort:Alchemy",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 299,
+        "final_price": 239,
+        "discount_percent": 20,
+        "discount_expiration": 1790528448
+      },
+      {
+        "id": 5025870,
+        "type": 0,
+        "name": "DEPTH STRIKE",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 300,
+        "final_price": 240,
+        "discount_percent": 20,
+        "discount_expiration": 1790528430
+      },
+      {
+        "id": 3520600,
+        "type": 0,
+        "name": "ORBA",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 299,
+        "final_price": 209,
+        "discount_percent": 30,
+        "discount_expiration": 1789923608
+      },
+      {
+        "id": 5156410,
+        "type": 0,
+        "name": "DAKENSHI",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 299,
+        "final_price": 299,
+        "discount_percent": 0
+      },
+      {
+        "id": 3991330,
+        "type": 0,
+        "name": "Elegy For A Violet",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": null,
+        "final_price": 0,
+        "discount_percent": 0
+      },
+      {
+        "id": 5104330,
+        "type": 0,
+        "name": "Kilnborn",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": null,
+        "final_price": 0,
+        "discount_percent": 0
+      },
+      {
+        "id": 5050290,
+        "type": 0,
+        "name": "Strip Mall Simulator",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 799,
+        "final_price": 719,
+        "discount_percent": 10,
+        "discount_expiration": 1789837247
+      },
+      {
+        "id": 4950560,
+        "type": 0,
+        "name": "Enhanced Affair",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 699,
+        "final_price": 419,
+        "discount_percent": 40,
+        "discount_expiration": 1790442051
+      },
+      {
+        "id": 4724910,
+        "type": 0,
+        "name": "Level P",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 499,
+        "final_price": 449,
+        "discount_percent": 10,
+        "discount_expiration": 1789837231
+      },
+      {
+        "id": 5169430,
+        "type": 0,
+        "name": "You Will Get Rich!",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 99,
+        "final_price": 99,
+        "discount_percent": 0
+      },
+      {
+        "id": 5143520,
+        "type": 0,
+        "name": "ESCAPEAWAY!",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": null,
+        "final_price": 0,
+        "discount_percent": 0
+      },
+      {
+        "id": 2193040,
+        "type": 0,
+        "name": "Pool Ball Battle Royale",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 599,
+        "final_price": 599,
+        "discount_percent": 0
+      },
+      {
+        "id": 5174070,
+        "type": 0,
+        "name": "Next Girl, Please 🎬 - Wallpapers 18+",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 299,
+        "final_price": 224,
+        "discount_percent": 25,
+        "discount_expiration": 1790442049
+      },
+      {
+        "id": 4602300,
+        "type": 0,
+        "name": "Next Girl, Please 🎬",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 1499,
+        "final_price": 944,
+        "discount_percent": 37,
+        "discount_expiration": 1790442039
+      },
+      {
+        "id": 5011730,
+        "type": 0,
+        "name": "Girlfriend Simulator",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 499,
+        "final_price": 424,
+        "discount_percent": 15,
+        "discount_expiration": 1789837223
+      },
+      {
+        "id": 4943620,
+        "type": 0,
+        "name": "Kamenkik and Friends",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 499,
+        "final_price": 449,
+        "discount_percent": 10,
+        "discount_expiration": 1789837238
+      },
+      {
+        "id": 4886630,
+        "type": 0,
+        "name": "I Have Only MP",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 799,
+        "final_price": 719,
+        "discount_percent": 10,
+        "discount_expiration": 1790442055
+      },
+      {
+        "id": 4414050,
+        "type": 0,
+        "name": "Teach Kids Math",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 1999,
+        "final_price": 1999,
+        "discount_percent": 0
+      },
+      {
+        "id": 5065040,
+        "type": 0,
+        "name": "Nova Drop",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 199,
+        "final_price": 179,
+        "discount_percent": 10,
+        "discount_expiration": 1789837224
+      },
+      {
+        "id": 4905650,
+        "type": 0,
+        "name": "Friendly Fire",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": null,
+        "final_price": 0,
+        "discount_percent": 0
+      },
+      {
+        "id": 4849130,
+        "type": 0,
+        "name": "Kıvam",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 499,
+        "final_price": 499,
+        "discount_percent": 0
+      },
+      {
+        "id": 4849670,
+        "type": 0,
+        "name": "Dark Avos",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 499,
+        "final_price": 424,
+        "discount_percent": 15,
+        "discount_expiration": 1789837235
+      },
+      {
+        "id": 5077290,
+        "type": 0,
+        "name": "Ashfall Keep",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 699,
+        "final_price": 629,
+        "discount_percent": 10,
+        "discount_expiration": 1789837208
+      },
+      {
+        "id": 5099030,
+        "type": 0,
+        "name": "Vegeteamble",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 299,
+        "final_price": 299,
+        "discount_percent": 0
+      },
+      {
+        "id": 5173960,
+        "type": 0,
+        "name": "groky",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 499,
+        "final_price": 349,
+        "discount_percent": 30,
+        "discount_expiration": 1789837230
+      },
+      {
+        "id": 5064740,
+        "type": 0,
+        "name": "BULBIT",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 399,
+        "final_price": 359,
+        "discount_percent": 10,
+        "discount_expiration": 1790442054
+      },
+      {
+        "id": 5074900,
+        "type": 0,
+        "name": "Mother;Above",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 299,
+        "final_price": 239,
+        "discount_percent": 20,
+        "discount_expiration": 1790355650
+      },
+      {
+        "id": 4587710,
+        "type": 0,
+        "name": "AstroDig",
+        "discounted": true,
+        "currency": "USD",
+        "original_price": 599,
+        "final_price": 539,
+        "discount_percent": 10,
+        "discount_expiration": 1789750802
+      },
+      {
+        "id": 4842470,
+        "type": 0,
+        "name": "武道余晖 The Last Glimmer of the Martial Way",
+        "discounted": false,
+        "currency": "USD",
+        "original_price": 899,
+        "final_price": 899,
+        "discount_percent": 0
+      }
+    ]
+  }
+}
