@@ -256,6 +256,31 @@ export function evaluateCart(input: CartInput): CartResult {
 
 export function compareAddon(baseline: CartInput, candidate: CartInput) {
   const before = evaluateCart(baseline), after = evaluateCart(candidate);
+  type QuotedChoice = {
+    kind: 'no_offers' | 'selected_offers'; payNowCents: number;
+    certainty: CartPlan['certainty']; appliedOfferIds: string[];
+    immediateOfferIds: string[]; futureCashCents: number;
+  };
+  const chooseQuote = (result: CartResult): QuotedChoice | null => {
+    const choices: QuotedChoice[] = [];
+    if (result.beforePayNowCents !== null) choices.push({
+      kind: 'no_offers', payNowCents: result.beforePayNowCents, certainty: result.beforeCertainty,
+      appliedOfferIds: [], immediateOfferIds: [], futureCashCents: 0,
+    });
+    const plan = result.bestVerifiedPlan;
+    if (plan.payNowCents !== null) choices.push({
+      kind: 'selected_offers', payNowCents: plan.payNowCents, certainty: plan.certainty,
+      appliedOfferIds: [...plan.appliedOfferIds], immediateOfferIds: [...plan.immediateOfferIds], futureCashCents: plan.futureCashCents,
+    });
+    choices.sort((a, b) => a.payNowCents - b.payNowCents ||
+      Number(b.certainty === 'verified_inputs') - Number(a.certainty === 'verified_inputs') ||
+      b.futureCashCents - a.futureCashCents);
+    return choices[0] ?? null;
+  };
+  const baselineQuote = chooseQuote(before), candidateQuote = chooseQuote(after);
+  // An unquoted baseline alternative could be cheaper; don't sell an add-on against it.
+  // A quoted candidate remains feasible even when another candidate option is unquoted.
+  const baselineHasUnquotedAlternative = before.beforePayNowCents === null || before.bestVerifiedPlan.payNowCents === null;
   const additions = candidate.items.filter(item => !baseline.items.some(original => original.key === item.key));
   const unchanged = baseline.items.every(original => {
     const match = candidate.items.find(item => item.key === original.key);
@@ -267,18 +292,18 @@ export function compareAddon(baseline: CartInput, candidate: CartInput) {
     return JSON.stringify(value);
   };
   const sameContext = baseline.shopper.channel === candidate.shopper.channel && baseline.shopper.contextKey === candidate.shopper.contextKey && baseline.now === candidate.now && canonical(baseline.offers) === canonical(candidate.offers) && canonical(baseline.shopper.clippedOfferIds ?? []) === canonical(candidate.shopper.clippedOfferIds ?? []) && canonical(baseline.shopper.eligibleOfferIds ?? []) === canonical(candidate.shopper.eligibleOfferIds ?? []);
-  const quoted = before.bestVerifiedPlan.payNowCents !== null && after.bestVerifiedPlan.payNowCents !== null;
-  const netImmediateBenefitCents = unchanged && sameContext && quoted ? before.bestVerifiedPlan.payNowCents! - after.bestVerifiedPlan.payNowCents! : null;
-  const verified = before.bestVerifiedPlan.certainty === 'verified_inputs' && after.bestVerifiedPlan.certainty === 'verified_inputs';
+  const quoted = baselineQuote !== null && candidateQuote !== null && !baselineHasUnquotedAlternative;
+  const netImmediateBenefitCents = unchanged && sameContext && quoted ? baselineQuote!.payNowCents - candidateQuote!.payNowCents : null;
+  const verified = baselineQuote?.certainty === 'verified_inputs' && candidateQuote?.certainty === 'verified_inputs';
   const positive = netImmediateBenefitCents !== null && netImmediateBenefitCents > 0;
   const shouldRecommend = unchanged && sameContext && additions.length > 0 && verified && positive;
   return {
-    baseline: before, candidate: after,
+    baseline: before, candidate: after, baselineQuote, candidateQuote, baselineHasUnquotedAlternative,
     addedMerchandiseCents: additions.some(item => item.unitPriceCents === null) ? null : additions.reduce((sum, item) => sum + item.unitPriceCents! * item.quantity, 0),
     netImmediateBenefitCents,
     shouldRecommend,
     status: !unchanged ? 'original_items_changed' : !sameContext ? 'comparison_context_changed' : !additions.length ? 'no_addon' : !quoted ? 'unknown_total' : !verified ? 'needs_verification' : positive ? 'saves_money' : netImmediateBenefitCents === 0 ? 'no_change' : 'costs_more',
-    futureCashDifferenceCents: after.bestVerifiedPlan.futureCashCents - before.bestVerifiedPlan.futureCashCents,
+    futureCashDifferenceCents: quoted && unchanged && sameContext ? candidateQuote!.futureCashCents - baselineQuote!.futureCashCents : null,
   };
 }
 

@@ -99,6 +99,12 @@ test("Keepa maintains offer types, original observation times and token-aware pa
 });
 test("partial Newegg page failures cannot masquerade as complete snapshots",async()=>{
   const original=globalThis.fetch;let requestCount=0;
-  globalThis.fetch=async()=>++requestCount===1?new Response("unavailable",{status:503}):new Response('<script>window.__initialState__={"ProductDeals":[]}</script>');
+  globalThis.fetch=async()=>++requestCount===1?new Response("missing page",{status:404}):new Response('<script>window.__initialState__={"ProductDeals":[]}</script>');
   try{const batch=await newegg();assert.equal(batch.snapshot,false);assert.deepEqual(batch.deals,[]);}finally{globalThis.fetch=original;}
+});
+
+ test("Newegg capacity errors preserve backoff and stop additional requests",async()=>{
+  const original=globalThis.fetch;let requestCount=0;
+  globalThis.fetch=async()=>{requestCount++;return new Response("unavailable",{status:503,headers:{"retry-after":"120"}});};
+  try{await assert.rejects(newegg(),(error:any)=>error.status===503&&error.retryAfterMs===120000);assert.equal(requestCount,1);}finally{globalThis.fetch=original;}
 });

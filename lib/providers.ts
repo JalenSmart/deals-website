@@ -4,6 +4,7 @@ import {request,normalize,validDeal,classify,SourceError,USER_AGENT} from "./ret
 export {request,normalize,validDeal,classify,SourceError,USER_AGENT} from "./retailer-core";
 import {discoverPromotions} from "./coupons";
 import {additionalProviders} from "./retailers";
+import {collectNeweggPages} from "./retail-source-integrity.js";
 import {amazonPublic} from "./amazon-public";
 import {bestbuyPublic} from "./bestbuy-public";
 import {externallyCollected} from "./public-collector";
@@ -40,7 +41,7 @@ export function parseNewegg(html: string): Deal[] {
     return [normalize({ id: `newegg-${p.Item}`, source: "newegg", retailer: "Newegg", retailerId: "newegg", category: classify(p.Description.Title), title: p.Description.Title, price: p.FinalPrice, originalPrice: p.UnitCost, image, url: new URL(url, "https://www.newegg.com").href, condition: p.Feature?.IsOpenBoxed ? "open-box" : p.Feature?.IsRefurbished ? "refurbished" : "new", coupon: p.PromotionInfo?.DisplayPromotionText ? `${p.PromotionInfo.DisplayPromotionText}${p.PromotionInfo.PCode ? ` · ${p.PromotionInfo.PCode}` : ""}` : null, note: p.Seller?.SellerName && p.Seller.SellerName !== "Newegg" ? `Marketplace seller: ${p.Seller.SellerName}` : null })];
   });
 }
-export async function newegg() { const pages = await Promise.allSettled(["https://www.newegg.com/todays-deals", "https://www.newegg.com/Newegg-Deals/EventSaleStore/ID-9447", "https://www.newegg.com/Clearance-Store/EventSaleStore/ID-697"].map(async url => parseNewegg(await (await request(url)).text()))); const deals = pages.flatMap(p => p.status === "fulfilled" ? p.value : []); if (!pages.some(p => p.status === "fulfilled")) throw new Error("Newegg pages are unavailable"); return {deals:[...new Map(deals.map(d => [d.id,d])).values()],snapshot:pages.every(p=>p.status==="fulfilled"),message:pages.every(p=>p.status==="fulfilled")?undefined:"Partial source response · retrying missing pages"}; }
+export async function newegg() { return collectNeweggPages({request,parse:parseNewegg}); }
 export function parseNike(html: string,includeRegular=false): Deal[] {
   const text = html.match(/<script\b[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)?.[1]; if (!text) throw new Error("Nike's page format changed");
   const groups = JSON.parse(text).props?.pageProps?.initialState?.Wall?.productGroupings;

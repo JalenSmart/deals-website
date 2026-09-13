@@ -13,6 +13,7 @@ import DealShare from "./deal-share";
 import {dealIdFromSearch} from "../lib/deal-links";
 import {isCurrentOffer} from "../lib/deal-freshness";
 import {useDealTools} from "./use-deal-tools";
+import {projectDealToolResults} from "../lib/deal-tool-results";
 import {imageCandidates} from "../lib/images";
 import {usePagedFeed} from "./use-paged-feed";
 import {useDealDetail} from "./use-deal-detail";
@@ -97,7 +98,7 @@ export default function DealExplorer() {
   function chooseCategory(id: Category | "all") { setCategory(id); setSidebarOpen(false); window.scrollTo({top:0}); const url = new URL(location.href); id === "all" ? url.searchParams.delete("category") : url.searchParams.set("category", id); history.replaceState(null, "", url); }
   function reset() { chooseCategory("all"); setQuery(""); setRetailer("all"); setMinDiscount(0); setMaxPrice(""); setCondition("all"); setSort("best"); setIncludeCoupons(true); }
 
-  useDealTools(filters=>{if(filters.query!==undefined)setQuery(filters.query);if(filters.category!==undefined)chooseCategory(filters.category);if(filters.maxPrice!==undefined)setMaxPrice(filters.maxPrice===null?"":String(filters.maxPrice));if(filters.minDiscount!==undefined)setMinDiscount(filters.minDiscount);},()=>({filters:{query,category,retailer,maxPrice,minDiscount,sort},pending:feed.read().pending,error:feed.read().error,count:pending?null:totalMatching,deals:(pending?[]:results).slice(0,24).map(d=>({id:d.id,title:d.title,retailer:d.retailer,price:d.price,currency:d.currency,lastChecked:d.lastChecked,firstSeen:d.firstSeen}))}));
+  useDealTools(filters=>{if(filters.query!==undefined)setQuery(filters.query);if(filters.category!==undefined)chooseCategory(filters.category);if(filters.maxPrice!==undefined)setMaxPrice(filters.maxPrice===null?"":String(filters.maxPrice));if(filters.minDiscount!==undefined)setMinDiscount(filters.minDiscount);},()=>projectDealToolResults(feed.read(),{enabled:urlReady}));
   return <div className="app-shell"><a className="skip-link" href="#main-content">Skip to deals</a>
     {storesOpen&&<StoreDirectory summary={catalog} onClose={()=>setStoresOpen(false)} onSelect={id=>{setRetailer(id);chooseCategory("all");setQuery("");}}/>}
     {areaOpen&&<NearbyStores area={area} summary={catalog} onArea={setArea} onClose={()=>setAreaOpen(false)} onStore={id=>{setRetailer(id);chooseCategory("all");setQuery("");}}/>}

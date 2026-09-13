@@ -54,3 +54,15 @@ Amazon's current official integration is Creators API. Its documented initial al
 - [Onboarding](https://affiliate-program.amazon.com/creatorsapi/docs/en-us/onboarding/register-for-creators-api)
 
 Polling frequency is only one part of latency. Source caches and delivery networks add time; no credible evidence supports a promise of always beating other shoppers.
+
+## Amazon Like New offer coverage
+
+The September 13 archive audit examined nine Amazon responses: 300 product-grid rows and 293 distinct ASINs. Neither ASUS `B0F732KMQQ` nor Logitech `B07PFB72NL` appeared in the raw responses. Hidden Clearances described those deals as Like New; its advertised prices were not independently confirmed on Amazon. The archived grids contain some offerListingIds but no seller or condition fields. Opaque buyingOptionStereotype values cannot establish Like New. Archived navigation exposes Amazon Resale links, but those response formats remain unverified.
+
+A separate, unconnected Keepa Product API prototype preserves exact ASIN, seller, offerId, condition/subcondition, source time and separate shipping. Keepa condition 2 is Used–Like New; its stable offerId is not an Amazon checkout identifier. Only indexed live offers with fresh source observations qualify; missing offers and upstream errors do not create sold-out events. The API's capped offer selection cannot guarantee every listing. [Offer schema](https://keepa.com/api-docs/offer-object.html), [Product schema](https://keepa.com/api-docs/product-object.html)
+
+The proposed two-ASIN watch requires a paid API entitlement and private key. Requesting 20 offers per ASIN with forced refresh conservatively reserves 26 tokens; actual consumption varies. Existing Deal Request summaries do not provide equivalent exact-offer identity. No current Keepa connection, live condition-specific prices or redistribution license was verified. [Product requests](https://keepa.com/api-docs/product.html), [Plans](https://keepa.com/api-docs/plans-tokens.html)
+
+Creators OffersV2 only exposes featured Buy Box listings and omits listing IDs and shipping charges. It therefore cannot promise all secondary Like New inventory. Access and content reuse remain subject to onboarding and the applicable license; this release activates neither connector. [OffersV2](https://affiliate-program.amazon.com/creatorsapi/docs/en-us/api-reference/resources/offersV2), [Onboarding](https://affiliate-program.amazon.com/creatorsapi/docs/en-us/onboarding/register-for-creators-api), [IP License](https://affiliate-program.amazon.com/help/operating/policies/#Associates%20Program%20IP%20License)
+
+The external pure prototype passes 50 synthetic regression tests and strict TypeScript checking. Its verified live offer fixture remains empty.

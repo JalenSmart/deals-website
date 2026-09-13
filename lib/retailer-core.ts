@@ -1,5 +1,6 @@
 import type {Deal} from "./catalog";
 import {isAirConditioner,isOutdoorLiving} from "./category-rules";
+import {primaryProductCategory} from "./product-category";
 import {readBoundedText} from "./security";
 import {outbound} from "./affiliate";
 export class SourceError extends Error { constructor(message:string,public retryAfterMs=0,public status?:number,public nextCursor?:string){super(message);} }
@@ -19,6 +20,7 @@ export function normalize(partial: Partial<Deal> & Pick<Deal, "id" | "source" | 
 }
 export function validDeal(d: Deal) { try { return d.title.length > 2 && d.title.length<=1000 && Number.isFinite(d.price) && d.price >= 0 && d.price<1000000 && !!outbound(d,undefined) && d.availability !== "out-of-stock" && (!d.endsAt||Date.parse(d.endsAt)>Date.now()) && Number.isFinite(Date.parse(d.lastChecked)); } catch { return false; } }
 export function classify(title:string,fallback:Deal["category"]="other"):Deal["category"] {
+  const primary=primaryProductCategory(title);if(primary)return primary;
   if (/\b(trading cards?|pokemon tcg|pokémon tcg|elite trainer box|booster (box|bundle|pack)|sports cards?|collectibles?|funko|magic: the gathering|yu-gi-oh)\b/i.test(title)) return "collectibles";
   if (/\b(toys?|lego|dolls?|puzzles?|board games?|playset|plush|action figure|hot wheels)\b/i.test(title)) return "toys";
   if (/\b(baby|toddler|infant|girls|boys|kids|children|diapers?|crib|stroller|car seat)\b/i.test(title)) return "kids";
