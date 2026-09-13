@@ -7,9 +7,13 @@ export function parseWoot(data:any):CollectionBatch{
     const items=(p.Items||[]).filter((i:any)=>typeof i.SalePrice==="number"&&Number.isFinite(i.SalePrice)&&i.SalePrice>=0);
     if(p.SoldOut||!items.length||items.some((i:any)=>i.SalePrice!==items[0].SalePrice||i.ListPrice!==items[0].ListPrice)||!(items[0].ListPrice>items[0].SalePrice))return [];
     const item=items[0];const condition=item.Attributes?.find((a:any)=>a.Key==="Condition")?.Value||"";
-    const photo=[...(p.Photos||[])].filter((i:any)=>i.Url).sort((a:any,b:any)=>Math.abs(a.Width/a.Height-4/3)-Math.abs(b.Width/b.Height-4/3)||b.Width-a.Width)[0];
+    const photos=[...(p.Photos||[])].filter((i:any)=>typeof i.Url==='string'&&i.Url.startsWith('https://')).sort((a:any,b:any)=>{
+      const pixels=(i:any)=>Number.isFinite(i.Width)&&Number.isFinite(i.Height)&&i.Width>0&&i.Height>0?i.Width*i.Height:0;
+      return pixels(b)-pixels(a);
+    });
+    const photo=photos[0];
     const title=p.Title;const category=classify(title);
-    return [normalize({id:"woot-"+p.Id,source:"woot",retailer:"Woot",retailerId:"woot",title,category,price:item.SalePrice,originalPrice:item.ListPrice,image:photo?.Url||"",url:`https://${p.Site.Hostname}/offers/${p.Slug}`,condition:/refurb/i.test(condition)?"refurbished":/open.?box/i.test(condition)?"open-box":/used|like.new/i.test(condition)?"used":/^new$/i.test(condition)?"new":"unknown",availability:"unknown",endsAt:p.EndDate&&Number.isFinite(Date.parse(p.EndDate))?new Date(p.EndDate).toISOString():null,reference:"Woot reference price supplied by vendor or Amazon",note:`${condition?condition+". ":""}Confirm variant stock at Woot. Prime shipping benefits are separate from the listed item price.`})];
+    return [normalize({id:"woot-"+p.Id,source:"woot",retailer:"Woot",retailerId:"woot",title,category,price:item.SalePrice,originalPrice:item.ListPrice,image:photo?.Url||"",imageFallbacks:[...new Set(photos.slice(1).map((i:any)=>i.Url) as string[])].slice(0,4),url:`https://${p.Site.Hostname}/offers/${p.Slug}`,condition:/refurb/i.test(condition)?"refurbished":/open.?box/i.test(condition)?"open-box":/used|like.new/i.test(condition)?"used":/^new$/i.test(condition)?"new":"unknown",availability:"unknown",endsAt:p.EndDate&&Number.isFinite(Date.parse(p.EndDate))?new Date(p.EndDate).toISOString():null,reference:"Woot reference price supplied by vendor or Amazon",note:`${condition?condition+". ":""}Confirm variant stock at Woot. Prime shipping benefits are separate from the listed item price.`})];
   });
   const accepted=new Set(deals.map((d: {id:string})=>d.id));
   return {deals,withdraw:result.Offers.map((p:any)=>"woot-"+p.Id).filter((id:string)=>!accepted.has(id)),snapshot:false,message:`Public storefront discovery · ${result.Offers.length} offers checked`};

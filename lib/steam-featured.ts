@@ -1,3 +1,4 @@
+import {steamImageFields} from './source-photo-fields';
 import type {Deal} from './catalog';
 
 type Normalize=(value:Partial<Deal>&Pick<Deal,'id'|'source'|'retailer'|'retailerId'|'title'|'price'|'url'>)=>Deal;
@@ -40,7 +41,7 @@ export function parseSteamFeatured(value:unknown,normalize:Normalize,now=Date.no
     const end=deadlines.length?Math.min(...deadlines):null;
     if(end!==null&&end<=now)continue;
     deals.push(normalize({id,source:'steam',retailer:'Steam',retailerId:'steam',title:first.name,category:'gaming',price:first.final_price/100,
-      originalPrice:first.original_price/100,currency:'USD',image:'',url:`https://store.steampowered.com/${first.type===1?'sub':first.type===2?'bundle':'app'}/${first.id}/`,
+      originalPrice:first.original_price/100,currency:'USD',...steamImageFields(rows),url:`https://store.steampowered.com/${first.type===1?'sub':first.type===2?'bundle':'app'}/${first.id}/`,
       availability:'unknown',endsAt:end===null?null:new Date(end).toISOString(),reference:'Steam advertised regular price',
       note:`US storefront advertisement${first.type===1?' for a package':first.type===2?' for a bundle':''}. Featured selection only; confirm regional eligibility and the current offer at Steam.`,
       firstSeen:new Date(now).toISOString(),lastChecked:new Date(now).toISOString()}));

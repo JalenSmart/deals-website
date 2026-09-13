@@ -1,3 +1,4 @@
+import {gamerPowerImageFields} from './source-photo-fields';
 import {normalize,request} from './retailer-core';
 import type {Deal} from './catalog';
 import {load} from 'cheerio';
@@ -48,7 +49,7 @@ export function parseGamerPower(data:unknown,now=Date.now()):Deal[]{
     const qualifier=giveawayType==='loot'?'DLC / in-game item. A compatible game or account may be required.':giveawayType==='playtest'?'Playtest access; this is not a full-game license.':'Game giveaway.';
     const note=[qualifier,`Platforms: ${platforms}`,...(worth&&giveawayType!=='playtest'?[`GamerPower lists a value of $${worth.toFixed(2)}; this is not a verified previous selling price.`]:[]),description,`How to claim:\n${instructions}`,...(deadline.label?[`Source deadline: ${deadline.label}. The source does not specify a timezone; confirm the deadline on the giveaway page.`]:[]),'Key availability, region and account eligibility must be confirmed on the giveaway page.'].join('\n\n');
     const checked=new Date(now).toISOString();
-    deals.push(normalize({id:`gamerpower-${id}`,source:'gamerpower',retailer:'GamerPower giveaways',retailerId:'giveaways',title,category:'gaming',price:0,originalPrice:null,currency:'USD',condition:'new',availability:'unknown',image:'',url:url.href,firstSeen:checked,lastChecked:checked,availableAt:null,endsAt:deadline.endsAt,giveawayType,...(deadline.label?{giveawayEndsText:deadline.label}:{}),note,reference:'GamerPower-listed value'}));
+    deals.push(normalize({id:`gamerpower-${id}`,source:'gamerpower',retailer:'GamerPower giveaways',retailerId:'giveaways',title,category:'gaming',price:0,originalPrice:null,currency:'USD',condition:'new',availability:'unknown',...gamerPowerImageFields(p),url:url.href,firstSeen:checked,lastChecked:checked,availableAt:null,endsAt:deadline.endsAt,giveawayType,...(deadline.label?{giveawayEndsText:deadline.label}:{}),note,reference:'GamerPower-listed value'}));
   }
   return deals;
 }

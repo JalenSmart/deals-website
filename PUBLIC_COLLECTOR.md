@@ -8,7 +8,7 @@ The server validates the entire batch before writing: exact source/SKU/store des
 
 Run `npm run scan:public` with private `.env.collector.local` values `SCAN_BASE_URL`, `PUBLIC_COLLECTOR_TOKEN`, and for this private Site, `SITES_API_TOKEN`. Never commit them. The Windows launcher `scripts/start-public-collector.ps1` instead reads current-Windows-account DPAPI-encrypted `data/public-collector-config.dpapi` prepared by the operator. It starts hidden Node, records PID/start time, and writes token-free logs to ignored `data/`. The PC must remain awake and Site access must remain valid. No boot task or hosting purchase is performed. Stop only the recorded, verified process identity.
 
-`IMAGE_SOURCE_PERMISSIONS` defaults empty. Public responses strip product images and fallbacks unless a source's reuse rights are established and it is explicitly listed. Category artwork is original UI iconography, not a product representation or store logo.
+`IMAGE_SOURCE_PERMISSIONS` is a display control: `*` enables source product photos for all providers, a comma-separated source list enables only those providers, and an empty value hides photos. Production uses `*` following the owner's request to restore product photography. This setting does not establish or grant reuse rights. The UI tries higher-resolution renditions and original source fallbacks; category artwork remains when an exact-product image is unavailable.
 
 Supabase migration `20260913041058_public_collector_completion.sql` adds matching service-role-only guarded initialization/completion RPCs. It was CLI-created and validated with 149 PGlite checks against the existing base migration. It has not been applied remotely; active hosting uses D1.
 

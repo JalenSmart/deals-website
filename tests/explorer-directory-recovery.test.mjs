@@ -22,7 +22,7 @@ function explorer(start='https://example.test/',detail={deal:null,history:null,l
     'react':h.react,'lucide-react':icons,'./offer-qualifiers':qualifierModule,'./use-explorer-filters':filterHook,'../lib/explorer-filters':filterModule,'../lib/catalog':catalog,'../lib/stores':stores,
     '../lib/deal-links':links,'../lib/deal-freshness':freshness,'../lib/product-search':{productLinkKey:()=>null},
     './use-saved-finds':{useSavedFinds:()=>({state:{items:[]}})},'./use-paged-feed':{usePagedFeed:(query,enabled)=>{feedQueries.push({query,enabled});return feed;}},
-    './use-deal-detail':{useDealDetail:()=>detail},'./use-deal-tools':{useDealTools(){}},'../lib/deal-tool-results':{projectDealToolResults(){}},'../lib/images':{imageCandidates:()=>[]},
+    './use-deal-detail':{useDealDetail:()=>detail},'./use-deal-tools':{useDealTools(){}},'../lib/deal-tool-results':{projectDealToolResults(){}},'../lib/images':{imageCandidates:()=>[]},'./product-photo':{ProductPhoto:'ProductPhoto'},
   };
   for(const name of['account-setup','nearby-stores','store-directory','alert-setup','modal','spotlight-carousel','coupon-breakdown','deal-share','price-history','site-info-links','filter-share','source-freshness','saved-finds','offer-identity'])dependencies['./'+name]={default:name==='store-directory'?'StoreDirectory':name==='modal'?'Modal':name,SaveFindButton:'SaveFindButton'};
   const component=compile('app/deal-explorer.tsx',dependencies,globals);

@@ -5,6 +5,7 @@ import {bestCouponPlan} from '../lib/coupons';
 import {categoryIds} from '../lib/catalog';
 import {giveawayLabel} from '../lib/giveaway-labels';
 import {encodeSnapshot,decodeSnapshot} from '../lib/feed-codec';
+import type {PreparedCatalog} from '../lib/feed-query';
 const engine=createFeedEngine({categoryIds,bestCouponPlan});
 const now=Date.parse('2026-09-13T12:00:00Z');
 const iso=(n:number)=>new Date(n).toISOString();
@@ -132,7 +133,8 @@ test('coupon projection preserves exact stacking totals and eligibility while ex
   ]});
   const result=page(snapshot([input],{maxPrice:75,minDiscount:50}));assert.equal(result.totalMatching,1);const row=result.results[0];
   assert.equal(row.price,100);assert.equal(row.filterPrice,70);assert.equal(row.filterDiscount,53);assert.deepEqual(row.coupon,{price:70,savings:30,requiresEligibility:true,requirements:['Members only.','Apply B.']});
-  for(const key of ['note','promotions','imageFallbacks','url','sourceLocation','reference','availableAt'])assert.equal(key in row,false);
+  for(const key of ['note','promotions','url','sourceLocation','reference','availableAt'])assert.equal(key in row,false);
+  assert.deepEqual(row.imageFallbacks,input.imageFallbacks);assert.notEqual(row.imageFallbacks,input.imageFallbacks);
   assert.equal(row.membershipRequired,true);assert.equal(row.priceContext,'source-location');assert.equal(row.validUntil,now+120000);
 });
 test('disabling coupon filters preserves the coupon display but restores base filter prices',()=>{
@@ -140,6 +142,17 @@ test('disabling coupon filters preserves the coupon display but restores base fi
   const withCoupons=page(snapshot([d],{maxPrice:45})),withoutCoupons=page(snapshot([d],{maxPrice:45,includeCoupons:false}));
   assert.equal(withCoupons.results[0].filterPrice,40);assert.equal(withoutCoupons.totalMatching,0);
   assert.equal(page(snapshot([d],{includeCoupons:false})).results[0].coupon!.price,40);
+});
+test('photo fallbacks survive a stored snapshot without leaking mutable arrays between pages',async()=>{
+  const input=deal(2,{imageFallbacks:['https://example.test/a.jpg','https://example.test/a.jpg','','https://example.test/b.jpg','https://example.test/c.jpg','https://example.test/d.jpg','https://example.test/e.jpg']});
+  const prepared=engine.prepareCatalog(catalog([input]),{revision:'photos',asOf:now});
+  const decoded=await decodeSnapshot(await encodeSnapshot(prepared)) as PreparedCatalog;
+  const snap=engine.createQuerySnapshot(decoded,{}, {id:'photos'});
+  const first=page(snap).results[0];
+  assert.deepEqual(first.imageFallbacks,['https://example.test/a.jpg','https://example.test/b.jpg','https://example.test/c.jpg','https://example.test/d.jpg']);
+  (first.imageFallbacks as string[]).push('https://example.test/mutated.jpg');
+  input.imageFallbacks!.push('https://example.test/changed-source.jpg');
+  assert.equal(page(snap).results[0].imageFallbacks!.length,4);
 });
 test('known coupon expiration updates plan without resetting unrelated pages',()=>{
   const d=deal(1,{price:100,originalPrice:150,promotions:[{id:'brief',code:null,label:'Soon ending',type:'amount',value:30,requirements:['Claim before end.'],stackWith:[],expiresAt:iso(now+1000)},{id:'long',code:null,label:'Longer offer',type:'amount',value:10,requirements:['Other eligibility.'],stackWith:[],expiresAt:iso(now+100000)}]});

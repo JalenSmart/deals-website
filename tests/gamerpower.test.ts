@@ -5,6 +5,10 @@ import {giveawayLabel} from '../lib/giveaway-labels';
 import {isCurrentOffer} from '../lib/deal-freshness';
 const now=Date.parse('2026-09-13T13:30:00Z');
 const row=(patch:Record<string,unknown>={})=>({id:1,title:'Example Game Key Giveaway',worth:'$19.99',type:'Game',status:'Active',description:'A region-specific game. Base game required for extras.',instructions:'Sign in with a free account.',platforms:'PC, Steam',open_giveaway_url:'https://www.gamerpower.com/open/example-game',end_date:'N/A',...patch});
+test('giveaway parser retains exact supplied full-size photo with thumbnail fallback',()=>{
+ const image='https://www.gamerpower.com/offers/1b/example.jpg',thumbnail='https://www.gamerpower.com/offers/1/example.jpg';
+ const result=parseGamerPower([row({image,thumbnail})],now)[0];assert.equal(result.image,image);assert.deepEqual(result.imageFallbacks,[thumbnail]);
+});
 
 test('all eligible giveaway types are labeled without unsupported savings',()=>{
  const deals=parseGamerPower([row(),row({id:2,type:'DLC'}),row({id:3,type:'Early Access',title:'Example Beta Key Giveaway'})],now);

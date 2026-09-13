@@ -42,7 +42,7 @@ function harness(){
   './feed-codec':{encodeSnapshot:async value=>value,decodeSnapshot:async value=>{decodes++;if(decodeDelay)await sleep(decodeDelay);return value;}},
   'cloudflare:workers':{waitUntil:promise=>lifetimes.push(promise.catch(()=>{}))},
  };vm.runInNewContext(feedCode,{exports,require:key=>{assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout:timeout,clearTimeout:id=>{assert.notEqual(id,undefined);timers.delete(id);}});return exports;}
- return{instance,events,records,locks,rows,hooks,timers,lifetimes,drive,advance,flush,sleep,get now(){return now;},get builds(){return builds;},get prepares(){return prepares;},get decodes(){return decodes;},catalogDelay:ms=>catalogDelay=ms,decodeDelay:ms=>decodeDelay=ms,revision:value=>revision=value,lock:()=>`feed-v3:build:${revision}:${Math.floor(now/10000)}`};
+ return{instance,events,records,locks,rows,hooks,timers,lifetimes,drive,advance,flush,sleep,get now(){return now;},get builds(){return builds;},get prepares(){return prepares;},get decodes(){return decodes;},catalogDelay:ms=>catalogDelay=ms,decodeDelay:ms=>decodeDelay=ms,revision:value=>revision=value,lock:()=>`feed-v4:build:${revision}:${Math.floor(now/10000)}`};
 }
 
 for(const delay of [3000,4200])test(`A live cold owner publishing at ${delay} ms serves two ZIP peers without duplicate preparation`,async()=>{

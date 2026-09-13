@@ -5,9 +5,14 @@ import {advertisedRange,dateBoundary} from "../lib/retail-validity.js";
 import {parseGeocode,buildQuery,parseStores} from "../lib/location.js";
 import {parseWoot} from "../lib/woot";
 test("retailer images retain larger renditions and their original fallback",()=>{
-  const sources=[['https://www.ikea.com/us/en/images/products/chair.jpg?f=xxs','https://www.ikea.com/us/en/images/products/chair.jpg'],['https://www.rei.com/media/product/184879','https://www.rei.com/media/product/184879?size=2000'],['https://oldnavy.gap.com/webcontent/image.jpg?q=h&w=480','https://oldnavy.gap.com/webcontent/image.jpg'],['https://m.media-amazon.com/images/I/item._AC_SR240,220_.jpg','https://m.media-amazon.com/images/I/item.jpg']];
+  const sources=[['https://www.ikea.com/us/en/images/products/chair.jpg?f=xxs','https://www.ikea.com/us/en/images/products/chair.jpg'],['https://www.rei.com/media/product/184879','https://www.rei.com/media/product/184879?size=2000'],['https://oldnavy.gap.com/webcontent/image.jpg?q=h&w=480','https://oldnavy.gap.com/webcontent/image.jpg?q=h'],['https://m.media-amazon.com/images/I/item._AC_SR240,220_.jpg','https://m.media-amazon.com/images/I/item.jpg']];
   for(const [original,larger]of sources){const options=imageCandidates({image:original});assert.equal(options[0],larger);assert.ok(options.includes(original));}
   assert.deepEqual(imageCandidates({image:'https://example.com/image.jpg?size=100'}),['https://example.com/image.jpg?size=100']);
+});
+test('Woot selects the largest supplied product photo instead of a smaller matching aspect ratio',()=>{
+  const photos=[{Url:'https://example.test/thumbnail.jpg',Width:768,Height:576},{Url:'https://example.test/full.jpg',Width:1500,Height:1351},{Url:'https://example.test/no-size.jpg'}];
+  const batch=parseWoot({data:{searchOffers:{Offers:[{Id:'photo',Title:'Example item',Slug:'example-item',Site:{Hostname:'www.woot.com'},Photos:photos,Items:[{SalePrice:10,ListPrice:30}]}]}}});
+  assert.equal(batch.deals[0].image,photos[1].Url);assert.deepEqual(batch.deals[0].imageFallbacks,[photos[0].Url,photos[2].Url]);assert.equal(photos[0].Width,768);
 });
 test("source calendar dates are parsed without inventing retailer timezones",()=>{
   assert.equal(advertisedRange('Price valid Sep 8, 2026 - Oct 12, 2026','ikea')?.endsOn,'2026-10-12');

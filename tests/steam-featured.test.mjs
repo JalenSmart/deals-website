@@ -12,6 +12,11 @@ const payload=(specials=[],extra={})=>({status:1,specials:{id:'cat_specials',ite
 const parse=value=>parseSteamFeatured(value,normalize,NOW);
 const identifiers=result=>result.deals.map(deal=>deal.id);
 const fixture=()=>JSON.parse(fs.readFileSync(new URL('./fixtures/steam-featured-prices.json',import.meta.url),'utf8'));
+test('validated featured listings retain supplied product photos and their smaller fallback',()=>{
+ const image='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/123/capsule_616x353.jpg',small='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/123/header.jpg';
+ const result=parse(payload([item({large_capsule_image:image,header_image:small})])).deals[0];assert.equal(result.image,image);assert.deepEqual(result.imageFallbacks,[small]);
+ const invalid=parse(payload([item({large_capsule_image:'https://example.test/unrelated.jpg'})])).deals[0];assert.equal(invalid.image,'');assert.equal(invalid.price,9.99);
+});
 
 test('saved official response yields 29 unique offers from the same featured request',()=>{
  const input=fixture(),before=JSON.stringify(input),result=parse(input);assert.equal(result.snapshot,true);assert.equal(result.deals.length,29);assert.equal(new Set(identifiers(result)).size,29);assert.ok(result.deals.some(deal=>deal.id==='steam-0-212680'));assert.equal(JSON.stringify(input),before);

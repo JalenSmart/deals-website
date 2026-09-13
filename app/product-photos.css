@@ -1,0 +1,24 @@
+/* Reserve space before images load and preserve the full product and its colors. */
+.deal-grid .card-image:has(img) {
+  height: 216px;
+  padding: 18px;
+  overflow: hidden;
+}
+[data-theme] .card-image:has(img),
+[data-theme] .modal-product-image:has(img) { background: #fff; }
+.card-image img, .modal-product-image img {
+  object-fit: contain;
+  mix-blend-mode: normal;
+}
+.modal-product-image { min-width: 0; }
+.modal-product-image img { width: 100%; max-width: 100%; }
+.spotlight-image:has(img) {
+  padding: 8px;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.spotlight-image img { mix-blend-mode: normal; }
+@media (max-width: 520px) {
+  .deal-grid .card-image:has(img) { height: 220px; padding: 18px; }
+}
