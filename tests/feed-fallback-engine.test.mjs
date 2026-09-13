@@ -25,7 +25,7 @@ function harness(){
   './catalog':{categoryIds:['electronics']},'./feed-query':engineExports,
   './coupons':{bestCouponPlan:(d,time)=>d.id==='coupon'&&time<start+11000?{price:5,savings:5,requirements:[],promotions:[]}:null},
   './feed-codec':{encodeSnapshot:async value=>value,decodeSnapshot:async value=>value},
- };vm.runInNewContext(code,{exports,require:key=>dependencies[key],Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout,clearTimeout});return exports;}
+ };vm.runInNewContext(code,{exports,require:key=>key==='cloudflare:workers'?{waitUntil:()=>{}}:dependencies[key],Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout,clearTimeout});return exports;}
  return {instance,get builds(){return builds;},advance:ms=>now+=ms,contend:()=>locks.set('feed-v2:build:'+rev+':'+Math.floor(now/10000),'foreign'),rev:value=>rev=value};
 }
 const query=s=>new URLSearchParams(s);

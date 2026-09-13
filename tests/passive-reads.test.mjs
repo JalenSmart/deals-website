@@ -12,7 +12,7 @@ function compile(path, stubs, extras = {}) {
   const source = readFileSync(`${site}/${path}`, 'utf8');
   const exports = {};
   vm.runInNewContext(ts.transpileModule(source, {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,
-    {exports, require:key => {if (!Object.hasOwn(stubs,key)) throw Error(`Unexpected import: ${key}`); return stubs[key];},
+    {exports, require:key => {if(key==='cloudflare:workers')return {waitUntil:()=>{}};if (!Object.hasOwn(stubs,key)) throw Error(`Unexpected import: ${key}`); return stubs[key];},
       Date, Error, TypeError, RangeError, Map, Set, URL, URLSearchParams, Request, Response, TextEncoder, TextDecoder, crypto:webcrypto,
       btoa, atob, setTimeout, clearTimeout, ...extras}, {filename:path});
   return exports;

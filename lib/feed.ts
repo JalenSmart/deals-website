@@ -1,3 +1,4 @@
+import {waitUntil} from "cloudflare:workers";
 import {catalog,revision} from "./scanner";
 import {claim,release,getRecord,putRecord} from "./storage";
 import {digest} from "./security";
@@ -8,7 +9,7 @@ import {encodeSnapshot,decodeSnapshot,type EncodedSnapshot} from "./feed-codec";
 
 // Version both the stored representation and cursor ordering when either changes.
 const FORMAT="feed-v2";
-const SHARED_WAIT_MS=2500;
+const SHARED_WAIT_MS=5000;
 const MAX_LOCAL_FLIGHTS=4;
 const MAX_CONTENTION_AGE_MS=15000;
 const engine=createFeedEngine({categoryIds,bestCouponPlan});
@@ -66,7 +67,7 @@ async function waitForPointer(key:string,rev:string):Promise<Retained|null>{
   const attempts=(async()=>{
     // One immediate read closes the claim/read race. Capped delays leave time
     // to read and decode a late publication without claiming another lease.
-    for(const delay of [0,80,160,320,400,400,400,400]){
+    for(const delay of [0,100,200,400,800,1000,1000,1000]){
       if(delay)await delayFor(delay);
       if(ended)return null;
       const value=await readPointer(key,rev,()=>ended);
@@ -128,9 +129,11 @@ async function latest():Promise<Retained>{
   if(recent?.version===version&&recent.value.prepared.expiresAt>Date.now()&&(recent.value.fallbackUntil===undefined||recent.value.fallbackUntil>Date.now()))return recent.value;
   const previous=flights.get(version);if(previous)return previous;
   if(flights.size>=MAX_LOCAL_FLIGHTS)throw busy();
-  const pending=loadLatest(rev,version);flights.set(version,pending);
-  try{return await pending;}
-  finally{if(flights.get(version)===pending)flights.delete(version);}
+  const pending=loadLatest(rev,version).finally(()=>{if(flights.get(version)===pending)flights.delete(version);});
+  flights.set(version,pending);
+  // Another request may depend on this build after its initiator disconnects.
+  waitUntil(pending.then(()=>undefined,()=>undefined));
+  return pending;
 }
 
 export async function feed(params:URLSearchParams){

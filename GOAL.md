@@ -161,3 +161,7 @@ All 1,077 tests, typecheck and build pass. See DISCOVERY_AUDIT_V22.md and data/v
 Added explicit source-ZIP browsing from the area panel and full shareable filter state. Nearby retailer actions clear unrelated filters. Fixed obsolete postal/GPS callbacks, watcher replacement, browser request timeout/recovery and provider Retry-After handling across map/postal queries. Kept reported source locations distinct from branch inventory. All 1,124 tests, typecheck and build pass; see LOCATION_AUDIT_V23.md and data/v23-* for validation and browser limitations.
 
 CheapShark's scheduled recent pass succeeded at 11:33 UTC with 119 retained observations across head/recent results. This is bounded expansion, not complete market coverage. Continue reviewed local product/branch evidence, functioning missing feeds and connected accounts/alerts. Do not mark the overnight goal complete.
+
+## V24 production contention follow-up
+
+V23's concurrent production audit exposed temporary feed errors that local tests did not reproduce. Preserve those failed samples. Extend the existing feed waiter to five seconds without adding pointer-read slots, and register feed/coupon shared work with the Worker lifetime so a departing visitor does not abandon work needed by peers. Six slow-owner and ten shared-lifetime regressions supplement the existing suite. See CACHE_AUDIT_V24.md for cause, limits and final validation records. Continue the active broader goal after release; this cache fix is not evidence of universal source coverage or completed account services.

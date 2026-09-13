@@ -1,3 +1,4 @@
+import {waitUntil} from 'cloudflare:workers';
 import {readDeals,getRecord,putRecord,claim,release} from './storage';
 import {encodeSnapshot,decodeSnapshot,type EncodedSnapshot} from './feed-codec';
 import {projectCouponCandidates,pageCouponCatalog,type CouponCandidateRow} from './coupon-catalog';
@@ -79,11 +80,12 @@ async function latestRows(key:string,now:number):Promise<CouponCandidateRow[]>{
   if(memo?.key===key)return memo.rows;
   const prior=flights.get(key);if(prior)return prior;
   if(flights.size>=MAX_LOCAL_FLIGHTS)throw busy();
-  const pending=loadRows(key,now);flights.set(key,pending);
-  try{
-    const rows=await pending;
-    memo={key,rows};return rows;
-  }finally{if(flights.get(key)===pending)flights.delete(key);}
+  const pending=loadRows(key,now).then(rows=>{memo={key,rows};return rows;})
+    .finally(()=>{if(flights.get(key)===pending)flights.delete(key);});
+  flights.set(key,pending);
+  // Finish shared public work even if the initiating visitor changes pages.
+  waitUntil(pending.then(()=>undefined,()=>undefined));
+  return pending;
 }
 
 export async function couponFeed(params:URLSearchParams){

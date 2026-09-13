@@ -13,7 +13,7 @@ const code=compile(process.env.FEED_MODULE||site+'/lib/feed.ts');
 const engine={},coupons={},search={};
 vm.runInNewContext(compile(site+'/lib/product-search.ts'),{exports:search,URL});
 const freshness={};vm.runInNewContext(compile(site+'/lib/source-freshness.ts'),{exports:freshness,Date,TypeError});
-vm.runInNewContext(compile(site+'/lib/feed-query.ts'),{exports:engine,require:key=>{if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
+vm.runInNewContext(compile(site+'/lib/feed-query.ts'),{exports:engine,require:key=>{if(key==='cloudflare:workers')return {waitUntil:()=>{}};if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
 vm.runInNewContext(compile(site+'/lib/coupons.ts'),{exports:coupons,Date});
 const start=Date.parse('2026-09-13T12:00:00Z');
 const gate=()=>{let resolve;return {promise:new Promise(done=>resolve=done),resolve:value=>resolve(value)};};
@@ -34,7 +34,7 @@ function harness(){
   './storage':storage,'./security':{digest:async value=>createHash('sha256').update(value).digest('hex')},'./catalog':{categoryIds:['electronics']},'./coupons':coupons,
   './feed-query':{...engine,createFeedEngine:dependencies=>{const actual=engine.createFeedEngine(dependencies);return {...actual,prepareCatalog:(...args)=>{prepares++;return actual.prepareCatalog(...args);}};}},
   './feed-codec':{encodeSnapshot:async value=>{encodes++;await hooks.encode?.();return value;},decodeSnapshot:async value=>{decodes++;await hooks.decode?.();return value;}},
- };vm.runInNewContext(code,{exports,require:key=>{assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,
+ };vm.runInNewContext(code,{exports,require:key=>{if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,
   setTimeout:(fn,ms)=>{const timer=setTimeout(()=>{activeTimers.delete(timer);fn();},ms);activeTimers.add(timer);return timer;},clearTimeout:timer=>{assert.notEqual(timer,undefined);activeTimers.delete(timer);clearTimeout(timer);}});return exports;}
  return {instance,records,locks,events,hooks,rows,activeTimers,advance:ms=>now+=ms,setRevision:value=>rev=value,get builds(){return builds;},get decodes(){return decodes;},get prepares(){return prepares;},get encodes(){return encodes;},lock:()=>`feed-v2:build:${rev}:${Math.floor(now/10000)}`};
 }
@@ -79,6 +79,6 @@ test('Waited real-engine page rechecks row expiry, coupon expiry, summary and cu
 test('Shared wait remains bounded on a stalled read; late valid pointer starts no decode',async()=>{
  const h=harness(),a=h.instance(),stalled=gate();h.locks.set(h.lock(),{owner:'foreign',until:start+20000});let reads=0;
  h.hooks.read=async key=>{if(key.includes(':latest:')&&++reads===2){await stalled.promise;return {override:true,value:{id:'00000000-0000-4000-8000-000000000000',expiresAt:start+120000}};}};
- const before=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);assert.ok(performance.now()-before>=2400&&performance.now()-before<3500);assert.equal(h.builds,0);assert.equal(h.locks.get(h.lock()).owner,'foreign');assert.equal(h.activeTimers.size,0);
+ const before=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);assert.ok(performance.now()-before>=4500&&performance.now()-before<6000);assert.equal(h.builds,0);assert.equal(h.locks.get(h.lock()).owner,'foreign');assert.equal(h.activeTimers.size,0);
  const events=h.events.length;stalled.resolve();await pause(20);assert.equal(h.events.length,events);assert.equal(h.decodes,0);
 });

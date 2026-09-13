@@ -138,3 +138,7 @@ Independent reviews confirmed the Amazon unpriced-page loop fix, exact CheapShar
 ## V23 location follow-through
 
 Source-ZIP filtering and direct area browsing, superseded postal/GPS guards, request cancellation/timeouts and preserved provider cooldowns are covered by 1,124 passing tests plus TypeScript/build. See LOCATION_AUDIT_V23.md for evidence, responsive-test limitations and remaining gaps. Production status is recorded separately in data/v23-*.
+
+## V24 production cache follow-up
+
+V23's first simultaneous production ZIP reads exposed a short shared-cache wait. Worker logs also showed canceled initiating requests. V24 widens the bounded feed wait and registers complete feed/coupon flights with the Worker lifetime. Six actual-engine and ten shared-lifetime regressions cover slow publication, errors, cleanup and unchanged ownership/expiry guards. See CACHE_AUDIT_V24.md; failed V23 samples remain intact and V24 production evidence is recorded separately.

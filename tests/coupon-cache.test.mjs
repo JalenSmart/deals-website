@@ -17,7 +17,7 @@ function isolate(s){
  const globals={Date:Clock,URLSearchParams,crypto,console,Error,TypeError,RangeError,
  setTimeout:(fn,ms)=>{const handle=setTimeout(()=>{s.activeTimers.delete(handle);fn();},ms);s.activeTimers.set(handle,ms);s.timerDelays.push(ms);return handle;},
  clearTimeout:handle=>{assert.notEqual(handle,undefined);if(s.activeTimers.has(handle)){s.clearedTimers.push(s.activeTimers.get(handle));s.activeTimers.delete(handle);}clearTimeout(handle);}};
- const run=(name,deps)=>{const exports={};vm.runInNewContext(compiled[name],{...globals,exports,require:key=>{if(!(key in deps))throw Error(key);return deps[key];}});return exports;};
+ const run=(name,deps)=>{const exports={};vm.runInNewContext(compiled[name],{...globals,exports,require:key=>{if(key==='cloudflare:workers')return {waitUntil:()=>{}};if(!(key in deps))throw Error(key);return deps[key];}});return exports;};
  modules.coupons=run('coupons',{});modules.catalog=run('coupon-catalog',{'./coupons':modules.coupons,'./product-identity.js':productIdentity});
  const storage={
   readDeals:async()=>{s.counts.read++;await s.beforeRead?.();if(s.readError)throw s.readError;return structuredClone(s.deals);},

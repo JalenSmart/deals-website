@@ -28,7 +28,7 @@ function harness(){
   document:{get hidden(){return hidden;},addEventListener:(name,fn)=>{if(!listeners.has(name))listeners.set(name,new Set());listeners.get(name).add(fn);},removeEventListener:(name,fn)=>listeners.get(name)?.delete(fn)},
   fetch:async(url,options)=>{calls.push({url,signal:options.signal,at:clock});const item=responses.shift();if(item instanceof Error)throw item;return typeof item==='function'?await item(url,options):item??response();},
  };
- const run=(code,deps)=>{const exports={};vm.runInNewContext(code,{...globals,exports,require:key=>{if(!(key in deps))throw Error(key);return deps[key];}});return exports;};
+ const run=(code,deps)=>{const exports={};vm.runInNewContext(code,{...globals,exports,require:key=>{if(key==='cloudflare:workers')return {waitUntil:()=>{}};if(!(key in deps))throw Error(key);return deps[key];}});return exports;};
  const request=run(requestCode,{'./product-identity.js':identity});
  const hook=run(hookCode,{react,'../lib/coupon-request':request});
  const render=(key='q=a',enabled=true,instance='default')=>{if(!banks.has(instance))banks.set(instance,[]);slots=banks.get(instance);cursor=0;const value=hook.useCouponFeed(new URLSearchParams(key),enabled);while(effects.length)effects.shift()();return value;};

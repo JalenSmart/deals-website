@@ -28,7 +28,7 @@ function harness(){
       prepareCatalog:(_data,options)=>({rows:[],expiresAt:time+120000,revision:options.revision,asOf:time}),
       createQuerySnapshot:(prepared,query,{id})=>({prepared,query,id}),page:value=>({ok:true,id:value.id,revision:value.prepared.revision,asOf:value.prepared.asOf}),
     })},'./feed-codec':{encodeSnapshot:async x=>x,decodeSnapshot:async x=>{decodes++;events.push(['decode']);return onDecode?await onDecode(x):x;}},};
-    vm.runInNewContext(compiled,{exports,require:key=>{assert.ok(Object.hasOwn(stubs,key),key);return stubs[key];},Date:Clock,Error,TypeError,Promise,Map,Set,URLSearchParams,crypto:webcrypto,
+    vm.runInNewContext(compiled,{exports,require:key=>{if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(Object.hasOwn(stubs,key),key);return stubs[key];},Date:Clock,Error,TypeError,Promise,Map,Set,URLSearchParams,crypto:webcrypto,
       setTimeout:(fn,delay)=>{timers.push(delay);const handle=setTimeout(()=>{activeTimers.delete(handle);fn();},delay);activeTimers.set(handle,delay);return handle;},
       clearTimeout:handle=>{assert.notEqual(handle,undefined,'Do not pass undefined to the Worker timer API');if(activeTimers.has(handle)){clearedTimers.push(activeTimers.get(handle));activeTimers.delete(handle);}clearTimeout(handle);}});return exports;}
   return {instance,records,locks,events,timers,activeTimers,clearedTimers,get builds(){return builds;},get decodes(){return decodes;},advance:ms=>{time+=ms;},rev:value=>{revision=value;},fail:value=>{fail=value;},onBuild:value=>{onBuild=value;},onRead:value=>{onRead=value;},onDecode:value=>{onDecode=value;},
@@ -62,7 +62,7 @@ test('failed local flight is removed and the next request can build again',async
 test('shared pointer timeout is bounded and never releases a foreign owner or starts duplicate work',async()=>{
   const h=harness(),a=h.instance();h.locks.set(`feed-v2:build:rev-a:${Math.floor(start/10000)}`,'other');
   const began=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);
-  const duration=performance.now()-began;assert.ok(duration>=2000&&duration<3500,duration);
+  const duration=performance.now()-began;assert.ok(duration>=4000&&duration<6000,duration);
   assert.equal(h.builds,0);assert.equal(h.events.filter(x=>x[0]==='claim').length,1);assert.equal(h.events.filter(x=>x[0]==='release').length,0);
   assert.ok(h.events.filter(x=>x[0]==='read').length<=10);
 });
@@ -102,7 +102,7 @@ test('shared wait deadline also bounds a stalled pointer read and late completio
   const h=harness(),a=h.instance(),stalled=gate(),key=`feed-v2:latest:rev-a:${Math.floor(start/10000)}`;
   h.locks.set(key.replace(':latest:',':build:'),'other');let reads=0;
   h.onRead(async k=>{if(k===key&&++reads===2){await stalled.promise;return {override:true,value:null};}return null;});
-  const began=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);assert.ok(performance.now()-began<3500);
+  const began=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);assert.ok(performance.now()-began<6000);
   const before=h.events.length;stalled.resolve();await pause(20);assert.equal(h.events.length,before);assert.equal(h.builds,0);
   h.onRead(null);const published=h.publish();assert.equal((await a.feed(query())).id.split('.')[0],published);
 });
@@ -152,7 +152,7 @@ test('deadline clears and settles a pending inter-attempt delay without another 
   h.locks.set(key.replace(':latest:',':build:'),'other');
   h.onRead(async k=>{if(k===key&&++reads===3)await pause(500);return null;});
   await assert.rejects(a.feed(query()),a.FeedBusy);
-  assert.equal(h.activeTimers.size,0);assert.ok(h.clearedTimers.includes(400));
+  assert.equal(h.activeTimers.size,0);assert.ok(h.clearedTimers.some(delay=>delay>0&&delay<5000),'deadline cancels a pending retry delay');
   const before=h.events.length;await pause(125);assert.equal(h.events.length,before);
 });
 
@@ -194,7 +194,7 @@ test('future or expired prior snapshot is not a usable contention fallback',asyn
 test('stalled prior-pointer read is bounded by existing shared deadline; late result cannot decode',async()=>{
  const h=harness(),id=h.publish(),a=h.instance(),stalled=gate();h.advance(10000);h.locks.set('feed-v2:build:rev-a:'+Math.floor((start+10000)/10000),'foreign');
  const oldKey='feed-v2:latest:rev-a:'+Math.floor(start/10000);h.onRead(async key=>{if(key===oldKey)await stalled.promise;return null;});
- const began=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);assert(performance.now()-began<3500);const before=h.events.length;
+ const began=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);assert(performance.now()-began<6000);const before=h.events.length;
  stalled.resolve();await pause(20);assert.equal(h.events.length,before);assert.equal(h.decodes,0);assert.equal(h.activeTimers.size,0);
 });
 

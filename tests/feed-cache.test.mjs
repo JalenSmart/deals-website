@@ -35,7 +35,7 @@ test('a stale pointer read cannot duplicate the completed shared catalog build',
   };
   const instance=()=>{
     const exported={};
-    vm.runInNewContext(compiled,{exports:exported,require:key=>{if(!(key in stubs))throw Error(key);return stubs[key];},crypto,Date,Map,Set,URLSearchParams,setTimeout,clearTimeout});
+    vm.runInNewContext(compiled,{exports:exported,require:key=>{if(key==='cloudflare:workers')return {waitUntil:()=>{}};if(!(key in stubs))throw Error(key);return stubs[key];},crypto,Date,Map,Set,URLSearchParams,setTimeout,clearTimeout});
     return exported;
   };
   const first=instance(),second=instance();
