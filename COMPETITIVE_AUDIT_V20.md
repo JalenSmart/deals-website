@@ -2,6 +2,8 @@
 
 Prepared September 13, 2026. Read-only comparison of the public competitor experience with the published V19 implementation. This supersedes the **outstanding-feature conclusions** in the historical sections of `COMPETITIVE_AUDIT.md`; those sections preserve earlier observations and are not the current backlog.
 
+**Subsequent implementation:** V20 shipped exact search and complete filter links; V21 added conditional Walmart extra-item comparisons; V22 broadened bounded discovery and exposed retained listing ages; V23 adds source-ZIP browsing and fixes location request races/provider cooldowns. See `ADDON_AUDIT_V21.md`, `DISCOVERY_AUDIT_V22.md` and `LOCATION_AUDIT_V23.md`. The dated comparison below remains evidence about the observed versions; source-ZIP browsing still does not supply product/branch inventory. Deployment status is recorded separately with each release.
+
 ## What is established
 
 - **Fresh competitor browser observation:** at **10:01:14.907 UTC**, root traversed all 209 public in-store posts, deduplicating their URLs: **139 Home Depot, 37 Lowe’s, 24 Walmart, 9 Costco**. The newest three displayed one day ago; the oldest Costco post displayed 43 days ago. These are displayed post ages, not latest stock-verification times. The distribution matches the earlier 06:33 traversal; unchanged counts do not establish unchanged underlying data. [Public in-store feed](https://www.hiddenclearances.com/deals/in-store)

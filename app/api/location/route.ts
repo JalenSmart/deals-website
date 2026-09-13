@@ -9,7 +9,7 @@ const schema=z.discriminatedUnion("action",[
   z.object({action:z.literal("city"),city:z.string().min(2).max(80),state:z.string().regex(/^[a-zA-Z]{2}$/)}).strict(),
   z.object({action:z.literal("nearby"),lat:z.number().min(-90).max(90),lon:z.number().min(-180).max(180),radiusMeters:z.number().int().min(250).max(10000),category:z.enum(kinds)}).strict(),
 ]);
-const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store",...(status===429?{"Retry-After":"60"}:{})}});
+const reply=(body:unknown,status=200,retryAt?:number)=>Response.json(body,{status,headers:{"Cache-Control":"private, no-store",...(Number.isSafeInteger(retryAt)?{"Retry-After":String(Math.max(1,Math.ceil((retryAt!-Date.now())/1000)))}:status===429?{"Retry-After":"60"}:{})}});
 export async function POST(request:Request){
   if(request.headers.get("origin")!==new URL(request.url).origin||request.headers.get("sec-fetch-site")==="cross-site")return reply({error:"Request origin not allowed."},403);
   if(request.headers.get("content-type")?.split(";")[0].trim()!=="application/json")return reply({error:"Expected JSON."},415);
@@ -23,7 +23,7 @@ export async function POST(request:Request){
     return reply(data.action==="nearby"?await lookupNearby(data):await geocodeUs(data));
   }catch(error){
     if(error instanceof BodyError)return reply({error:error.message},error.status);
-    const status=(error as {status?:number}).status;
-    return reply({error:status===404?"That location was not found. Try a nearby ZIP code.":status===429?"Nearby lookup is busy. Try again in a minute.":"Location lookup could not finish. Please try again."},status===404?404:status===429?429:503);
+    const {status,retryAt}=(error as {status?:number;retryAt?:number});
+    return reply({error:status===404?"That location was not found. Try a nearby ZIP code.":status===429?"Nearby lookup is busy. Please try again later.":"Location lookup could not finish. Please try again."},status===404?404:status===429?429:503,retryAt);
   }
 }

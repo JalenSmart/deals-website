@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {defaultExplorerFilters,readExplorerFilters,writeExplorerFilters,filterShareUrl,maximumPrice} from '../lib/explorer-filters';
 import {productLinkKey} from '../lib/product-search';
 
-test('All eight filter choices roundtrip through a link, including zero price and no coupons',()=>{
-  const filters={query:'C++ & vacuum',category:'home' as const,retailer:'walmart',condition:'used' as const,sort:'price-desc' as const,maxPrice:'0',minDiscount:23,includeCoupons:false};
+test('All filter choices roundtrip through a link, including zero price, source ZIP and no coupons',()=>{
+  const filters={query:'C++ & vacuum',category:'home' as const,retailer:'walmart',condition:'used' as const,sort:'price-desc' as const,maxPrice:'0',minDiscount:23,includeCoupons:false,sourceZip:'01001'};
   const url=filterShareUrl('https://example.test',filters);
   assert.deepEqual(readExplorerFilters(new URL(url).search),filters);
 });

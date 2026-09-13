@@ -1,7 +1,7 @@
 .product-search-help{font-size:14px;line-height:1.65;color:var(--muted);margin:-12px 0 22px;max-width:780px}
 .product-search-help span{display:block;font-size:12px}
 .search-note{font-size:14px;line-height:1.6;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);margin:0 0 20px}
-.expanded-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;gap:16px}
+.expanded-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:16px}
 .filter-share{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding-top:12px;border-top:1px solid var(--line);width:100%;min-width:0}
 .expanded-filters .filter-share>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-weight:650;white-space:normal}
 .filter-share>span{font-size:13px;line-height:1.5;color:var(--muted)}
@@ -10,5 +10,12 @@
 .expanded-filters input,.expanded-filters select{min-height:44px}
 .expanded-filters>button{min-height:44px;font-size:14px}
 .expanded-filters label small{font-size:12px;line-height:1.5}
+.source-zip-notice{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;margin-bottom:20px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.source-zip-notice strong{font-size:14px}.source-zip-notice p{font-size:13px;line-height:1.6;color:var(--muted);margin-top:5px}
+.source-zip-notice button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;font-size:14px;flex-shrink:0}
+.local-deal-note .filter-button{min-height:44px;margin-top:12px;justify-content:center;white-space:normal;font-size:14px}
+@media(max-width:600px){.source-zip-notice{align-items:stretch;flex-direction:column}.source-zip-notice button{width:100%}.expanded-filters input,.expanded-filters select{font-size:16px}}
 @media(max-width:1100px){.expanded-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.expanded-filters>button{grid-column:1/-1}}
 @media(max-width:600px){.expanded-filters{grid-template-columns:minmax(0,1fr)}.product-search-help{margin:0 0 18px;font-size:14px}.filter-share{align-items:stretch;flex-direction:column}.expanded-filters .filter-share>button{width:100%}.filter-share>input{flex-basis:auto}}
+
+@media(min-width:1101px){.expanded-filters>button{align-self:start;margin-top:20px}}

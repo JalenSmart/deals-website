@@ -44,7 +44,7 @@ export default function CouponsPage(){
     const requests=inFlight.current;
     return()=>{clearInterval(timer);window.removeEventListener('storage',changed);for(const controller of requests.values())controller.abort();};
   },[]);
-  const search=usePagedFeed({query,category:'all',retailer:'walmart',condition:'all',sort:'newest',maxPrice:null,minDiscount:0,includeCoupons:false},ready,{pageSize:12,pollMs:15000});
+  const search=usePagedFeed({query,category:'all',retailer:'walmart',condition:'all',sort:'newest',maxPrice:null,minDiscount:0,includeCoupons:false,sourceZip:null},ready,{pageSize:12,pollMs:15000});
   const products:SavedProduct[]=search.results.filter(row=>row.validUntil>now).map(row=>({id:row.id,title:row.title,adding:adding.includes(row.id),message:productMessages[row.id],priceCents:Math.round(row.price*100),checkedAt:row.lastChecked,conditionLabel:row.condition==="unknown"?undefined:row.condition,productUrl:/^walmart-[1-9]\d{0,19}$/.test(row.id)?`https://www.walmart.com/ip/${row.id.slice(8)}`:undefined}));
   const itemIds=[...new Set(cart.items.map(item=>item.itemId).filter(Boolean))].sort().map(id=>`walmart-${id}`).join(',');
   const sourcePage=sourcePaging.key===itemIds?sourcePaging.page:1;

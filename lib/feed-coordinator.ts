@@ -18,6 +18,7 @@ export function feedQueryParams(query:FeedQuery, pageSize=24):URLSearchParams {
   const params=new URLSearchParams({q:query.query,category:query.category,retailer:query.retailer,
     condition:query.condition,minDiscount:String(query.minDiscount),sort:query.sort,
     includeCoupons:String(query.includeCoupons),limit:String(pageSize)});
+  if(query.sourceZip)params.set('sourceZip',query.sourceZip);
   if(query.maxPrice!==null)params.set('maxPrice',String(query.maxPrice));
   return params;
 }

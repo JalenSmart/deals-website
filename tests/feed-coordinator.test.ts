@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {FeedCoordinator,feedQueryKey,readFeedState,type FeedPage} from '../lib/feed-coordinator';
 import type {FeedQuery,ListingRow} from '../lib/feed-query';
 
-const query:FeedQuery={query:'',category:'all',retailer:'all',condition:'all',maxPrice:null,minDiscount:0,sort:'best',includeCoupons:true};
+const query:FeedQuery={query:'',category:'all',retailer:'all',condition:'all',maxPrice:null,minDiscount:0,sort:'best',includeCoupons:true,sourceZip:null};
 function page(id:string,ids:string[],offset=0,nextCursor:string|null=null,extra:Partial<FeedPage>={}):FeedPage {
   return {ok:true,snapshot:{id,revision:`revision-${id}`,asOf:1000,expiresAt:100000,hasNewerRevision:false},totalMatching:8,
     summary:{totalCurrent:50,categories:[{id:'all',count:50}],retailers:[{id:'amazon',name:'Amazon',count:50}],localZipCounts:[{postalCode:'10001',count:4}],sources:[],updatedAt:'2026-09-13T00:00:00Z',scanning:true},

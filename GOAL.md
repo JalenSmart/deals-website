@@ -155,3 +155,9 @@ Automatic full-catalog candidate discovery, local SKU/store evidence, connected 
 Fixed Amazon depth traversal across distinct unpriced pages with an equal-request regression; expanded CheapShark into a bounded head/recent/depth rotation at its unchanged ten-minute interval, with explicit ending-sale withdrawals and two-hour retention. Scanner status now exposes actual listing ages across each current source catalog. Coupon browsing no longer fails merely because unrelated couponless categories exceed 20,000 rows; independent raw/output/codec limits remain.
 
 All 1,077 tests, typecheck and build pass. See DISCOVERY_AUDIT_V22.md and data/v22-* for local and release evidence. Continue branch-specific evidence, working source connections and account/alert activation; preserve honest coverage and timing claims. The goal remains active.
+
+## V23 location browsing and reliability
+
+Added explicit source-ZIP browsing from the area panel and full shareable filter state. Nearby retailer actions clear unrelated filters. Fixed obsolete postal/GPS callbacks, watcher replacement, browser request timeout/recovery and provider Retry-After handling across map/postal queries. Kept reported source locations distinct from branch inventory. All 1,124 tests, typecheck and build pass; see LOCATION_AUDIT_V23.md and data/v23-* for validation and browser limitations.
+
+CheapShark's scheduled recent pass succeeded at 11:33 UTC with 119 retained observations across head/recent results. This is bounded expansion, not complete market coverage. Continue reviewed local product/branch evidence, functioning missing feeds and connected accounts/alerts. Do not mark the overnight goal complete.

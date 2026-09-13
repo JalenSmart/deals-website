@@ -134,3 +134,7 @@ Independent actual-module tests found and fixed unknown baseline identity overst
 ## V22 — discovery continuity and retained listing age
 
 Independent reviews confirmed the Amazon unpriced-page loop fix, exact CheapShark token withdrawals, bounded rotation/TTL and coupon catalog-growth protection. Source freshness aggregates current listing observations rather than source attempt time and remains independent of visible filters. The full 1,077-test suite passes, with unchanged source budgets, passive reads, image permissions and account configuration. Typecheck and build pass. Detailed evidence and remaining limits are in DISCOVERY_AUDIT_V22.md; browser and production checks follow under data/v22-*.
+
+## V23 location follow-through
+
+Source-ZIP filtering and direct area browsing, superseded postal/GPS guards, request cancellation/timeouts and preserved provider cooldowns are covered by 1,124 passing tests plus TypeScript/build. See LOCATION_AUDIT_V23.md for evidence, responsive-test limitations and remaining gaps. Production status is recorded separately in data/v23-*.

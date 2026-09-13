@@ -16,7 +16,7 @@ export type Deal = {
 export type SourceStatus = {id:string;name:string;state:'live'|'error'|'needs-key'|'pending';count:number;checkedAt:string|null;lastSuccess?:string;message:string;durationMs?:number;freshness?:SourceFreshness};
 export type Catalog = {deals:readonly Deal[];sources:readonly SourceStatus[];updatedAt:string;scanning:boolean;storage?:string};
 export type CouponPlan = {price:number;savings:number;requirements:string[];promotions:Promotion[]};
-export type FeedQuery = {query:string;category:string;retailer:string;condition:Condition|'all';maxPrice:number|null;minDiscount:number;sort:Sort;includeCoupons:boolean};
+export type FeedQuery = {query:string;category:string;retailer:string;condition:Condition|'all';maxPrice:number|null;minDiscount:number;sort:Sort;includeCoupons:boolean;sourceZip:string|null};
 export type CouponSummary = {price:number;savings:number;requiresEligibility:true;requirements:readonly string[]};
 export type ListingDeal = Pick<Deal,'id'|'source'|'retailer'|'retailerId'|'title'|'category'|'price'|'originalPrice'|'currency'|'discount'|'image'|'condition'|'availability'|'firstSeen'|'lastChecked'|'endsAt'|'priceChangedAt'|'membershipRequired'|'priceContext'>;
 export type ListingRow = ListingDeal & {
@@ -99,8 +99,9 @@ export function createFeedEngine({categoryIds,bestCouponPlan}:Dependencies){
   if(!Array.isArray(categoryIds)||categoryIds.length>100||new Set(categoryIds).size!==categoryIds.length||categoryIds.some(id=>!/^[-a-z0-9]{1,48}$/.test(id)||id==='all'))fail('Invalid category taxonomy');
   const categories=new Set(categoryIds);
   function normalizeQuery(value:unknown={}):FeedQuery{
-    if(!record(value)||Object.keys(value).some(key=>!['query','category','retailer','condition','maxPrice','minDiscount','sort','includeCoupons'].includes(key)))return fail('Invalid feed filters');
-    const query=value.query??'',category=value.category??'all',retailer=value.retailer??'all',condition=value.condition??'all',maxPrice=value.maxPrice??null,minDiscount=value.minDiscount??0,sort=value.sort??'best',includeCoupons=value.includeCoupons??true;
+    if(!record(value)||Object.keys(value).some(key=>!['query','category','retailer','condition','maxPrice','minDiscount','sort','includeCoupons','sourceZip'].includes(key)))return fail('Invalid feed filters');
+    const query=value.query??'',category=value.category??'all',retailer=value.retailer??'all',condition=value.condition??'all',maxPrice=value.maxPrice??null,minDiscount=value.minDiscount??0,sort=value.sort??'best',includeCoupons=value.includeCoupons??true,sourceZip=value.sourceZip??null;
+    if(sourceZip!==null&&(typeof sourceZip!=='string'||!/^\d{5}$/.test(sourceZip)))return fail('Source ZIP must contain five digits');
     if(typeof query!=='string'||query.length>160||/[\u0000-\u001f\u007f]/.test(query))return fail('Search must be at most160 characters');
     if(typeof category!=='string'||(category!=='all'&&!categories.has(category)))return fail('Unknown category');
     if(typeof retailer!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(retailer))return fail('Invalid retailer');
@@ -109,16 +110,16 @@ export function createFeedEngine({categoryIds,bestCouponPlan}:Dependencies){
     if(!finite(minDiscount)||minDiscount<0||minDiscount>100)return fail('Invalid minimum discount');
     if(typeof sort!=='string'||!sorts.has(sort)||typeof includeCoupons!=='boolean')return fail('Invalid sort or coupon toggle');
     // Search stays literal, matching current includes() behavior: no trim, regex or token rewriting.
-    return {query,category,retailer,condition:condition as FeedQuery['condition'],maxPrice,minDiscount,sort:sort as Sort,includeCoupons};
+    return {query,category,retailer,condition:condition as FeedQuery['condition'],maxPrice,minDiscount,sort:sort as Sort,includeCoupons,sourceZip};
   }
   function queryFromParams(params:URLSearchParams):{query:FeedQuery;limit:number;cursor:string|null}{
-    const allowed=new Set(['q','category','retailer','condition','maxPrice','minDiscount','sort','includeCoupons','limit','cursor']);
+    const allowed=new Set(['q','category','retailer','condition','maxPrice','minDiscount','sort','includeCoupons','sourceZip','limit','cursor']);
     for(const key of params.keys())if(!allowed.has(key)||params.getAll(key).length!==1)fail('Unknown or repeated feed parameter');
     const numberParam=(key:string,fallback:number|null)=>{const v=params.get(key);if(v===null||v==='')return fallback;if(!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(v))return fail('Invalid numeric filter');return Number(v);};
     const coupons=params.get('includeCoupons');if(coupons!==null&&!['true','false'].includes(coupons))fail('Invalid coupon toggle');
     const limit=numberParam('limit',24);if(!Number.isInteger(limit)||limit===null||limit<1||limit>48)fail('Page size must be1–48');
     const cursor=params.get('cursor');if(cursor!==null)decodeCursor(cursor);
-    return {query:normalizeQuery({query:params.get('q')??'',category:params.get('category')??'all',retailer:params.get('retailer')??'all',condition:params.get('condition')??'all',maxPrice:numberParam('maxPrice',null),minDiscount:numberParam('minDiscount',0),sort:params.get('sort')??'best',includeCoupons:coupons!=='false'}),limit:limit as number,cursor};
+    return {query:normalizeQuery({query:params.get('q')??'',category:params.get('category')??'all',retailer:params.get('retailer')??'all',condition:params.get('condition')??'all',maxPrice:numberParam('maxPrice',null),minDiscount:numberParam('minDiscount',0),sort:params.get('sort')??'best',includeCoupons:coupons!=='false',sourceZip:params.get('sourceZip')}),limit:limit as number,cursor};
   }
 
   /**
@@ -172,7 +173,7 @@ export function createFeedEngine({categoryIds,bestCouponPlan}:Dependencies){
     const rows:ScoredRow[]=[];
     for(const row of prepared.rows){
       const d=row.deal;
-      if(query.category!=='all'&&d.category!==query.category||query.retailer!=='all'&&d.retailerId!==query.retailer||query.condition!=='all'&&d.condition!==query.condition||(!`${d.title} ${d.retailer}`.toLowerCase().includes(needle)&&!productNeedle.some(key=>row.searchKeys?.includes(key))))continue;
+      if(query.sourceZip!==null&&row.postalCode!==query.sourceZip||query.category!=='all'&&d.category!==query.category||query.retailer!=='all'&&d.retailerId!==query.retailer||query.condition!=='all'&&d.condition!==query.condition||(!`${d.title} ${d.retailer}`.toLowerCase().includes(needle)&&!productNeedle.some(key=>row.searchKeys?.includes(key))))continue;
       const scored=pricedRow(row,query,prepared.asOf,prepared.asOf);if(!priceMatches(scored,query))continue;rows.push(scored);
     }
     rows.sort((a,b)=>query.sort==='newest'?observed(b.priced)-observed(a.priced):query.sort==='discount'?(b.priced.discount??-1)-(a.priced.discount??-1):query.sort==='price'?a.priced.price-b.priced.price:query.sort==='price-desc'?b.priced.price-a.priced.price:query.sort==='ending-soon'?offerEnd(a.priced)-offerEnd(b.priced):query.sort==='savings'?saving(b.priced)-saving(a.priced):b.score-a.score);
