@@ -31,12 +31,12 @@ function harness(){
  };
  function instance(){const exports={};const dependencies={
   './scanner':{revision:async()=>rev,catalog:async()=>{builds++;await hooks.catalog?.();return {deals:rows,sources:[{id:'fixture',name:'Fixture',state:'live',count:rows.length,checkedAt:new Date(start).toISOString(),message:'Fixture'}],updatedAt:new Date(start).toISOString(),scanning:false};}},
-  './storage':storage,'./security':{digest:async value=>createHash('sha256').update(value).digest('hex')},'./catalog':{categoryIds:['electronics']},'./coupons':coupons,
+  './storage':storage,'./security':{digest:async value=>createHash('sha256').update(value).digest('hex')},'./stores':{retailerDirectory:[],nearbyBrands:[]},'./catalog':{categoryIds:['electronics']},'./coupons':coupons,
   './feed-query':{...engine,createFeedEngine:dependencies=>{const actual=engine.createFeedEngine(dependencies);return {...actual,prepareCatalog:(...args)=>{prepares++;return actual.prepareCatalog(...args);}};}},
   './feed-codec':{encodeSnapshot:async value=>{encodes++;await hooks.encode?.();return value;},decodeSnapshot:async value=>{decodes++;await hooks.decode?.();return value;}},
  };vm.runInNewContext(code,{exports,require:key=>{if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,
   setTimeout:(fn,ms)=>{const timer=setTimeout(()=>{activeTimers.delete(timer);fn();},ms);activeTimers.add(timer);return timer;},clearTimeout:timer=>{assert.notEqual(timer,undefined);activeTimers.delete(timer);clearTimeout(timer);}});return exports;}
- return {instance,records,locks,events,hooks,rows,activeTimers,advance:ms=>now+=ms,setRevision:value=>rev=value,get builds(){return builds;},get decodes(){return decodes;},get prepares(){return prepares;},get encodes(){return encodes;},lock:()=>`feed-v2:build:${rev}:${Math.floor(now/10000)}`};
+ return {instance,records,locks,events,hooks,rows,activeTimers,advance:ms=>now+=ms,setRevision:value=>rev=value,get builds(){return builds;},get decodes(){return decodes;},get prepares(){return prepares;},get encodes(){return encodes;},lock:()=>`feed-v3:build:${rev}:${Math.floor(now/10000)}`};
 }
 for(const publishAfter of [1450,2100])test(`Cold peer accepts publication after ${publishAfter} ms plus 180 ms decode without a second build`,async()=>{
  const h=harness(),began=gate(),a=h.instance(),b=h.instance();h.hooks.catalog=async()=>{began.resolve();await pause(publishAfter);};h.hooks.decode=()=>pause(180);

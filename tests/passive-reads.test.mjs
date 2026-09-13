@@ -33,7 +33,7 @@ function harness({empty=false,failed=false,scanning=false} = {}) {
   }};
   const storage={claim:async()=>true,release:async()=>{},getRecord:async key=>records.get(key)||null,putRecord:async(key,_kind,value)=>records.set(key,value)};
   const next={after:fn=>after.push(fn)}, http={matchesEtag:(raw,tag)=>raw===tag};
-  const feed=compile('lib/feed.ts',{'./scanner':scanner,'./storage':storage,'./security':{digest},'./coupons':{bestCouponPlan:()=>null},'./catalog':{categoryIds:['electronics']},'./feed-query':engine,'./feed-codec':{encodeSnapshot:async x=>x,decodeSnapshot:async x=>x},'next/server':next},{Date:Clock});
+  const feed=compile('lib/feed.ts',{'./scanner':scanner,'./storage':storage,'./security':{digest},'./coupons':{bestCouponPlan:()=>null},'./stores':{retailerDirectory:[],nearbyBrands:[]},'./catalog':{categoryIds:['electronics']},'./feed-query':engine,'./feed-codec':{encodeSnapshot:async x=>x,decodeSnapshot:async x=>x},'next/server':next},{Date:Clock});
   const legacy=compile('app/api/deals/route.ts',{'../../../lib/scanner':scanner,'next/server':next,'../../../lib/http':http},{Date:Clock});
   const route=compile('app/api/feed/route.ts',{'../../../lib/feed':feed,'../../../lib/security':{digest},'../../../lib/http':http},{Date:Clock});
   return {feed,route,legacy,records,after,get scans(){return scans;},get catalogs(){return catalogs;},advance:ms=>{now+=ms;},rev:value=>{revision=value;},

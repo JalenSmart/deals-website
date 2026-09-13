@@ -4,15 +4,16 @@ import {claim,release,getRecord,putRecord} from "./storage";
 import {digest} from "./security";
 import {bestCouponPlan} from "./coupons";
 import {categoryIds} from "./catalog";
+import {retailerDirectory,nearbyBrands} from './stores';
 import {createFeedEngine,cursorSnapshotId,type PreparedCatalog} from "./feed-query";
 import {encodeSnapshot,decodeSnapshot,type EncodedSnapshot} from "./feed-codec";
 
 // Version both the stored representation and cursor ordering when either changes.
-const FORMAT="feed-v2";
+const FORMAT="feed-v3";
 const SHARED_WAIT_MS=5000;
 const MAX_LOCAL_FLIGHTS=4;
 const MAX_CONTENTION_AGE_MS=15000;
-const engine=createFeedEngine({categoryIds,bestCouponPlan});
+const engine=createFeedEngine({categoryIds,bestCouponPlan,storeIds:[...retailerDirectory,...nearbyBrands].map(store=>store.id)});
 type Retained={id:string;prepared:PreparedCatalog;fallbackUntil?:number};
 type Pointer={id:string;expiresAt:number};
 let recent:{version:string;value:Retained}|null=null;

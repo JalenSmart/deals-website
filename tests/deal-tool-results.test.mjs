@@ -10,7 +10,7 @@ function compile(source,stubs={}){
   const exports={};vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,
     {exports,require:key=>{assert.ok(Object.hasOwn(stubs,key),key);return stubs[key];},Date,Error,TypeError,RangeError,Promise,Map,Set,URL,URLSearchParams,AbortController,Response,Request,TextDecoder,setTimeout,clearTimeout,console});return exports;
 }
-const {FeedCoordinator,readFeedState}=compile(readFileSync(`${site}/lib/feed-coordinator.ts`,'utf8'));
+const {FeedCoordinator,readFeedState}=compile(readFileSync(`${site}/lib/feed-coordinator.ts`,'utf8'),{'./feed-query':await import('../lib/feed-query.ts')});
 const {projectDealToolResults}=compile(readFileSync(new URL('../lib/deal-tool-results.ts',import.meta.url),'utf8'));
 const START=Date.parse('2026-09-13T08:00:00Z');
 const query={query:'TURBRO',category:'all',retailer:'all',condition:'all',maxPrice:null,minDiscount:0,sort:'best',includeCoupons:true};

@@ -18,7 +18,7 @@ export type SourceStatus = {id:string;name:string;state:'live'|'error'|'needs-ke
 export type Catalog = {deals:readonly Deal[];sources:readonly SourceStatus[];updatedAt:string;scanning:boolean;storage?:string};
 export type CouponPlan = {price:number;savings:number;requirements:string[];promotions:Promotion[]};
 export type PriceContextFilter='all'|'online-advertised'|'warehouse-advertised'|'source-location'|'unspecified';
-export type FeedQuery = {query:string;category:string;retailer:string;condition:Condition|'all';maxPrice:number|null;minDiscount:number;sort:Sort;includeCoupons:boolean;sourceZip:string|null;priceContext?:PriceContextFilter};
+export type FeedQuery = {query:string;category:string;retailer:string;condition:Condition|'all';maxPrice:number|null;minDiscount:number;sort:Sort;includeCoupons:boolean;sourceZip:string|null;priceContext?:PriceContextFilter;preferredStores?:readonly string[]};
 export type CouponSummary = {price:number;savings:number;requiresEligibility:true;requirements:readonly string[]};
 export type ListingDeal = Pick<Deal,'id'|'source'|'retailer'|'retailerId'|'title'|'category'|'price'|'originalPrice'|'currency'|'discount'|'image'|'condition'|'availability'|'firstSeen'|'lastChecked'|'endsAt'|'priceChangedAt'|'membershipRequired'|'priceContext'|'giveawayType'|'giveawayEndsText'>;
 export type ListingRow = ListingDeal & {
@@ -50,7 +50,7 @@ export type PageResult = {
   totalMatching:number;summary:FeedSummary;highlights:ListingRow[];results:ListingRow[];
   offset:number;nextCursor:string|null;personalized:boolean;
 } | {ok:false;code:'RESET_REQUIRED';reason:'snapshot-expired'|'snapshot-changed';resetCursor:null};
-type Dependencies = {categoryIds:readonly string[];bestCouponPlan:(deal:Deal,now:number)=>CouponPlan|null};
+type Dependencies = {categoryIds:readonly string[];storeIds?:readonly string[];bestCouponPlan:(deal:Deal,now:number)=>CouponPlan|null};
 const sorts = new Set(['best','newest','discount','savings','price','price-desc','ending-soon']);
 const conditions = new Set(['all','new','used','open-box','refurbished','unknown']);
 const fail=(message:string):never=>{throw new TypeError(message);};
@@ -61,6 +61,23 @@ const finite=(value:unknown):value is number=>typeof value==='number'&&Number.is
 const observed=(deal:ListingDeal)=>Date.parse(deal.priceChangedAt||deal.firstSeen);
 const offerEnd=(deal:ListingDeal)=>{const end=Date.parse(deal.endsAt||'');return Number.isFinite(end)?end:Number.MAX_SAFE_INTEGER;};
 const saving=(deal:Pick<ListingDeal,'price'|'originalPrice'>)=>deal.originalPrice===null?0:Math.max(0,deal.originalPrice-deal.price);
+export function canonicalPreferredStores(value:unknown,allowedStores?:ReadonlySet<string>):readonly string[]{
+  if(value===undefined)return Object.freeze([]);
+  if(!Array.isArray(value)||value.length>30||value.some(id=>typeof id!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(id)||allowedStores&&!allowedStores.has(id)))return fail('Invalid preferred stores');
+  return Object.freeze([...new Set(value as string[])].sort());
+}
+export function preferenceEligible(query:Pick<FeedQuery,'query'|'category'|'retailer'|'sort'>){return query.sort==='best'&&query.query===''&&query.category==='all'&&query.retailer==='all';}
+function rankPreferredStores(rows:readonly ScoredRow[],preferred:ReadonlySet<string>):ScoredRow[]{
+  const weighted=rows.map((row,index)=>({row,index,score:row.score+(preferred.has(row.row.deal.retailerId)?18:0)})).sort((a,b)=>b.score-a.score||a.index-b.index);
+  const discovery=rows.filter(row=>!preferred.has(row.row.deal.retailerId)),seen=new Set<string>(),ranked:ScoredRow[]=[];let main=0,outside=0;
+  while(ranked.length<rows.length){
+    while(main<weighted.length&&seen.has(weighted[main].row.row.deal.id))main++;
+    while(outside<discovery.length&&seen.has(discovery[outside].row.deal.id))outside++;
+    const next=(ranked.length+1)%5===0&&outside<discovery.length?discovery[outside++]:weighted[main++].row;
+    seen.add(next.row.deal.id);ranked.push(next);
+  }
+  return ranked;
+}
 function baseRank(deal:ListingDeal,now:number){return (deal.discount??0)*.65+Math.min(25,saving(deal)/10)+Math.max(0,10-(now-observed(deal))/3600000);}
 function copySummary(summary:Readonly<FeedSummary>):FeedSummary{
   return {...summary,categories:summary.categories.map(x=>({...x})),retailers:summary.retailers.map(x=>({...x})),localZipCounts:summary.localZipCounts.map(x=>({...x})),sources:summary.sources.map(x=>({...x}))};
@@ -97,11 +114,12 @@ function decodeCursor(value:string):Cursor{
 /** The route uses this ID to find the retained snapshot, then still checks ownership. */
 export function cursorSnapshotId(cursor:string):string{return decodeCursor(cursor).s;}
 
-export function createFeedEngine({categoryIds,bestCouponPlan}:Dependencies){
+export function createFeedEngine({categoryIds,bestCouponPlan,storeIds=[]}:Dependencies){
   if(!Array.isArray(categoryIds)||categoryIds.length>100||new Set(categoryIds).size!==categoryIds.length||categoryIds.some(id=>!/^[-a-z0-9]{1,48}$/.test(id)||id==='all'))fail('Invalid category taxonomy');
   const categories=new Set(categoryIds);
+  const preferredStoreIds=new Set(storeIds);
   function normalizeQuery(value:unknown={}):FeedQuery{
-    if(!record(value)||Object.keys(value).some(key=>!['query','category','retailer','condition','maxPrice','minDiscount','sort','includeCoupons','sourceZip','priceContext'].includes(key)))return fail('Invalid feed filters');
+    if(!record(value)||Object.keys(value).some(key=>!['query','category','retailer','condition','maxPrice','minDiscount','sort','includeCoupons','sourceZip','priceContext','preferredStores'].includes(key)))return fail('Invalid feed filters');
     const query=value.query??'',category=value.category??'all',retailer=value.retailer??'all',condition=value.condition??'all',maxPrice=value.maxPrice??null,minDiscount=value.minDiscount??0,sort=value.sort??'best',includeCoupons=value.includeCoupons??true,sourceZip=value.sourceZip??null;
     if(sourceZip!==null&&(typeof sourceZip!=='string'||!/^\d{5}$/.test(sourceZip)))return fail('Source ZIP must contain five digits');
     const priceContext=value.priceContext??'all';
@@ -114,16 +132,19 @@ export function createFeedEngine({categoryIds,bestCouponPlan}:Dependencies){
     if(!finite(minDiscount)||minDiscount<0||minDiscount>100)return fail('Invalid minimum discount');
     if(typeof sort!=='string'||!sorts.has(sort)||typeof includeCoupons!=='boolean')return fail('Invalid sort or coupon toggle');
     // Search stays literal, matching current includes() behavior: no trim, regex or token rewriting.
-    return {query,category,retailer,condition:condition as FeedQuery['condition'],maxPrice,minDiscount,sort:sort as Sort,includeCoupons,sourceZip,...(priceContext==='all'?{}:{priceContext:priceContext as PriceContextFilter})};
+    const preferredStores=canonicalPreferredStores(value.preferredStores,preferredStoreIds);
+    return {query,category,retailer,condition:condition as FeedQuery['condition'],maxPrice,minDiscount,sort:sort as Sort,includeCoupons,sourceZip,...(priceContext==='all'?{}:{priceContext:priceContext as PriceContextFilter}),...(preferredStores.length&&preferenceEligible({query,category,retailer,sort:sort as Sort})?{preferredStores}:{})};
   }
   function queryFromParams(params:URLSearchParams):{query:FeedQuery;limit:number;cursor:string|null}{
-    const allowed=new Set(['q','category','retailer','condition','maxPrice','minDiscount','sort','includeCoupons','sourceZip','priceContext','limit','cursor']);
+    const allowed=new Set(['q','category','retailer','condition','maxPrice','minDiscount','sort','includeCoupons','sourceZip','priceContext','preferredStores','limit','cursor']);
     for(const key of params.keys())if(!allowed.has(key)||params.getAll(key).length!==1)fail('Unknown or repeated feed parameter');
     const numberParam=(key:string,fallback:number|null)=>{const v=params.get(key);if(v===null||v==='')return fallback;if(!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(v))return fail('Invalid numeric filter');return Number(v);};
     const coupons=params.get('includeCoupons');if(coupons!==null&&!['true','false'].includes(coupons))fail('Invalid coupon toggle');
     const limit=numberParam('limit',24);if(!Number.isInteger(limit)||limit===null||limit<1||limit>48)fail('Page size must be1–48');
     const cursor=params.get('cursor');if(cursor!==null)decodeCursor(cursor);
-    return {query:normalizeQuery({query:params.get('q')??'',category:params.get('category')??'all',retailer:params.get('retailer')??'all',condition:params.get('condition')??'all',maxPrice:numberParam('maxPrice',null),minDiscount:numberParam('minDiscount',0),sort:params.get('sort')??'best',includeCoupons:coupons!=='false',sourceZip:params.get('sourceZip'),priceContext:params.get('priceContext')??'all'}),limit:limit as number,cursor};
+    const preferred=params.get('preferredStores');
+    if(preferred!==null&&(preferred.length>1949||preferred===''))fail('Invalid preferred stores');
+    return {query:normalizeQuery({query:params.get('q')??'',category:params.get('category')??'all',retailer:params.get('retailer')??'all',condition:params.get('condition')??'all',maxPrice:numberParam('maxPrice',null),minDiscount:numberParam('minDiscount',0),sort:params.get('sort')??'best',includeCoupons:coupons!=='false',sourceZip:params.get('sourceZip'),priceContext:params.get('priceContext')??'all',...(preferred===null?{}:{preferredStores:preferred.split(',')})}),limit:limit as number,cursor};
   }
 
   /**
@@ -184,6 +205,7 @@ export function createFeedEngine({categoryIds,bestCouponPlan}:Dependencies){
     }
     rows.sort((a,b)=>query.sort==='newest'?observed(b.priced)-observed(a.priced):query.sort==='discount'?(b.priced.discount??-1)-(a.priced.discount??-1):query.sort==='price'?a.priced.price-b.priced.price:query.sort==='price-desc'?b.priced.price-a.priced.price:query.sort==='ending-soon'?offerEnd(a.priced)-offerEnd(b.priced):query.sort==='savings'?saving(b.priced)-saving(a.priced):b.score-a.score);
     let ranked=rows,personalized=false;
+    if(!personalize&&query.preferredStores?.length&&rows.some(row=>query.preferredStores!.includes(row.row.deal.retailerId))){ranked=rankPreferredStores(rows,new Set(query.preferredStores));personalized=true;}
     if(personalize&&query.sort==='best'&&rows.length){
       const byId=new Map(rows.map(row=>[row.row.deal.id,row]));
       const reordered=personalize(Object.freeze(rows.map(row=>row.row.deal)),{query,asOf:prepared.asOf,scoreDeal:deal=>byId.get(deal.id)?.score??fail('Unrecognized ranking candidate')});

@@ -46,8 +46,8 @@ The smoke test requires the local server and a populated feed. If the Windows np
 | Old Navy | Clearance listings, variant prices and published coupon conditions | No key |
 | Ulta | Sale listings with unambiguous single prices | No key |
 | Steam | Featured discounted games/bundles | No key |
-| CheapShark | Current top 60 discounted offers across its active stores | No key |
-| GamerPower | Active game giveaways | No key |
+| CheapShark | Bounded top, recent and paged sale discovery across active stores | No key |
+| GamerPower | Active games, DLC/rewards and playable tests; platform promotions excluded | No key |
 | Woot | Sale catalog pagination across its advertised departments | No key |
 | Walmart | Clearance and savings listings | No key; hosted requests have returned HTTP 412 |
 | The Home Depot | Featured Daily Deals | No key; source-store prices |
@@ -55,13 +55,13 @@ The smoke test requires the local server and a populated feed. If the Windows np
 | Sam’s Club | Clearance and savings-center pagination | No key; hosted requests have returned HTTP 412 |
 | Costco | Warehouse and online savings advertisements | No key; membership required |
 | REI | Sale, clearance and outlet pagination | No key; hosted requests have returned HTTP 520 |
-| Carter's | Separate browser collector across clearance, deals and brand listings | Retailer currently returns HTTP 403 to automated collection here |
+| Carter's | Connection-pending directory entry; archived browser collector requires a usable source | Retailer currently returns HTTP 403 to automated collection here |
 
 Coverage is partial. The app does not claim every SKU, size, color, local store, personalized offer or hidden checkout price. All active collected records are available to the filters across 31 categories. Source status shows actual responses and connection failures. Lowe’s, Micro Center, Target, B&H and Adorama still require a usable retailer/feed connection.
 
 Discovery runs on source schedules rather than page views. Independent API calls run concurrently; large HTML pages are collected in sequence to control memory. Per-source leases prevent duplicate workers. Source retry signals and token budgets govern throughput. Best Buy's two query types share a daily allowance, and Keepa paging waits for enough tokens.
 
-Best Buy’s API watches are revalidated in batches of 100 after five minutes; API records expire after one hour without confirmation. The public fallback requests one page per run, follows validated next links and revisits the first page every third run. It targets a one-minute interval, subject to shared scanner capacity and upstream responses. Public observations expire after three hours without a new observation, allowing approximately 83 advertised pages to be traversed at nominal pacing. Missing placeholders never withdraw products or renew their timestamps. Broken depth pages restart discovery after backoff; throttling and verification responses retain shared backoff. Comparable Value is a retailer comparison, not verified price history. Exact-SKU original photos are used with the listed preview image as fallback.
+Best Buy’s API watches are revalidated in batches of 100 after five minutes; API records expire after one hour without confirmation. The public fallback requests one page per run, follows validated next links and revisits the first page every third run. It targets a one-minute interval, subject to shared scanner capacity and upstream responses. Public observations expire after three hours without a new observation, allowing approximately 83 advertised pages to be traversed at nominal pacing. Missing placeholders never withdraw products or renew their timestamps. Broken depth pages restart discovery after backoff; throttling and verification responses retain shared backoff. Comparable Value is a retailer comparison, not verified price history. Stored image candidates remain hidden until reuse permission is established; current cards use category artwork.
 
 A long Best Buy scanner outage restarts full discovery. Keepa's discovery API supplies observations that may be up to 12 hours old. Those timestamps are retained and displayed; candidate discovery is not a new checkout verification.
 
@@ -143,3 +143,9 @@ D1 is the active backend. Before enabling Supabase storage, apply every migratio
 Shared prepared catalogs contain public deal data, never saved search text or account preferences. gzip records are bounded at1.8MB encoded /24MB raw. Growth past those bounds requires partitioned catalog preparation; it must not silently truncate offers. Response pages retain individual offer/coupon validity deadlines.
 
 Validation: npm test, npm run typecheck, npm run test:feed against a running local preview. Feed API smoke checks use real local data and do not purchase or subscribe.
+
+## Saved-store recommendations and account recovery
+
+When connected, a profile's favorite stores can boost the recommended homepage order across the full filtered catalog. Every fifth position makes room for the next eligible nonfavorite listing when one remains. Search, explicit category/store selection and other sort orders take precedence. Price, condition, ZIP and coupon constraints still apply before ranking. The Favor my stores switch is remembered in this browser; it can be turned off. No raw search history or inferred category profile is persisted by this feature. Accounts remain unactivated in production.
+
+A known account-configuration error now ends both startup requests immediately so a hanging companion cannot hide it until the request timeout. Tests cover both response orders, retry, closing and stale replies. See PERSONALIZATION_AUDIT_V32.md for validation and the distinct unresolved production browser/session transport observation.

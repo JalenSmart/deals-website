@@ -151,7 +151,7 @@ async function mockedRoute(input=base){
   const actualFeed=await evaluate('lib/feed.ts',{
     './scanner':{revision:async()=> 'zip-current',catalog:async()=>{builds++;return {deals:input,sources:[],updatedAt:iso(now),scanning:false};}},
     './storage':{claim:async(key,owner)=>{if(locks.has(key))return false;locks.set(key,owner);return true;},release:async(key,owner)=>{if(locks.get(key)===owner)locks.delete(key);},getRecord:async key=>records.get(key)||null,putRecord:async(key,_kind,value)=>{records.set(key,value);}},
-    './security':{digest},'./coupons':couponModule,'./catalog':catalogModule,'./feed-query':feedModule,'./feed-codec':codecModule,
+    './security':{digest},'./coupons':couponModule,'./stores':{retailerDirectory:[],nearbyBrands:[]},'./catalog':catalogModule,'./feed-query':feedModule,'./feed-codec':codecModule,
   });
   const actualRoute=await evaluate('app/api/feed/route.ts',{'../../../lib/feed':actualFeed,'../../../lib/security':{digest},'../../../lib/http':httpModule});
   return {get:async params=>{const r=await actualRoute.GET(new Request('https://site.example/api/feed?'+params));return {status:r.status,body:await r.json()};},builds:()=>builds,records};

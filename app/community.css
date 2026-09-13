@@ -9,3 +9,5 @@
 [data-theme=dark] .alert-response.is-error{background:#4c262b;color:#ffd3d6;border:1px solid #85414b}
 .spotlight-image{right:12px;width:40%;transform:none}.spotlight-image img{transform:none!important;width:100%;max-height:170px;object-fit:contain;border-radius:8px}.spotlight:hover .spotlight-image img{transform:scale(1.025)!important}.spotlight-copy{width:56%}
 .account-modal>.modal-close{position:sticky;top:8px;right:auto;display:grid;margin:-12px -6px -32px auto;min-width:44px;min-height:44px;z-index:5;border:1px solid var(--line);background:var(--paper);box-shadow:0 2px 10px #0002}
+
+.personalized-feed{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;padding:14px 16px;margin:0 0 20px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}.personalized-feed label{display:flex;align-items:center;gap:9px;min-height:44px;font-size:14px;font-weight:650;cursor:pointer}.personalized-feed input{width:18px;height:18px;accent-color:var(--green)}.personalized-feed p{font-size:13px;line-height:1.6;color:var(--muted);margin:0;flex:1 1 230px}.personalized-feed p[role=status]{flex-basis:100%}

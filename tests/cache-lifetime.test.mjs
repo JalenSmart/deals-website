@@ -36,7 +36,7 @@ function harness(kind){
     './storage':storage,
     './scanner':{revision:async()=>s.revision,catalog:async()=>({deals:await read(),sources:[],updatedAt:new Date(s.clock).toISOString(),scanning:false})},
     './security':{digest:async text=>createHash('sha256').update(text).digest('hex')},
-    './catalog':catalogModule,'./coupons':couponsModule,'./feed-query':queryModule,'./coupon-catalog':candidateModule,'./feed-codec':codecModule,
+    './stores':{retailerDirectory:[],nearbyBrands:[]},'./catalog':catalogModule,'./coupons':couponsModule,'./feed-query':queryModule,'./coupon-catalog':candidateModule,'./feed-codec':codecModule,
   };
   const exports={};vm.runInNewContext(compiled[kind],{exports,require:key=>{assert.ok(key in deps,'Unexpected import '+key);return deps[key];},Date:Clock,crypto:webcrypto,URLSearchParams,URL,Map,Set,Array,Object,Number,Math,JSON,Promise,Error,TypeError,RangeError,setTimeout,clearTimeout,btoa,atob});
   return {s,call:query=>(kind==='feed'?exports.feed:exports.couponFeed)(new URLSearchParams(query)),rows:result=>kind==='feed'?result.results:result.rows};

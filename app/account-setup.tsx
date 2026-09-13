@@ -22,7 +22,14 @@ export default function AccountSetup({current,onClose,onAccount,onAlerts,onActiv
   function waitUntil(at:number){cooldownUntil.current=Math.max(cooldownUntil.current,at);setRetryAt(cooldownUntil.current);setClock(Date.now());}
   useEffect(()=>{
     active.current=true;const controller=new AbortController(),id=++serial.current;request.current=controller;busyRef.current=true;setChecking(true);setConfigured(false);setReadiness(null);setFailed(false);setMessage('');callbacks.current.onActivity?.();
-    void Promise.allSettled([accountRequest('readiness',{signal:controller.signal}),accountRequest('session',{signal:controller.signal})]).then(([ready,session])=>{
+    const terminal=(error:unknown)=>{
+      if(active.current&&serial.current===id&&!controller.signal.aborted&&error instanceof AccountRequestError&&error.code==='ACCOUNTS_NOT_CONFIGURED'){
+        controller.abort();setConfigured(false);setChecking(false);busyRef.current=false;setFailed(true);setMessage(error.message);
+      }
+      throw error;
+    };
+    const ready=accountRequest('readiness',{signal:controller.signal}).catch(terminal);
+    void Promise.allSettled([ready,accountRequest('session',{signal:controller.signal}).catch(terminal)]).then(([ready,session])=>{
       if(!active.current||serial.current!==id||controller.signal.aborted)return;
       if(ready.status==='fulfilled')setReadiness(ready.value as AccountReadiness);
       if(session.status==='fulfilled'){setConfigured(true);restore(session.value.account||null);}

@@ -22,11 +22,11 @@ function harness(){
   './scanner':{revision:async()=>rev,catalog:async()=>{builds++;return {deals:rows,sources:[{id:'fixture',name:'Fixture',state:'live',count:rows.length,checkedAt:at(0),message:'Fixture'}],updatedAt:at(0),scanning:false};}},
   './storage':{getRecord:async key=>records.get(key)||null,putRecord:async(key,_kind,value)=>records.set(key,value),claim:async(key,owner)=>{if(locks.has(key))return false;locks.set(key,owner);return true;},release:async(key,owner)=>{assert.equal(locks.get(key),owner);locks.delete(key);}},
   './security':{digest:async value=>createHash('sha256').update(value).digest('hex')},
-  './catalog':{categoryIds:['electronics']},'./feed-query':engineExports,
+  './stores':{retailerDirectory:[],nearbyBrands:[]},'./catalog':{categoryIds:['electronics']},'./feed-query':engineExports,
   './coupons':{bestCouponPlan:(d,time)=>d.id==='coupon'&&time<start+11000?{price:5,savings:5,requirements:[],promotions:[]}:null},
   './feed-codec':{encodeSnapshot:async value=>value,decodeSnapshot:async value=>value},
  };vm.runInNewContext(code,{exports,require:key=>key==='cloudflare:workers'?{waitUntil:()=>{}}:dependencies[key],Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout,clearTimeout});return exports;}
- return {instance,get builds(){return builds;},advance:ms=>now+=ms,contend:()=>locks.set('feed-v2:build:'+rev+':'+Math.floor(now/10000),'foreign'),rev:value=>rev=value};
+ return {instance,get builds(){return builds;},advance:ms=>now+=ms,contend:()=>locks.set('feed-v3:build:'+rev+':'+Math.floor(now/10000),'foreign'),rev:value=>rev=value};
 }
 const query=s=>new URLSearchParams(s);
 

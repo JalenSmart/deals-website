@@ -20,7 +20,7 @@ import ListingFreshness from "./source-freshness";
 import {useExplorerFilters} from "./use-explorer-filters";
 import {maximumPrice} from "../lib/explorer-filters";
 import {productLinkKey} from "../lib/product-search";
-import {retailerDirectory} from "../lib/stores";
+import {retailerDirectory,nearbyBrands} from "../lib/stores";
 import SavedFinds,{SaveFindButton} from "./saved-finds";
 import {useSavedFinds} from "./use-saved-finds";
 import {dealIdFromSearch} from "../lib/deal-links";
@@ -67,6 +67,12 @@ export default function DealExplorer() {
   const [storesOpen,setStoresOpen]=useState(false);
   const [alertsOpen,setAlertsOpen] = useState(false);
   const [accountOpen,setAccountOpen]=useState(false),[account,setAccount]=useState<Account|null>(null);
+  const [preferStores,setPreferStores]=useState(true),[preferenceReady,setPreferenceReady]=useState(false),[preferenceNote,setPreferenceNote]=useState('');
+  useEffect(()=>{
+    const read=()=>{try{setPreferStores(localStorage.getItem('pd-prefer-stores-v1')!=='off');}catch{/* Keep the current choice in this tab when storage is unavailable. */}setPreferenceReady(true);};
+    const changed=(event:StorageEvent)=>{if(event.key===null||event.key==='pd-prefer-stores-v1')read();};read();window.addEventListener('storage',changed);return()=>window.removeEventListener('storage',changed);
+  },[]);
+  const changeStorePreference=(enabled:boolean)=>{setPreferStores(enabled);try{localStorage.setItem('pd-prefer-stores-v1',enabled?'on':'off');setPreferenceNote('');}catch{setPreferenceNote('This choice is kept for this tab. Browser storage is unavailable.');}};
   const [areaOpen,setAreaOpen]=useState(false),[area,setArea]=useState<Area|null>(null);
   const openAlerts=()=>{if(account?.profile)setAlertsOpen(true);else setAccountOpen(true);};
   const accountHydration=useRef<AbortController|null>(null),accountRevision=useRef(0);
@@ -74,7 +80,10 @@ export default function DealExplorer() {
   const publishAccount=(next:Account|null)=>{cancelAccountHydration();setAccount(next);};
   useEffect(()=>{const controller=new AbortController(),revision=accountRevision.current;accountHydration.current=controller;void accountRequest('session',{signal:controller.signal}).then(data=>{if(!controller.signal.aborted&&revision===accountRevision.current)setAccount(data.account||null);}).catch(()=>{});return()=>controller.abort();},[]);
 
-  const filters:FeedQuery=useMemo(()=>({query,category,retailer,sort,condition,maxPrice:maximumPrice(maxPrice),minDiscount,includeCoupons,sourceZip:/^\d{5}$/.test(sourceZip)?sourceZip:null,priceContext}),[query,category,retailer,sort,condition,maxPrice,minDiscount,includeCoupons,sourceZip,priceContext]);
+  const favoriteStores=useMemo(()=>{const known=new Set([...retailerDirectory,...nearbyBrands].map(store=>store.id));return [...new Set(account?.profile?.favoriteStores.filter(id=>known.has(id))||[])].sort();},[account]);
+  const recommendationHome=query===''&&category==='all'&&retailer==='all'&&sort==='best';
+  const preferredStores=preferenceReady&&preferStores&&recommendationHome?favoriteStores:undefined;
+  const filters:FeedQuery=useMemo(()=>({query,category,retailer,sort,condition,maxPrice:maximumPrice(maxPrice),minDiscount,includeCoupons,sourceZip:/^\d{5}$/.test(sourceZip)?sourceZip:null,priceContext,...(preferredStores?.length?{preferredStores}:{})}),[query,category,retailer,sort,condition,maxPrice,minDiscount,includeCoupons,sourceZip,priceContext,preferredStores]);
   const feed=usePagedFeed(filters,urlReady);
   const {error,refresh,loadMore,loadingMore}=feed;
   const loading=!urlReady||feed.loading,pending=!urlReady||feed.pending;
@@ -169,6 +178,7 @@ export default function DealExplorer() {
           <label className="coupon-filter"><input type="checkbox" checked={includeCoupons} onChange={e=>setIncludeCoupons(e.target.checked)}/><span>Use eligible coupon prices in filters and sorting</span><Tag size={13}/></label>
           <div className="results-caption"><span role="status" aria-live="polite">{loading?"Searching…":`${totalMatching} ${totalMatching===1?"deal":"deals"}`}{query && <> matching <strong>“{query}”</strong></>}{retailer !== "all" && <> at <strong>{stores.find(s => s[0] === retailer)?.[1]||retailerDirectory.find(store=>store.id===retailer)?.name||retailer}</strong></>}</span><span><Check size={13}/> Prices from connected sources</span></div>
           <p className="affiliate-note">We may earn a commission when you buy through store links.</p>
+          {account?.profile&&favoriteStores.length>0&&recommendationHome&&<div className="personalized-feed"><label><input type="checkbox" checked={preferStores} disabled={!preferenceReady} onChange={event=>changeStorePreference(event.target.checked)}/><span>Favor my stores</span></label><p>{preferStores?"A boost for your saved stores, with room to discover others.":"Showing the standard recommended order."}</p>{preferenceNote&&<p role="status">{preferenceNote}</p>}</div>}
           <div className="deal-grid">{results.map(d => <article className="deal-card" key={d.id} data-deal-id={d.id}><button className={`card-image category-${d.category}`} aria-label={`Details for ${d.title}`} onClick={() => setSelected(d)}><ProductImage deal={d}/>{d.discount !== null && <span className={`discount-badge ${d.discount >= 70 ? "hot" : ""}`}>{d.discount >= 70 && <Flame size={12}/>} {d.discount}% OFF</span>}{d.condition !== "new" && <span className="condition-badge">{d.condition === "unknown" ? "condition unspecified" : d.condition.replace("-", " ")}</span>}</button><div className="card-body"><div className="card-store"><span className={`tiny-store store-${d.retailerId}`}>{d.retailer.slice(0,1)}</span><span>{d.retailer}</span><span className="card-category">{categories.find(c=>c.id===d.category)?.name.split(" &")[0]}</span></div><button className="card-title" onClick={() => setSelected(d)}><h3>{d.title}</h3></button><OfferQualifiers deal={d}/><div className="card-prices"><strong>{d.price === 0 ? "FREE" : money(d.price, d.currency)}</strong>{d.originalPrice !== null && <del>{money(d.originalPrice,d.currency)}</del>}{saving(d)>0 && <span>Save {money(saving(d),d.currency)}</span>}</div>{couponPlans.get(d.id) ? <button className="coupon-price" onClick={()=>setSelected(d)}><Tag size={13}/><span>{money(couponPlans.get(d.id)!.price,d.currency)} with eligible coupon</span><ChevronDown size={13}/></button> : d.coupon && <div className="coupon-line"><Tag size={12}/>{d.coupon}</div>}<div className="price-freshness"><span>Checked {relative(d.lastChecked,now).toLowerCase()}</span>{sourceById.get(d.source)?.state!=="live"&&<span className="cached-price">Saved price · refresh pending</span>}</div><div className="card-bottom"><span title={`First seen: ${new Date(d.firstSeen).toLocaleString()}${d.availableAt ? ` · Source updated: ${new Date(d.availableAt).toLocaleString()}` : ""}`}><Clock3 size={13}/>{relative(d.priceChangedAt || d.firstSeen,now)}<small>{d.priceChangedAt && d.priceChangedAt !== d.firstSeen ? "updated" : "found"}</small></span><a href={`/out/${encodeURIComponent(d.id)}`} target="_blank" rel="sponsored noopener noreferrer" aria-label={`Get ${d.title} at ${d.retailer}`}>Get deal <ArrowUpRight size={15}/></a></div><p className="card-commission">We may earn a commission.</p></div></article>)}</div>
           {!pending && !error && results.length === 0 && <div className="empty-state"><Search size={30}/><h3>{totalCurrent ? "No deals match this search" : "No current offers to show yet"}</h3><p>{totalCurrent ? "Try another category or loosen your filters." : "Source availability and connection details are shown in scanner status."}</p><button onClick={totalCurrent ? reset : () => setSourcesOpen(true)}>{totalCurrent ? "Clear filters" : "View source status"}<ArrowRight size={16}/></button></div>}
           {feed.data?.nextCursor && <button className="load-more" disabled={loadingMore||loading} onClick={()=>void loadMore()}>{loadingMore?"Loading more…":"Show more deals"} <ArrowDown size={16}/><span>{Math.max(0,totalMatching-results.length)} more</span></button>}

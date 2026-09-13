@@ -1,0 +1,58 @@
+# V32 competitive gap matrix
+
+This consolidates existing public competitor evidence and current Site audits through V31, plus the validated V32 preference implementation; publication evidence is recorded separately. No website, retailer or service was queried for this matrix. Source files: [V25 comparison](COMPETITIVE_AUDIT_V25.md), [complete merchant roster](COMPETITOR_STORES_20260913.md), V26–V31 audit files, README and saved production evidence.
+
+**Largest remaining gap: exact local markdowns and curated conditional offers.** A fresh-looking feed, more labels and more online rows do not establish nearby stock or equivalent condition/variant coverage.
+
+## Evidence boundaries
+
+- Competitor: the **10:01 UTC** complete public traversal found 209 in-store posts: 139 Home Depot, 37 Lowe's, 24 Walmart, 9 Costco. The **12:12 UTC** selector had 130 additional options plus four primary chips, including aliases, intermediaries and reward services. These are not 134 verified retailer integrations. Their advertised 133-retailer count uses an unknown definition.
+- Exact comparison: all 16 publicly identifiable Home Depot items in the nonrandom initial 24-card panel were absent from our catalog at 12:11 UTC. The other eight lacked public IDs and were unassessable. That establishes a specific coverage gap, not 16 verified currently purchasable deals or a market-wide miss rate. [Public in-store feed](https://www.hiddenclearances.com/deals/in-store)
+- Ours: saved V31 production proof at **15:13 UTC** reports **8,959 retained observations and 22 source entries**, including 246 Best Buy rows with a live latest check. The latest complete health table is a different **14:42 UTC** snapshot: **12 live, four error, six connection-needed**. Do not merge these into a newly measured live snapshot. [V31 proof](data/v31-production-proof.json), [V30 source table](data/v30-production-proof.json)
+
+## Ordered product gaps
+
+| Priority / shopper value | Implemented now | Still missing / concrete next acceptance |
+| --- | --- | --- |
+| **1. Find an actual nearby markdown** | Maps, distance, source-ZIP navigation, price-context filters and explicit local-stock caveats. | Product × branch × seller/condition price, quantity/availability, aisle/bay and observation provenance. Add reviewed found/not-found evidence with expiry and moderation. A mapped store cannot become a stock claim. Competitor describes community verification/archival; its gated stock was not tested. |
+| **2. Recover useful source coverage** | Public collectors, shared source budgets/backoff and honest error states; Best Buy, Amazon, Woot and other sources have real retained observations. | Restore Walmart/Sam's/REI/Newegg data access and establish actual Lowe's/Target feeds. Archived parser success does not repair a response rejected before parsing. Add one proven merchant connection at a time, without counting placeholders as coverage. |
+| **3. Model the offers shoppers actually encounter** | Product markdowns; typed game/DLC/playtest giveaways; coupon rules, manual what-ifs, shipping/tax/fee uncertainty and separate later Cash. | A campaign model for bundles, minimum spend, qualifying products, account/member requirements, immediate payment, later reward and deadline. The competitor's Disney/LG/SHEIN/food/reward posts do not all fit one unconditional product-price row. No public counterpart to our cart calculator/import was established. |
+| **4. Make accounts and alerts genuinely operate** | V31 bounded OTP requests, public readiness, Turnstile lifecycle, profile preferences, safe local logout, cancellation and mobile account UI. Device-local Saved Finds/price targets already work. | Saved production readiness remains 503 ACCOUNTS_NOT_CONFIGURED. Real Auth/profile/email/CAPTCHA setup, cross-device favorites, verified destinations, subscriptions, delivery outcomes and unsubscribe are not live. Quiet hours/target alerts are native-app marketing claims on the competitor; no notification latency was tested. |
+| **5. Improve relevance while preserving control** | 31 categories, precise SKU/ASIN/product-URL search, price/condition/context filters, cursor pagination, shareable/restorable filter URLs, history and saved targets. V30 fixes concrete category collisions. | V32 adds a tested favorite-store boost with a remembered opt-out and discovery room; see the V32 release proof for publication status. Accounts remain its activation dependency. Related-current-offer or retailer/category continuation, reviewed recommendations beyond declared favorites, and barcode/camera lookup remain opportunities. Do not call same-category products equivalent replacements. |
+| **6. Measure useful freshness and public readiness** | Observation/source-attempt distinctions, expired-row hiding, stale-safe request recovery, source freshness summaries, exact listing ID guidance, local licensed fonts, dark/light responsive UI and factual notices. | Per-target revisit/queue metrics and attributable ingest-to-display/delivery timing; operator/contact/deletion/retention gaps for public launch. Product imagery remains intentionally absent under current rights settings. Restoring unapproved retailer photos is not a release requirement. Native app, premium marketplace and verified revenue remain unimplemented. |
+
+The competitor's public web workflows, selected details, policies and publisher app listing were reviewed. Its authenticated account, paid, checkout and delivery systems were not tested. This is a feature/access comparison, not an authenticated security audit or proof that its gated inventory is accurate. [Guide](https://www.hiddenclearances.com/guide), [alert setup](https://www.hiddenclearances.com/webhook-setup), [native publisher listing](https://apps.apple.com/us/app/hidden-clearances/id6799002491)
+
+## Retailer/feed access: what actually advanced
+
+| Access class | Evidence and status |
+| --- | --- |
+| **Connected, observed** | Amazon, Woot, Best Buy, Home Depot, Costco, IKEA, Nike, Old Navy, Ulta and the gaming sources had live rows in the saved complete 14:42 table. This is bounded advertised-offer coverage. It is not proof of exhaustive SKUs, checkout inventory, or identical data-use agreements for all sources. |
+| **Proven permitted syndicated expansion** | V22 CheapShark progresses through bounded head/recent/depth pages with its existing shared cadence and redirect attribution. V28 GamerPower broadened its existing request to games/loot/playtests under its documented attributed API use: production proof at 13:54 showed 90 listings (17 games, 71 loot, 2 playtests). These are expanded existing aggregators, not newly connected physical retailers. [GamerPower API](https://www.gamerpower.com/api-read) |
+| **Existing adapters, failing** | Walmart, Sam's Club, REI and Newegg were errors with zero rows in the 14:42 snapshot. Walmart's separate observed-product storage/search is implemented and tested, but cannot manufacture listings while the source is empty/failing. |
+| **Directory/connection placeholders** | Lowe's, Target, Micro Center, B&H, Adorama, Carter's have no live price feed in that snapshot. eBay, Disney Store, LG and Mattress Firm are already directory-only. Foot Locker/ALDI and other nearby brands are map entries, not prices. The static directory remains 24 retailers plus 11 nearby brands. |
+| **Documented partner route, no grant here** | Lowe's documents partner catalog/store-price feeds and authenticated item lookup; Under Armour US Awin 15431 advertises a daily product feed; Jomashop explicitly offers a CJ product feed. Actual granted files, credentials, current required columns and activation remain unverified. [Lowe's](https://developer.lowes.com/portal/business-components/Product%20Catalog/), [UA US program](https://ui.awin.com/merchant-profile/15431), [Jomashop](https://help.jomashop.com/hc/en-us/articles/11923106976027-Affiliate-Program) |
+| **Priced offline candidate only** | Earlier Disney/eBay/Academy/Wayfair samples have strict parsers; UA has 23 style/color observations but blank embedded currency and no size SKU. None was activated. Counts are dated fixture outputs, not current prices or feed grants. Wayfair's six exact variants remain useful research; one newly tested officially documented anonymous demo API returned 500 at 15:19, without retry. [V32 access report](PERSONALIZATION_AUDIT_V32.md) |
+| **No priced response / blocked** | Kohl's, Macy's and Dick's returned 403 in prior bounded reads. Gap/Jomashop returned shells; Samsung's page exposed 21 product links but no complete price pairs. None supplies new active coverage. A 200 status alone is insufficient. |
+
+**No new physical retailer was connected by V26–V31 or this V32 research.** The valuable shipped additions were data identity/search, coupon allocation, expanded permitted giveaway types, price-context guidance, classification and account reliability. Actual partner access remains separate from having a runnable parser.
+
+## Timing: allowed conclusions
+
+| Evidence | Can report | Cannot infer |
+| --- | --- | --- |
+| Competitor counts, created/updated fields and card ages | Dated public record count/age; changed count between observations; bounded first-publication window if actually sampled. | Retailer inventory-change time, crawler/backend implementation, Selenium use, guaranteed detection lag or unchanged stock. |
+| Our scheduled source floors and 3-second visitor polling | Configured schedule, successful source attempt, retained observation age and passive display refresh policy. | Every product rescanned at that interval; source observation renewed by browser reads; faster retailer discovery. |
+| Our retained median/p95 listing age | How old those retained observations were at the stated snapshot, with sample size/source. | Price-change detection latency. A page-one success cannot make every older product freshly checked. |
+| Captured HTTP timings / local benchmarks | Timing for that particular request or controlled local fixture. | End-to-end discovery p95, continuing production SLA, or comparative speed advantage. |
+| Future timestamped event chain | Where provenance exists: upstream change → source observation → commit → feed visibility → notification. Also source-target revisit and queue delay distributions. | Upstream change lag when the upstream timestamp is absent; notification performance before delivery exists. |
+
+Existing evidence supports **no measured speed advantage for either site**. Gather at least 24 hours of source-target events with successful/error counts before publishing p50/p95 revisit or lateness claims; unknown upstream timing remains unknown. Competitor minute-refresh/instant-alert wording is marketing, not measured ingest or delivery latency. [Speed audit](COMPETITOR_SPEED_AUDIT.md)
+
+## Outdated wording to avoid in V32
+
+- V25's regular Walmart catalog is no longer unfinished: V26 implements it; successful current source coverage remains missing.
+- V25's missing price-context/identifier guidance is shipped in V29; V30 additionally fixes observed classification gaps.
+- V30's missing CAPTCHA widget is fixed by V31; provider activation is still absent. V31's preference-ranking gap has a V32 code candidate, not yet release proof.
+- README's first coverage table still says CheapShark top 60, GamerPower game-only and Carter's separate browser collector. Current code/audits show bounded progressive CheapShark, all eligible giveaway types and Carter's connection placeholder. Later README sections do not make the stale first table accurate.
+- Do not describe all account features, retailer coverage, current stock, images, premium services or alerts as fully audited or operational.

@@ -37,12 +37,12 @@ function harness(){
  };
  function instance(){const exports={};const dependencies={
   './scanner':{revision:async()=>revision,catalog:async()=>{builds++;events.push({type:'catalog',at:now});if(catalogDelay)await sleep(catalogDelay);return{deals:rows,sources:[{id:'fixture',name:'Fixture',state:'live',count:rows.length,checkedAt:new Date(epoch).toISOString(),message:'Fixture'}],updatedAt:new Date(epoch).toISOString(),scanning:false};}},
-  './storage':storage,'./security':{digest:async value=>createHash('sha256').update(value).digest('hex')},'./catalog':{categoryIds:['electronics']},'./coupons':coupons,
+  './storage':storage,'./security':{digest:async value=>createHash('sha256').update(value).digest('hex')},'./stores':{retailerDirectory:[],nearbyBrands:[]},'./catalog':{categoryIds:['electronics']},'./coupons':coupons,
   './feed-query':{...engine,createFeedEngine:input=>{const actual=engine.createFeedEngine(input);return{...actual,prepareCatalog:(...args)=>{prepares++;return actual.prepareCatalog(...args);}};}},
   './feed-codec':{encodeSnapshot:async value=>value,decodeSnapshot:async value=>{decodes++;if(decodeDelay)await sleep(decodeDelay);return value;}},
   'cloudflare:workers':{waitUntil:promise=>lifetimes.push(promise.catch(()=>{}))},
  };vm.runInNewContext(feedCode,{exports,require:key=>{assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout:timeout,clearTimeout:id=>{assert.notEqual(id,undefined);timers.delete(id);}});return exports;}
- return{instance,events,records,locks,rows,hooks,timers,lifetimes,drive,advance,flush,sleep,get now(){return now;},get builds(){return builds;},get prepares(){return prepares;},get decodes(){return decodes;},catalogDelay:ms=>catalogDelay=ms,decodeDelay:ms=>decodeDelay=ms,revision:value=>revision=value,lock:()=>`feed-v2:build:${revision}:${Math.floor(now/10000)}`};
+ return{instance,events,records,locks,rows,hooks,timers,lifetimes,drive,advance,flush,sleep,get now(){return now;},get builds(){return builds;},get prepares(){return prepares;},get decodes(){return decodes;},catalogDelay:ms=>catalogDelay=ms,decodeDelay:ms=>decodeDelay=ms,revision:value=>revision=value,lock:()=>`feed-v3:build:${revision}:${Math.floor(now/10000)}`};
 }
 
 for(const delay of [3000,4200])test(`A live cold owner publishing at ${delay} ms serves two ZIP peers without duplicate preparation`,async()=>{

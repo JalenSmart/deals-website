@@ -1,4 +1,5 @@
 import type {FeedQuery, ListingRow, PageResult} from './feed-query';
+import {canonicalPreferredStores,preferenceEligible} from './feed-query';
 
 export type FeedPage = Extract<PageResult, {ok:true}>;
 export type FeedState = {
@@ -21,6 +22,8 @@ export function feedQueryParams(query:FeedQuery, pageSize=24):URLSearchParams {
   if(query.sourceZip)params.set('sourceZip',query.sourceZip);
   if(query.priceContext&&query.priceContext!=='all')params.set('priceContext',query.priceContext);
   if(query.maxPrice!==null)params.set('maxPrice',String(query.maxPrice));
+  const preferredStores=canonicalPreferredStores(query.preferredStores);
+  if(preferredStores.length&&preferenceEligible(query))params.set('preferredStores',preferredStores.join(','));
   return params;
 }
 export const feedQueryKey=(query:FeedQuery,pageSize=24)=>feedQueryParams(query,pageSize).toString();
@@ -70,7 +73,7 @@ export class FeedCoordinator {
   cancel=()=>{this.generation++;const old=this.active;this.active=null;this.queuedMore=null;old?.controller.abort();this.emit({pending:false,loading:false,refreshing:false,loadingMore:false});};
 
   setQuery=(query:FeedQuery):Promise<void>=>{
-    const copy={...query},key=feedQueryKey(copy,this.pageSize);
+    const preferences=canonicalPreferredStores(query.preferredStores),copy={...query,...(query.preferredStores?{preferredStores:preferences}:{})},key=feedQueryKey(copy,this.pageSize);
     if(key===this.state.queryKey){if(this.active)return this.active.promise;if(this.state.data)return Promise.resolve();return this.refresh();}
     this.cancel();this.pages=[];
     this.emit({query:copy,queryKey:key,data:null,results:[],error:null,loadedPages:0,desiredPages:1,pending:true,loading:true});

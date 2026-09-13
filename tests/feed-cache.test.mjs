@@ -24,7 +24,7 @@ test('a stale pointer read cannot duplicate the completed shared catalog build',
       putRecord:async(key,_kind,value)=>{records.set(key,value);},
     },
     './security':{digest:async()=> 'abcdef'.repeat(11)},
-    './coupons':{bestCouponPlan:()=>null},'./catalog':{categoryIds:[]},
+    './coupons':{bestCouponPlan:()=>null},'./stores':{retailerDirectory:[],nearbyBrands:[]},'./catalog':{categoryIds:[]},
     './feed-query':{cursorSnapshotId:()=>'',createFeedEngine:()=>({
       queryFromParams:()=>({query:{},limit:24,cursor:null}),
       prepareCatalog:(_data,options)=>({rows:[],expiresAt:now+120000,revision:options.revision}),
