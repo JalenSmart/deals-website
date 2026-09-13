@@ -11,7 +11,7 @@ const {reactHarness,fakeClock,deferred,find,textOf}=shared;
 const get=async name=>import(pathToFileURL(path.join(source,'lib',name+'.ts')).href);
 const state=await get('cart-state'),selection=await get('product-selection'),conditions=await get('cart-price-conditions');
 const modules={'../lib/cart-state':state,'../lib/product-selection':selection};
-for(const name of ['cart-offers','shopping-list-import','source-offer-retention'])modules['../lib/'+name]=await import(pathToFileURL(path.join(site,'lib',name+'.ts')).href);
+for(const name of ['cart-offers','shopping-list-import','cart-product-match','source-offer-retention'])modules['../lib/'+name]=await import(pathToFileURL(path.join(site,'lib',name+'.ts')).href);
 modules['../lib/cart-edit']=await get('cart-edit');
 modules['../lib/addon-provenance']=await get('addon-provenance');
 const NOW=Date.parse('2026-09-13T12:00:00Z'),id='wm1_'+'a'.repeat(64),q={condition:'used',membershipRequired:true,priceContext:'source-location',sourceLocation:{postalCode:'01001',city:'Agawam',state:'MA',storeId:'100'}};

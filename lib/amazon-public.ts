@@ -45,7 +45,7 @@ function consistentFeatured(featured:Deal[],observed:any[],conflicts:string[]):D
 function mapGrid(row:any):Deal{
   const conditional=typeof row.conditionalPrice==="number"&&row.conditionalPrice>=0&&row.conditionalPrice<row.price;
   return normalize({...row,category:classify(row.title),reference:row.reference||"Amazon reference price",
-    promotions:conditional?[{id:row.id+"-clip",code:null,label:"Clip the eligible Amazon coupon",type:"amount",value:Math.round((row.price-row.conditionalPrice)*100)/100,requirements:["Clip the coupon on Amazon before checkout.","The advertised coupon price may depend on your account, membership, seller and selected variant. Confirm eligibility and the final total at Amazon."],stackWith:[],...(row.endsAt?{expiresAt:row.endsAt}:{})}]:undefined});
+    promotions:row.couponPromotion?[row.couponPromotion]:conditional?[{id:row.id+"-clip",code:null,label:"Clip the eligible Amazon coupon",type:"amount",value:Math.round((row.price-row.conditionalPrice)*100)/100,requirements:["Clip the coupon on Amazon before checkout.","The advertised coupon price may depend on your account, membership, seller and selected variant. Confirm eligibility and the final total at Amazon."],stackWith:[],...(row.endsAt?{expiresAt:row.endsAt}:{})}]:undefined});
 }
 export function parseAmazon(html:string):Deal[]{
   let featured:Deal[]=[];try{featured=parseFeatured(html);}catch{}

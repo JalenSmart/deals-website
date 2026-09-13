@@ -76,8 +76,8 @@ const timestamp = (value: unknown): value is number => Number.isSafeInteger(valu
 function boundedText(value: unknown, max: number, allowEmpty = false): value is string {
   return typeof value === 'string' && value.length <= max && (allowEmpty || value.trim().length > 0) && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
 }
-function identity(value: unknown): value is string {
-  if (!boundedText(value, 200) || /[\r\n\t]/.test(value)) return false;
+function identity(value: unknown, max = 200): value is string {
+  if (!boundedText(value, max) || /[\r\n\t]/.test(value)) return false;
   try { encodeURIComponent(value); return true; } catch { return false; }
 }
 function retailerId(value: unknown): value is string {
@@ -93,7 +93,7 @@ function validateNow(now: number): void {
   if (!timestamp(now)) throw new RangeError('Invalid coupon catalog time');
 }
 function validProjectedRow(row: CouponCandidateRow): boolean {
-  return !!row && typeof row === 'object' && boundedText(row.id, 4_000) && identity(row.candidateId) && identity(row.dealId)
+  return !!row && typeof row === 'object' && boundedText(row.id, 4_000) && identity(row.candidateId, 300) && identity(row.dealId)
     && retailerId(row.source) && retailerId(row.retailerId) && boundedText(row.retailer, 100) && boundedText(row.title, 1_000)
     && (row.catalogListingId === undefined || isCatalogListingId(row.catalogListingId))
     && (row.productIdentity === undefined || validProductIdentity(row.productIdentity))
@@ -133,7 +133,7 @@ function entriesFor(deal: Deal): SourceEntry[] {
   if (normalized !== undefined) {
     if (!Array.isArray(normalized) || normalized.length > MAX_PER_DEAL) return [];
     for (const candidate of normalized) {
-      if (!candidate || !identity(candidate.id) || !boundedText(candidate.title, 500) || !validCode(candidate.code) || !validRequirements(candidate.requirements)) continue;
+      if (!candidate || !identity(candidate.id, 300) || !boundedText(candidate.title, 500) || !validCode(candidate.code) || !validRequirements(candidate.requirements)) continue;
       if (candidate.additionalSavingCents !== undefined && (!Number.isSafeInteger(candidate.additionalSavingCents) || candidate.additionalSavingCents < 0 || candidate.additionalSavingCents > 100_000_000)) continue;
       if (candidate.sourceLabel !== undefined && !boundedText(candidate.sourceLabel, 120)) continue;
       entries.push({ id: candidate.id, label: candidate.title, code: candidate.code, requirements: candidate.requirements, expiresAt: candidate.expiresAt, origin: 'source-candidate', offerType: 'text', value: null, additionalSavingCents: candidate.additionalSavingCents, sourceLabel: candidate.sourceLabel });

@@ -7,7 +7,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 const candidateRoot=fileURLToPath(new URL('../',import.meta.url));
 const site=fs.existsSync(candidateRoot+'/lib/cart-state.ts')?candidateRoot:'C:/Users/Jonat/OneDrive/Desktop/Deals Website';
 const require=createRequire(site+'/package.json'),ts=require('typescript');
-const modules=Object.fromEntries(await Promise.all(['cart-state','cart-offers','shopping-list-import','cart-edit','source-offer-retention','product-selection','addon-provenance'].map(async name=>['../lib/'+name,await import(pathToFileURL(site+'/lib/'+name+'.ts'))])));
+const modules=Object.fromEntries(await Promise.all(['cart-state','cart-offers','shopping-list-import','cart-product-match','cart-edit','source-offer-retention','product-selection','addon-provenance'].map(async name=>['../lib/'+name,await import(pathToFileURL(site+'/lib/'+name+'.ts'))])));
 const compiled=ts.transpileModule(fs.readFileSync(site+'/app/coupons-page.tsx','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const gate=()=>{let resolve;const promise=new Promise(done=>resolve=done);return {resolve,promise};};

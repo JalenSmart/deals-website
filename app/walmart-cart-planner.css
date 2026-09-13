@@ -23,3 +23,5 @@
 @media(prefers-reduced-motion:reduce){.wcp-product-add[aria-busy=true] svg{animation:none}}
 
 .wcp .wcp-price-conditions{display:grid;gap:5px;margin:10px 0;padding:0;list-style:none;font-size:12px;line-height:1.6;color:var(--cp-muted);overflow-wrap:anywhere}.wcp .wcp-price-conditions li{margin:0}.wcp .wcp-price-conditions li:first-child{color:var(--cp-ink)}
+
+.wcp-match-notice{display:flex;align-items:start;gap:12px;justify-content:space-between;padding:14px;margin:12px 0;border:1px solid var(--cp-line);border-radius:10px;background:var(--cp-panel)}.wcp-match-notice>div{min-width:0}.wcp-match-notice strong{font-size:14px;overflow-wrap:anywhere}.wcp-match-notice p{font-size:13px;line-height:1.6;color:var(--cp-muted);margin-top:6px}.wcp-match-notice>button{flex-shrink:0;min-height:44px}.wcp-item-actions{flex-wrap:wrap}.wcp-item-actions>button{min-height:44px}@media(max-width:520px){.wcp-match-notice{flex-direction:column}.wcp-match-notice>button{width:100%;justify-content:center}}

@@ -15,6 +15,7 @@ import {cartOfferFromCandidate} from '../lib/cart-offers';
 import type {Channel,CartItem} from '../lib/cart-engine';
 import {prepareShoppingListAppend,type ImportDelimiter} from '../lib/shopping-list-import';
 import {applyCartEdit} from '../lib/cart-edit';
+import {createCartMatchTarget,replaceCartProductMatch,type CartMatchTarget} from '../lib/cart-product-match';
 import {reconcileSourceOffers} from '../lib/source-offer-retention';
 import type {CouponCandidateRow} from '../lib/coupon-catalog';
 function discoveredOffers(rows:CouponCandidateRow[],now:number):DiscoveredOffer[]{
@@ -36,6 +37,9 @@ export default function CouponsPage(){
   const [previewRetained,setPreviewRetained]=useState<{key:string;entries:{offer:DiscoveredOffer;validUntil:number}[]}>({key:'',entries:[]});
   const [savedSourceOffers,setSavedSourceOffers]=useState<{offer:DiscoveredOffer;validUntil:number}[]>([]);
   const inFlight=useRef(new Map<string,AbortController>()),previewGeneration=useRef(0);
+  const [matchingItem,setMatchingItem]=useState<CartMatchTarget|null>(null),matchRef=useRef<CartMatchTarget|null>(null),matchGeneration=useRef(0);
+  function cancelProductMatch(){matchGeneration.current++;matchRef.current=null;setMatchingItem(null);}
+  function findProduct(key:string){try{const item=cartRef.current.items.find(row=>row.key===key);if(!item)throw new Error('This list item is no longer in the basket.');const target=createCartMatchTarget(item);matchGeneration.current++;matchRef.current=target;setMatchingItem(target);setQuery(target.query);setActionError('');requestAnimationFrame(()=>{if(matchRef.current!==target)return;const input=document.getElementById('wcp-product-query');input?.focus();input?.scrollIntoView({block:'center'});});}catch(error){setActionError(error instanceof Error?error.message:'This item could not be searched.');}}
   const [adding,setAdding]=useState<string[]>([]),[productMessages,setProductMessages]=useState<Record<string,string>>({});
   useEffect(()=>{
     const restored=storage.current.read();
@@ -45,7 +49,7 @@ export default function CouponsPage(){
     const timer=setInterval(()=>setNow(Date.now()),1000);
     const changed=(event:StorageEvent)=>{if(event.key===CART_SCHEMA.storageKey||event.key===null)setOtherTab(true);};window.addEventListener('storage',changed);
     const requests=inFlight.current;
-    return()=>{clearInterval(timer);window.removeEventListener('storage',changed);for(const controller of requests.values())controller.abort();requests.clear();};
+    return()=>{matchGeneration.current++;matchRef.current=null;clearInterval(timer);window.removeEventListener('storage',changed);for(const controller of requests.values())controller.abort();requests.clear();};
   },[]);
   const search=useObservedProducts(query,ready);
   const products:SavedProduct[]=search.results.filter(row=>row.validUntil>now).map(row=>({...row,listing:row,adding:adding.includes(row.id),message:productMessages[row.id],conditionLabel:row.condition==='unknown'?'Condition unknown':row.condition}));
@@ -100,6 +104,8 @@ export default function CouponsPage(){
   async function addProduct(product:SavedProduct,mode:'add'|'preview'='add'){
     if(inFlight.current.has(product.id))return;
     const generation=mode==='preview'?++previewGeneration.current:null;
+    const matchTarget=mode==='add'?matchRef.current:null,matchOwner=matchTarget?++matchGeneration.current:matchGeneration.current;
+    const currentMatch=()=>!matchTarget||(matchRef.current===matchTarget&&matchGeneration.current===matchOwner);
     const currentPreview=()=>mode!=='preview'||generation===previewGeneration.current;
     const controller=new AbortController();inFlight.current.set(product.id,controller);setAdding(previous=>[...previous,product.id]);setProductMessages(previous=>({...previous,[product.id]:''}));setActionError('');setNotice(mode==='preview'?'Checking the saved product for comparison…':'Checking the saved product before adding it…');
     let timedOut=false;
@@ -107,11 +113,11 @@ export default function CouponsPage(){
     const deadline=setTimeout(()=>{timedOut=true;controller.abort();},12000);
     try{
       if(!product.listing)throw new Error('Choose a current product listing before adding it.');
-      const read=async()=>{const response=await fetch(`/api/product?id=${encodeURIComponent(product.id)}`,{signal:controller.signal,cache:'no-store'});if(!response.ok)throw new Error('This saved product is unavailable. Try again shortly or enter its current price manually.');return response.json() as Promise<{product:ObservedProduct}>;};
+      const read=async()=>{const response=await fetch(`/api/product?id=${encodeURIComponent(product.id)}`,{signal:controller.signal,cache:'no-store'});if(!response.ok)throw new Error(matchTarget?'This saved product is unavailable. Your list item keeps its unknown or entered price. Try another match or retry later.':'This saved product is unavailable. Try again shortly or enter its current price manually.');return response.json() as Promise<{product:ObservedProduct}>;};
       const body=await Promise.race([read(),aborted]);
       const line:StoredLine=prepareProductLine(product.listing,body.product,Date.now(),crypto.randomUUID());
-      if(!controller.signal.aborted&&currentPreview()){if(mode==='preview'){updateAddonPreset({token:crypto.randomUUID(),item:{key:'preview-'+line.key,title:line.title,quantity:1,unitPriceCents:line.unitPriceCents,priceVerified:false,...(line.priceConditions?{priceConditions:line.priceConditions}:{}),itemId:line.itemId!,catalogListingId:product.id,...(line.sellerId?{sellerId:line.sellerId}:{}),...(line.variantId?{variantId:line.variantId}:{}),...(line.listingOfferId?{listingOfferId:line.listingOfferId}:{})},productUrl:body.product.productUrl,validUntil:body.product.validUntil,checkedAt:line.checkedAt??undefined});setNotice('Preview loaded; the planning basket is unchanged.');setProductMessages(previous=>({...previous,[product.id]:'Ready for an extra-item comparison.'}));}else{commit({...cartRef.current,items:[...cartRef.current.items,line]});setProductMessages(previous=>({...previous,[product.id]:`Added at $${(line.unitPriceCents!/100).toFixed(2)} per item.`}));}}
-    }catch(error){if((!controller.signal.aborted||timedOut)&&currentPreview()){const message=timedOut?'The product check timed out. Try again.':error instanceof Error?error.message:'Could not add this product.';setActionError(message);setProductMessages(previous=>({...previous,[product.id]:message}));}}
+      if(!controller.signal.aborted&&currentPreview()&&currentMatch()){if(mode==='preview'){updateAddonPreset({token:crypto.randomUUID(),item:{key:'preview-'+line.key,title:line.title,quantity:1,unitPriceCents:line.unitPriceCents,priceVerified:false,...(line.priceConditions?{priceConditions:line.priceConditions}:{}),itemId:line.itemId!,catalogListingId:product.id,...(line.sellerId?{sellerId:line.sellerId}:{}),...(line.variantId?{variantId:line.variantId}:{}),...(line.listingOfferId?{listingOfferId:line.listingOfferId}:{})},productUrl:body.product.productUrl,validUntil:body.product.validUntil,checkedAt:line.checkedAt??undefined});setNotice('Preview loaded; the planning basket is unchanged.');setProductMessages(previous=>({...previous,[product.id]:'Ready for an extra-item comparison.'}));}else{if(matchTarget){commit(replaceCartProductMatch(cartRef.current,matchTarget,product.listing,body.product,Date.now()));cancelProductMatch();setNotice('Walmart product matched. Checking saved coupon sources for this listing.');}else commit({...cartRef.current,items:[...cartRef.current.items,line]});setProductMessages(previous=>({...previous,[product.id]:`${matchTarget?'Matched':'Added'} at $${(line.unitPriceCents!/100).toFixed(2)} per item.`}));}}
+    }catch(error){if((!controller.signal.aborted||timedOut)&&currentPreview()&&currentMatch()){const message=timedOut?'The product check timed out. Try again.':error instanceof Error?error.message:'Could not add this product.';setActionError(message);setProductMessages(previous=>({...previous,[product.id]:message}));}}
     finally{clearTimeout(deadline);if(inFlight.current.get(product.id)===controller){inFlight.current.delete(product.id);setAdding(previous=>previous.filter(id=>id!==product.id));}}
   }
   function addOffer(draft:ManualOfferDraft){
@@ -122,7 +128,7 @@ export default function CouponsPage(){
   function clear(){
     const result=storage.current.clear();
     if(!result.ok){setNotice(result.errors.map(error=>error.message).join(' '));return;}
-    previewGeneration.current++;for(const controller of inFlight.current.values())controller.abort();inFlight.current.clear();setAdding([]);setProductMessages({});
+    cancelProductMatch();previewGeneration.current++;for(const controller of inFlight.current.values())controller.abort();inFlight.current.clear();setAdding([]);setProductMessages({});
     const empty=emptyCart();cartRef.current=empty;setCart(empty);setManualOffers([]);setSelected([]);setSavedSourceOffers([]);setPreviewRetained({key:"",entries:[]});updateAddonPreset(null);setPreviewItem(null);setAddonReset(value=>value+1);setStorageBlocked(false);setOtherTab(false);setClearPending(false);setNotice('Saved basket cleared.');setActionError('');
   }
   const toggleTheme=()=>{const next=theme==='dark'?'light':'dark';setTheme(next);document.documentElement.dataset.theme=next;try{localStorage.setItem('pd:theme',next);}catch{}};
@@ -135,9 +141,10 @@ export default function CouponsPage(){
     basketTools={<><p role="status" className="wcp-support">{notice}</p>{actionError&&<p className="wcp-error" role="alert">{actionError}</p>}{otherTab&&<p className="wcp-support">Another tab changed the saved list. Your current list is still shown. <button className="wcp-text-button" onClick={()=>{const restored=storage.current.read();if(restored.state){setCart(restored.state);cartRef.current=restored.state;setOtherTab(false);}else setNotice(restored.errors.map(error=>error.message).join(' '));}}><RotateCcw size={15}/> Load saved list</button></p>}{(cart.items.length>0||storageBlocked)&&<div className="wcp-basket-actions">{clearPending?<><span>Remove this browser’s saved basket and session estimates?</span><button className="wcp-text-button" onClick={clear}>Yes, clear basket</button><button className="wcp-text-button" onClick={()=>setClearPending(false)}>Keep basket</button></>:<button className="wcp-text-button" onClick={()=>setClearPending(true)}><Trash2 size={15}/>{storageBlocked?'Discard invalid saved basket':'Clear basket'}</button>}</div>}</>}
     previewItem={previewItem} onPreviewProduct={product=>void addProduct(product,'preview')}
     addonPanel={<CartAddonPlanner key={addonReset} items={items} offers={selectedOffers} channel={channel} now={now} basketBasis={JSON.stringify(cart)} preset={addonPreset} onDraftChange={()=>{previewGeneration.current++;}} onPreviewItem={setPreviewItem} copyStatus={copyStatus} onCopy={async(offerId,code)=>{try{await navigator.clipboard.writeText(code);setCopyStatus({offerId,message:'Copied'});}catch{setCopyStatus({offerId,message:'Select the code to copy it.'});}}} onAdd={(item,basis,activePresetToken)=>{if(JSON.stringify(cartRef.current)!==basis)throw new Error('Your basket changed. Compare the extra item again.');const line=prepareAddonCartLine(item,crypto.randomUUID(),Date.now(),addonPresetRef.current,activePresetToken);commit({...cartRef.current,items:[...cartRef.current.items,line]});}}/>}
+    matchingItem={matchingItem??undefined} onFindProduct={findProduct} onCancelProductMatch={cancelProductMatch}
     onSearch={setQuery} onSearchRetry={()=>void search.refresh()} onProductsMore={()=>void search.loadMore()} onAddProduct={product=>void addProduct(product)} onAddManual={addManual} onImport={importList}
     onUpdateItem={(key,patch)=>commit({...cartRef.current,items:cartRef.current.items.map(item=>item.key===key?applyCartEdit(item,patch):item)})}
-    onRemoveItem={key=>commit({...cartRef.current,items:cartRef.current.items.filter(item=>item.key!==key)})} onChannel={setChannel}
+    onRemoveItem={key=>{if(matchRef.current?.key===key)cancelProductMatch();commit({...cartRef.current,items:cartRef.current.items.filter(item=>item.key!==key)});}} onChannel={setChannel}
     onToggleOffer={id=>{if(selectedIds.includes(id))setSelected(previous=>previous.filter(value=>value!==id));else if(selectedIds.length<10){const offer=sourceMap.get(id)||previewMap.get(id);if(offer){const validUntil=Math.min(Date.now()+30000,offer.validUntil??now);if(sourceMap.has(id))setSavedSourceOffers(previous=>[...previous.filter(value=>value.offer.id!==id),{offer,validUntil}]);else setPreviewRetained(previous=>({key:previewId,entries:[...(previous.key===previewId?previous.entries:[]).filter(value=>value.offer.id!==id),{offer,validUntil}]}));}setSelected([...selectedIds,id]);}}}
     onCopyCode={async(offerId,code)=>{try{await navigator.clipboard.writeText(code);setCopyStatus({offerId,message:'Copied'});}catch{setCopyStatus({offerId,message:'Copy unavailable. Select the code to copy it.'});}}}
     onCalculate={calculation.calculate} onAddOffer={addOffer} onRemoveOffer={id=>{setManualOffers(previous=>previous.filter(offer=>offer.id!==id));setSelected(previous=>previous.filter(value=>value!==id));}}

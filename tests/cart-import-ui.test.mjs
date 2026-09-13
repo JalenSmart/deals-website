@@ -4,10 +4,9 @@ import fs from 'node:fs';
 import {createRequire} from 'node:module';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import vm from 'node:vm';
-const root=fileURLToPath(new URL('..',import.meta.url)),require=createRequire(root+'/package.json'),ts=require('typescript');
-const parser=await import(new URL('../lib/shopping-list-import.ts',import.meta.url));
-const source=fs.readFileSync(root+'/app/cart-import.tsx','utf8');
-const compiled=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText+'\nexports.__Form=ShoppingListForm;';
+import {load,read,transpile} from './plain-cart-harness.mjs';
+const parser=load('lib/shopping-list-import.ts');
+const compiled=transpile(read('app/cart-import.tsx'))+'\nexports.__Form=ShoppingListForm;';
 const gate=()=>{let resolve;const promise=new Promise(yes=>resolve=yes);return {promise,resolve};};
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const bytes=text=>new TextEncoder().encode(text).buffer;
@@ -87,4 +86,20 @@ test('oversize paste invalidates a pending file read and later smaller input res
  const h=harness(),pending=gate();h.read({name:'pending.csv',size:100,arrayBuffer:()=>pending.promise});h.type('é'.repeat(64001));
  pending.resolve(bytes('Name,Unit price,Qty\nOld file,9,1'));await settle();assert.equal(h.control(n=>n.type==='textarea').props.value,'');assert(h.control(n=>n.props?.role==='alert'));
  h.type(text);assert.equal(h.control(n=>n.props?.role==='alert'),null);h.preview();assert.equal(h.control(n=>n.type==='h3'&&n.props.id==='wcp-import-preview-title').props.children,'Ready to review');assert.equal(h.calls.length,0);h.unmount();
+});
+
+test('plain text is the default and its preview and commit require no headers or prices',()=>{
+ const h=harness();assert.equal(h.control(n=>n.type==='select').props.value,'lines');h.type('Milk\nEggs\nBread');h.preview();const heading=h.control(n=>n.props?.id==='wcp-import-preview-title');assert.equal(heading.props.children,'Ready to review');const add=h.control(n=>n.type==='button'&&n.props.onClick&&n.props.children?.some?.(c=>typeof c==='string'&&c.includes('Add ')));assert(add);add.props.onClick();assert.deepEqual(h.calls,[['Milk\nEggs\nBread','lines']]);assert.equal(h.closed,1);h.unmount();
+});
+test('plain TXT upload can preview immediately while CSV and TSV preserve structured import',async()=>{
+ for(const [name,body,format,count] of [['groceries.txt','Milk\nEggs','lines',2],['groceries.csv','Name,Unit price,Qty\nMilk,,2','auto',1],['groceries.tsv','Name\tUnit price\tQty\nMilk\t\t2','\t',1]]){
+  const h=harness();h.read({name,size:100,arrayBuffer:async()=>bytes(body)});await settle();assert.equal(h.control(n=>n.type==='select').props.value,format);h.preview();const add=h.control(n=>n.type==='button'&&n.props.onClick&&n.props.children?.some?.(c=>typeof c==='string'&&c.includes('Add ')));assert(add,name);add.props.onClick();assert.equal(h.calls[0][1],format);assert.equal(parser.parseShoppingList(h.calls[0][0],{delimiter:format}).rows.length,count);h.unmount();
+ }
+});
+test('manual text editing invalidates a pending CSV read before it can change the selected format',async()=>{
+ const h=harness(),pending=gate();h.read({name:'prices.csv',size:100,arrayBuffer:()=>pending.promise});h.type('Milk\nEggs');pending.resolve(bytes(text));await settle();assert.equal(h.control(n=>n.type==='select').props.value,'lines');assert.equal(h.control(n=>n.type==='textarea').props.value,'Milk\nEggs');h.unmount();
+});
+
+test('uploading TXT after CSV resets format to a plain list and previews without headers',async()=>{
+ const h=harness();h.read({name:'before.csv',size:100,arrayBuffer:async()=>bytes(text)});await settle();assert.equal(h.control(n=>n.type==='select').props.value,'auto');h.read({name:'after.txt',size:100,arrayBuffer:async()=>bytes('Milk\nEggs')});await settle();assert.equal(h.control(n=>n.type==='select').props.value,'lines');h.preview();assert.equal(h.control(n=>n.props?.id==='wcp-import-preview-title').props.children,'Ready to review');h.unmount();
 });

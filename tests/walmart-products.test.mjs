@@ -7,8 +7,8 @@ import vm from 'node:vm';
 const site=process.env.PRICE_DEALS_SITE||process.cwd();
 const require=createRequire(site+'/package.json'),ts=require('typescript');
 const compile=file=>ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,allowJs:true}}).outputText;
-const modules={};
-for(const name of ['product-identity.js','walmart-discovery.js','walmart-response-state.js']){const exports={};vm.runInNewContext(compile(site+'/lib/'+name),{exports,Date,URL});modules['./'+name]=exports;}
+const modules={'./source-coupon-evidence':await import(new URL('../lib/source-coupon-evidence.ts',import.meta.url))};
+for(const name of ['product-identity.js','walmart-discovery.js','walmart-response-state.js']){const exports={};vm.runInNewContext(compile(site+'/lib/'+name),{exports,Date,URL,require:key=>{if(key in modules)return modules[key];throw Error('Unstubbed module '+key);}});modules['./'+name]=exports;}
 function parser(file){const exports={};vm.runInNewContext(compile(file),{exports,require:key=>key==='cheerio'?require('cheerio'):modules[key]||{},Date,URL,Error});return exports.parseWalmart;}
 const actual=parser(site+'/lib/retail-parsers.js'),proposed=parser(process.env.WALMART_PRODUCTS_PARSER||new URL('../lib/retail-parsers.js',import.meta.url));
 const {normalize,classify}=await import(pathToFileURL(site+'/lib/retailer-core.ts').href);

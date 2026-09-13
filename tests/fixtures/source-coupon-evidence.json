@@ -1,0 +1,1130 @@
+{
+  "notFresh": true,
+  "purpose": "Offline coupon-field regression evidence, not a current offer catalog. Original source title, identity, price and coupon fields only. Original deal deadlines, images, page state and location deliberately omitted; tests construct minimal HTML envelopes and separately exercise expiry. Never seed live rows from this fixture.",
+  "amazonSource": "https://www.amazon.com/deals",
+  "walmartSource": "https://www.walmart.com/shop/savings/extra-savings",
+  "amazon": [
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B01LYC1XSM",
+        "title": "Beckham Hotel Collection Bed Pillows King Size Set of 2 | Down Alternative Pillow for Back, Stomach or Side Sleepers",
+        "link": "/Pillows-for-Sleeping-2-Pack/dp/B01LYC1XSM",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "79.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "55.99",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "55.99",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A34Q1B54ZBEZ51"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B09RKDGYJD",
+        "title": "Biotin, Collagen & Keratin + Full B-Complex - Hair Growth Support - 60 Caps | Hair, Skin & Nails Vitamins - Clinically Tested Supplement for Men & Women - 25000mcg Vitamins B1, B2, B3, B6 & B7",
+        "link": "/Biotin-Vitamins-Collagen-Keratin-Supplement/dp/B09RKDGYJD",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "27.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "23.79",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "23.79",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A32AE34JZDHC9Z"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0HBRCLT66",
+        "title": "King Size Mattress, 14 Inch Hybrid Matress with Memory Foam & Individual Pocket Springs, King Mattress in a Box, Pressure Relief, Edge Support, Motion Isolation",
+        "link": "/Mattress-Matress-Individual-Pressure-Isolation/dp/B0HBRCLT66",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "379.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "259.99",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "259.99",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/AVT7DWMX1FXXK"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0DFR883P7",
+        "title": "MARS MEN Testosterone Booster for Men - Natural Supplement Premium Tongkat Ali, Fenugreek, Shilajit & Boron - Male Support - Libido, Energy & Muscle Growth Support - 30 Servings",
+        "link": "/MARS-MEN-Booster/dp/B0DFR883P7",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "99.0",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "79.00",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "79.00",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A1R1YXNYNJDGVY"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B08TBJY2DP",
+        "title": "Torriden DIVE IN Hyaluronic Acid Facial Mask (10 sheets) | Deep Hydration Korean Face Sheet Mask | Panthenol & Allantoin | Korean Skincare Mask",
+        "link": "/Torriden-Hyaluronic-Moisturizing-Panthenol-Allantoin/dp/B08TBJY2DP",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "33.0",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "26.40",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "26.40",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A3Q75NHTVPT45J"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0BK2SC18T",
+        "title": "GuruNanda Teeth Whitening Strips - 4X Whiter Teeth, 7-Day Whitening Kit | Non-Slip 4 Layer Dry Strip Technology|With Coconut Oil|Promotes Brighter Smile|Gentle on Enamel|Easy to Apply Teeth Whitener",
+        "link": "/GuruNanda-Express-Whitening-Natural-Sensitive/dp/B0BK2SC18T",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "9.97",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "8.97",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "8.97",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A3RY27RYAUJRDK"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0FLYM8986",
+        "title": "SimplyGoodCoffee THE BREWER - Plastic-Free. Coffee Maker/Coffee Machine. 8 Cup Automatic Drip Pour Over Coffee Brewer. Brewer Free of Plastic, Gold Cup Standard. Black/Stainless Steel",
+        "link": "/SimplyGoodCoffee-BREWER-Plastic-Free-Automatic-Standard/dp/B0FLYM8986",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "479.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "431.99",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "431.99",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A3R1HIWWVPGQA"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0FYPDB3WY",
+        "title": "SMOTURE Cordless Vacuum Cleaner, 650W 55KPA 70Mins Vacuum Cleaners for Home, Cordless Stick Vacuum with Pet Brush, LED Touch Screen, Flexible Hose, Wireless Handheld Vacuum for Pet Hair/Carpet/Floor",
+        "link": "/SMOTURE-Cordless-Cleaners-Anti-Tangle-Wireless/dp/B0FYPDB3WY",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "169.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "129.99",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "129.99",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A5SHG7B0EZHRP"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0FMD8Z8K2",
+        "title": "JOLTEKON Car Battery Jump Starter with Air Compressor 4500A 150PSI, Car Jumper Starter Portable (9L Gas/8L Diesel), Jump Box Car Battery with Auto-Shutoff Tire Inflator, Jumper Cables and Light",
+        "link": "/JOLTEKON-Compressor-Portable-Auto-Shutoff-Inflator/dp/B0FMD8Z8K2",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "99.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "59.99",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "59.99",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A2PZBN18M3J3R5"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B09HZTKLNP",
+        "title": "MANSPOT Manscape Groin & Body Hair Trimmer for Men, Electric Pubic Shaver | Replaceable Ceramic Blade, Ball Razors for Men, Manscape Kit with 4 Guards, IPX7 Waterproof, Wet/Dry Use, 90-Minute Shaving",
+        "link": "/MANSPOT-Trimmer-Electric-Replaceable-Waterproof/dp/B09HZTKLNP",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "39.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "34.99",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "34.99",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A176Y0G53UI9C5"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0H944FWPG",
+        "title": "Queen Mattress 12 Inch, Cooling Hybrid Bed in a Box, 7-Zones Individual Pocket Spring, Motion Isolation, Targeted Hip/Shoulder/Lumbar Support, Fiberglass-Free, 365-Night Trial, CertiPUR-US",
+        "link": "/Individual-Isolation-Fiberglass-Free-365-Night-CertiPUR-US/dp/B0H944FWPG",
+        "price": {
+          "priceToPay": {
+            "label": "Deal Price:",
+            "price": "249.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "229.99",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "229.99",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A3JHALQRPDEY5H"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0GD1GZ2T4",
+        "title": "RENPHO Thermacool 2-in-1 FSA Foot Massager with Heat & Cold, HSA Eligible | Cooling Therapy, Premium Foot Massager with 5 Compression & 3 Kneading, Countdown Timer Panel, Remote, Fits up to Size 13",
+        "link": "/RENPHO-Thermacool-Compression-Neuropathy-Fasciitis/dp/B0GD1GZ2T4",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "199.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "169.99",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "169.99",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A3NUJE1XXJAYYS"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0GG97427D",
+        "title": "AIPER Scuba V3 AI Vision Cordless Robotic Pool Cleaner, Grey | Smart Waterline Parking, Wireless Charging Dock, Featherlight Design, 3μm MicroMesh Filter, Floor/Wall/Waterline Cleaning",
+        "link": "/AIPER-Vision-Cordless-Robotic-Cleaner/dp/B0GG97427D",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "949.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "799.99",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "799.99",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A3NSE00Z9KIYSX"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B07WYX1D4H",
+        "title": "Nekteck Shiatsu Foot Massager with Heat [2026 Upgraded], 3 Modes Deep Kneading Therapy Air Compression, Feet Massage for Plantar Fasciitis, Relaxation Gifts for Men Women Mom Dad Birthday",
+        "link": "/Nekteck-Compression-Circulation-Adjustable-Intensity/dp/B07WYX1D4H",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "89.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "79.99",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "79.99",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A3MFWANE97KXKO"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B095T14D4S",
+        "title": "Raycon Everyday Bluetooth Wireless Earbuds with Microphone - Active Noise Cancelling, Sweat & Water-Resistant Earphones, Ear Buds Wireless Bluetooth (Black)",
+        "link": "/Everyday-Raycon-Bluetooth-Wireless-Microphone/dp/B095T14D4S",
+        "price": {
+          "priceToPay": {
+            "label": "Deal Price:",
+            "price": "63.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "text": "Save 10%"
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A1URAQV1ZX8M6E"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B09YH1L75X",
+        "title": "OLOV Electric Body Hair Trimmer - Groin Trimmer for Men - Bikini Trimmer Women - Wet/Dry Shaver Groomer, Replaceable Ceramic Blade Heads, USB Recharge Dock, Waterproof Hygiene Razor,Black",
+        "link": "/OLOV-Electric-Groin-Hair-Trimmer/dp/B09YH1L75X",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "29.88",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "25.39",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "25.39",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A30MT826MMWXF5"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B094YXS9KX",
+        "title": "BRIOTECH Sanitizer Disinfectant, Hypochlorous Acid, Refill, 1 Gal | Kills 99.99% of viruses, bacteria, control mold, eliminates odor, gentle for nursery, play rooms, food contact surfaces",
+        "link": "/BRIOTECH-Sanitizer-Disinfectant-Hypochlorous-Non-Living/dp/B094YXS9KX",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "36.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "29.59",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "29.59",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/AI51RLBG4TRN5"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0DP2C3LS9",
+        "title": "addlon 102FT(96+6) Solar String Lights Outdoor with Remote, Last 30+ Hrs | Waterproof Patio Lights with 30 Shatterproof LED Bulbs, Dimmable & Timable Solar Light for Backyard Camping Garden Decor",
+        "link": "/addlon-String-Lights-Waterproof-Powered/dp/B0DP2C3LS9",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "39.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "29.99",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "29.99",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/ACP083O3S0EX2"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0FG79LB6M",
+        "title": "Sinocare Blood Pressure Monitor, Upper Arm Blood Pressure Monitors for Home Use, Adjustable Arm Cuff 8.6\"-16.5\", One-Button Operation, Dual User, Accurate & Practical (Black)",
+        "link": "/Sinocare-Adjustable-One-Button-Operation-Practical/dp/B0FG79LB6M",
+        "price": {
+          "priceToPay": {
+            "label": "Price:",
+            "price": "16.99",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "15.29",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "15.29",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A1CMTDO4EOFHZ8"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0B28G5Y4R",
+        "title": "HAPPRUN Native 1080P Bluetooth Projector - Standard | Native 1080P • Mini & Portable • Easy Setup • Built-in Speaker • Indoor & Outdoor • Phone, Laptop & PS5 Compatible",
+        "link": "/HAPPRUN-Native-1080P-Outdoor-Projector-Standard/dp/B0B28G5Y4R",
+        "price": {
+          "priceToPay": {
+            "label": "Deal Price:",
+            "price": "84.92",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "59.92",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "59.92",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A11V76QIIY4I3S"
+        }
+      }
+    },
+    {
+      "archive": "pd-v35-amazon/html",
+      "product": {
+        "asin": "B0DJXRGJ66",
+        "title": "Official Licensed Google TV - HAPPRUN Native 1080P Bluetooth Projector | Google TV • 10K+ Apps • 4K Decoding • Dolby & AirPlay • Wi-Fi & Bluetooth • Outdoor Ready • Plug & Play • PS5 Compatible",
+        "link": "/Projector-HAPPRUN-Bluetooth-Compatible-Smartphone/dp/B0DJXRGJ66",
+        "price": {
+          "priceToPay": {
+            "label": "Deal Price:",
+            "price": "269.93",
+            "strikethrough": false
+          }
+        },
+        "coupon": {
+          "label": {
+            "fragments": [
+              {
+                "text": "You pay "
+              },
+              {
+                "money": {
+                  "amount": "164.93",
+                  "currencyCode": "USD",
+                  "convertedFrom": {
+                    "amount": "164.93",
+                    "currencyCode": "USD"
+                  }
+                }
+              }
+            ]
+          },
+          "messaging": {
+            "text": " with coupon"
+          },
+          "id": "/promo/A280PP3JIL1HWF"
+        }
+      }
+    }
+  ],
+  "walmart": [
+    {
+      "product": {
+        "usItemId": "7560869745",
+        "name": "Siivton Dog Car Seat Covers for Back Seat Waterproof Bench Seat Cover Protector Nonslip Durable Soft Pet Back Seat Covers for Car, Truck, & SUV (Black)",
+        "canonicalUrl": "/ip/Siivton-Dog-Car-Seat-Covers-Back-Seat-Waterproof-Bench-Seat-Cover-Protector-Nonslip-Durable-Soft-Pet-Back-Seat-Covers-Car-Truck-SUV-Black/7560869745?classType=REGULAR&athbdg=L1900",
+        "sellerId": "E9812A30B2FD40F2A449E4B59B792139",
+        "sellerName": "Siivton",
+        "offerId": "07F439AEDBF635D7B1CD0B2033B39F03",
+        "availabilityStatusV2": {
+          "display": "In stock",
+          "value": "IN_STOCK"
+        },
+        "priceInfo": {
+          "itemPrice": "",
+          "linePrice": "$26.98",
+          "linePriceDisplay": "Now $26.98",
+          "savings": "SAVE $19.01",
+          "savingsAmt": 19.01,
+          "wasPrice": "$45.99",
+          "unitPrice": "",
+          "shipPrice": "",
+          "minPrice": 0,
+          "minPriceForVariant": "",
+          "priceRangeString": "",
+          "subscriptionPrice": "",
+          "subscriptionString": "",
+          "priceDisplayCondition": "",
+          "finalCostByWeight": false,
+          "submapType": "",
+          "eaPricingText": "",
+          "eaPricingPreText": "",
+          "memberPriceString": "",
+          "subscriptionDualPrice": null,
+          "subscriptionPercentage": null,
+          "isB2BPrice": false,
+          "priceDisplayType": "UNKNOWN",
+          "taxInfo": null
+        },
+        "promoDiscount": {
+          "discount": 1.35,
+          "discountEligible": true,
+          "discountEligibleVariantPresent": false,
+          "promotionId": "1a7c7142-976c-468a-bb51-5a825dbf66de",
+          "promoOffer": "1000501979",
+          "state": "UNLOCK",
+          "showOtherEligibleItemsCTA": false,
+          "type": "CONFIG_PROMO",
+          "min": 1,
+          "awardValue": 5,
+          "awardSubType": null,
+          "maxPerTxn": 5,
+          "maxPerOrder": 5,
+          "tiers": null
+        }
+      }
+    },
+    {
+      "product": {
+        "usItemId": "6498154099",
+        "name": "Prime Pets Cat Brush with Release Button, Self Cleaning Slicker Brush for Dog & Cat Shedding Grooming",
+        "canonicalUrl": "/ip/PrimePets-Cat-Brush-with-Release-Button-Self-Cleaning-Slicker-Brush-for-Dog-Cat-Shedding-Grooming/6498154099?classType=REGULAR&athbdg=L1600",
+        "sellerId": "F83EA18F9B2C41F8AA20791164FFDBE5",
+        "sellerName": "LotFancy Inc.",
+        "offerId": "4F841EFA9D123C07A6576865F263DF8C",
+        "availabilityStatusV2": {
+          "display": "In stock",
+          "value": "IN_STOCK"
+        },
+        "priceInfo": {
+          "itemPrice": "",
+          "linePrice": "$12.99",
+          "linePriceDisplay": "Now $12.99",
+          "savings": "SAVE $6.00",
+          "savingsAmt": 6,
+          "wasPrice": "$18.99",
+          "unitPrice": "",
+          "shipPrice": "",
+          "minPrice": 0,
+          "minPriceForVariant": "",
+          "priceRangeString": "",
+          "subscriptionPrice": "",
+          "subscriptionString": "",
+          "priceDisplayCondition": "",
+          "finalCostByWeight": false,
+          "submapType": "",
+          "eaPricingText": "",
+          "eaPricingPreText": "",
+          "memberPriceString": "",
+          "subscriptionDualPrice": 12.34,
+          "subscriptionPercentage": null,
+          "isB2BPrice": false,
+          "priceDisplayType": "UNKNOWN",
+          "taxInfo": null
+        },
+        "promoDiscount": {
+          "discount": 0.65,
+          "discountEligible": true,
+          "discountEligibleVariantPresent": false,
+          "promotionId": "1a7c7142-976c-468a-bb51-5a825dbf66de",
+          "promoOffer": "1000504925",
+          "state": "UNLOCK",
+          "showOtherEligibleItemsCTA": false,
+          "type": "CONFIG_PROMO",
+          "min": 1,
+          "awardValue": 5,
+          "awardSubType": null,
+          "maxPerTxn": 5,
+          "maxPerOrder": 5,
+          "tiers": null
+        }
+      }
+    },
+    {
+      "product": {
+        "usItemId": "203964428",
+        "name": "Skin Deva 20% Vitamin C Face Serum with Hyaluronic Acid, Vitamin E & Ferulic Acid for Hydration & Brightening Support, 1 fl oz",
+        "canonicalUrl": "/ip/Skin-Deva-20-Vitamin-C-E-Ferulic-Antioxidant-Serum-Brightening-Anti-Aging-Skin-Treatment-Reduces-Dark-Spots-Wrinkles-Boosts-Collagen-1-oz/203964428?classType=REGULAR",
+        "sellerId": "267F3689585348BD81DC76D90A8CE695",
+        "sellerName": "SKIN DEVA LLC",
+        "offerId": "40C2348AF5524658B4094CDB4A3BDD61",
+        "availabilityStatusV2": {
+          "display": "In stock",
+          "value": "IN_STOCK"
+        },
+        "priceInfo": {
+          "itemPrice": "",
+          "linePrice": "$16.99",
+          "linePriceDisplay": "Now $16.99",
+          "savings": "SAVE $8.00",
+          "savingsAmt": 8,
+          "wasPrice": "$24.99",
+          "unitPrice": "",
+          "shipPrice": "",
+          "minPrice": 0,
+          "minPriceForVariant": "",
+          "priceRangeString": "",
+          "subscriptionPrice": "",
+          "subscriptionString": "",
+          "priceDisplayCondition": "",
+          "finalCostByWeight": false,
+          "submapType": "",
+          "eaPricingText": "",
+          "eaPricingPreText": "",
+          "memberPriceString": "",
+          "subscriptionDualPrice": null,
+          "subscriptionPercentage": null,
+          "isB2BPrice": false,
+          "priceDisplayType": "UNKNOWN",
+          "taxInfo": null
+        },
+        "promoDiscount": {
+          "discount": 4.25,
+          "discountEligible": true,
+          "discountEligibleVariantPresent": false,
+          "promotionId": "1a7c7142-976c-468a-bb51-5a825dbf66de",
+          "promoOffer": "1000500272",
+          "state": "UNLOCK",
+          "showOtherEligibleItemsCTA": false,
+          "type": "CONFIG_PROMO",
+          "min": 1,
+          "awardValue": 25,
+          "awardSubType": null,
+          "maxPerTxn": 5,
+          "maxPerOrder": 5,
+          "tiers": null
+        }
+      }
+    },
+    {
+      "product": {
+        "usItemId": "19881504768",
+        "name": "Waist Twister Machine Exercise, 220 lb Ab Twist Board Anti-Slip Noiseless Twist Machine Pull Ropes Home Gym Fat Burn Waist Workout Women Men",
+        "canonicalUrl": "/ip/Waist-Twister-Disc-with-Pull-Rope-Core-Hip-Toning-Fitness-Equipment-Non-Slip-Home-Gym-Workout/19881504768?classType=VARIANT&athbdg=L1400",
+        "sellerId": "25CD2AEE1F0C4822A1AA35C0A841C82A",
+        "sellerName": "DaPlug-Direct",
+        "offerId": "49957F0DD38C3366ACF873429476C69F",
+        "availabilityStatusV2": {
+          "display": "In stock",
+          "value": "IN_STOCK"
+        },
+        "priceInfo": {
+          "itemPrice": "",
+          "linePrice": "$36.99",
+          "linePriceDisplay": "Now $36.99",
+          "savings": "SAVE $29.00",
+          "savingsAmt": 29,
+          "wasPrice": "$65.99",
+          "unitPrice": "",
+          "shipPrice": "",
+          "minPrice": 0,
+          "minPriceForVariant": "",
+          "priceRangeString": "",
+          "subscriptionPrice": "",
+          "subscriptionString": "",
+          "priceDisplayCondition": "",
+          "finalCostByWeight": false,
+          "submapType": "",
+          "eaPricingText": "",
+          "eaPricingPreText": "",
+          "memberPriceString": "",
+          "subscriptionDualPrice": null,
+          "subscriptionPercentage": null,
+          "isB2BPrice": false,
+          "priceDisplayType": "UNKNOWN",
+          "taxInfo": null
+        },
+        "promoDiscount": {
+          "discount": 1.85,
+          "discountEligible": true,
+          "discountEligibleVariantPresent": true,
+          "promotionId": "1a7c7142-976c-468a-bb51-5a825dbf66de",
+          "promoOffer": "1000481481",
+          "state": "UNLOCK",
+          "showOtherEligibleItemsCTA": false,
+          "type": "CONFIG_PROMO",
+          "min": 1,
+          "awardValue": 5,
+          "awardSubType": null,
+          "maxPerTxn": 2,
+          "maxPerOrder": 2,
+          "tiers": null
+        }
+      }
+    },
+    {
+      "product": {
+        "usItemId": "256957486",
+        "name": "MountFTV Full Motion TV Wall Mount with 360Rotation for 13-42 Inch TVs, Hold up to 44lbs, Corner TV Wall Mount with Articulating Arm Swivels, Tilts, and Extends, 200x200mm",
+        "canonicalUrl": "/ip/MountFTV-Full-Motion-TV-Wall-Mount-Bracket-Swivel-Articulating-TV-Monitor-Wall-Mount-Bracket-Tilts-Extension-Rotation-13-42-inch-Flat-Curved-TVs-Moni/256957486?classType=REGULAR&athbdg=L1900",
+        "sellerId": "6BF4EC6FDB4441DE958B95A3F7DAA6A3",
+        "sellerName": "BSQ International LLC",
+        "offerId": "312E704FD2A23123BD5EC3C7B7BBECDB",
+        "availabilityStatusV2": {
+          "display": "In stock",
+          "value": "IN_STOCK"
+        },
+        "priceInfo": {
+          "itemPrice": "",
+          "linePrice": "$19.92",
+          "linePriceDisplay": "Now $19.92",
+          "savings": "SAVE $10.06",
+          "savingsAmt": 10.06,
+          "wasPrice": "$29.98",
+          "unitPrice": "",
+          "shipPrice": "",
+          "minPrice": 0,
+          "minPriceForVariant": "",
+          "priceRangeString": "",
+          "subscriptionPrice": "",
+          "subscriptionString": "",
+          "priceDisplayCondition": "",
+          "finalCostByWeight": false,
+          "submapType": "",
+          "eaPricingText": "",
+          "eaPricingPreText": "",
+          "memberPriceString": "",
+          "subscriptionDualPrice": 14.92,
+          "subscriptionPercentage": null,
+          "isB2BPrice": false,
+          "priceDisplayType": "UNKNOWN",
+          "taxInfo": null
+        },
+        "promoDiscount": {
+          "discount": 5,
+          "discountEligible": true,
+          "discountEligibleVariantPresent": false,
+          "promotionId": "1a7c7142-976c-468a-bb51-5a825dbf66de",
+          "promoOffer": "1000482239",
+          "state": "UNLOCK",
+          "showOtherEligibleItemsCTA": false,
+          "type": "CONFIG_PROMO",
+          "min": 1,
+          "awardValue": 5,
+          "awardSubType": null,
+          "maxPerTxn": 1,
+          "maxPerOrder": 1,
+          "tiers": null
+        }
+      }
+    },
+    {
+      "product": {
+        "usItemId": "20265565265",
+        "name": "Aogsiyt 1:18 RC Car Transform Robot, Remote Control Cars for Kids, Birthday Gifts for 3-12 Year Old Boys , 360° Rotation, Upgraded Light-Up Version",
+        "canonicalUrl": "/ip/Aogsiyt-1-18-RC-Car-Transform-Robot-Remote-Control-Cars-Kids-Birthday-Gifts-3-12-Year-Old-Boys-360-Rotation-Auto-Mode-Upgraded-Light-Up-Version/20265565265?classType=VARIANT&athbdg=L1900",
+        "sellerId": "48A70D84A7264BB398AEFA39CDE39381",
+        "sellerName": "Aogsiyt Toys",
+        "offerId": "AD209C6EEC1A306681741E226261C4CC",
+        "availabilityStatusV2": {
+          "display": "In stock",
+          "value": "IN_STOCK"
+        },
+        "priceInfo": {
+          "itemPrice": "",
+          "linePrice": "$23.39",
+          "linePriceDisplay": "Now $23.39",
+          "savings": "SAVE $28.59",
+          "savingsAmt": 28.59,
+          "wasPrice": "$51.98",
+          "unitPrice": "",
+          "shipPrice": "",
+          "minPrice": 0,
+          "minPriceForVariant": "",
+          "priceRangeString": "",
+          "subscriptionPrice": "",
+          "subscriptionString": "",
+          "priceDisplayCondition": "",
+          "finalCostByWeight": false,
+          "submapType": "",
+          "eaPricingText": "",
+          "eaPricingPreText": "",
+          "memberPriceString": "",
+          "subscriptionDualPrice": null,
+          "subscriptionPercentage": null,
+          "isB2BPrice": false,
+          "priceDisplayType": "UNKNOWN",
+          "taxInfo": null
+        },
+        "promoDiscount": {
+          "discount": 2.34,
+          "discountEligible": true,
+          "discountEligibleVariantPresent": true,
+          "promotionId": "1a7c7142-976c-468a-bb51-5a825dbf66de",
+          "promoOffer": "1000496621",
+          "state": "UNLOCK",
+          "showOtherEligibleItemsCTA": false,
+          "type": "CONFIG_PROMO",
+          "min": 1,
+          "awardValue": 10,
+          "awardSubType": null,
+          "maxPerTxn": 5,
+          "maxPerOrder": 5,
+          "tiers": null
+        }
+      }
+    }
+  ]
+}

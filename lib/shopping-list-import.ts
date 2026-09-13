@@ -1,7 +1,7 @@
 import {CART_SCHEMA,normalize,parseWalmartProduct,type CartLine,type CartState} from './cart-state';
 
 export const IMPORT_LIMITS=Object.freeze({maxBytes:128000,maxRows:CART_SCHEMA.maxLines,maxErrors:100});
-export type ImportDelimiter=','|'\t'|'|';
+export type ImportDelimiter=','|'\t'|'|'|'lines';
 export type ImportOptions={delimiter?:ImportDelimiter|'auto';existingLines?:number;existingUnits?:number};
 export type ImportIssue={rowNumber:number;field:string;code:string;message:string};
 export type ImportPreviewRow={rowNumber:number;title:string;unitPriceCents:number|null;quantity:number;itemId:string|null;productUrl:string|null};
@@ -81,7 +81,22 @@ export function parseShoppingList(input:unknown,options:ImportOptions={}):Import
   const text=input.replace(/^\uFEFF/,'');
   const existingLines=options.existingLines??0,existingUnits=options.existingUnits??0;
   if(!Number.isSafeInteger(existingLines)||existingLines<0||existingLines>CART_SCHEMA.maxLines||!Number.isSafeInteger(existingUnits)||existingUnits<0||existingUnits>CART_SCHEMA.maxUnits){add(issue(1,'cart','invalid_cart_limits','Refresh the current basket before importing.'));return result;}
-  if(options.delimiter!==undefined&&!['auto',',','\t','|'].includes(options.delimiter)){add(issue(1,'delimiter','invalid_delimiter','Choose comma, tab or pipe as the delimiter.'));return result;}
+  if(options.delimiter!==undefined&&!['auto',',','\t','|','lines'].includes(options.delimiter)){add(issue(1,'delimiter','invalid_delimiter','Choose a plain list, comma, tab or pipe format.'));return result;}
+  if(options.delimiter==='lines'){
+    result.delimiter='lines';
+    for(const [index,raw] of text.split(/\r\n|\n|\r/).entries()){
+      if(!raw.trim())continue;
+      const title=raw.trim().replace(/^(?:[-*•]|\d+[.)])(?:\s+|$)/,'').replace(/^\[[ xX]\]\s*/,'').trim();
+      if(!title||title.length>CART_SCHEMA.maxTitleLength||controls.test(raw)){add(issue(index+1,'Name','invalid_name',`Enter one item name per line, up to ${CART_SCHEMA.maxTitleLength} characters. Use spreadsheet mode for tab-separated columns.`));continue;}
+      if(result.rows.length>=IMPORT_LIMITS.maxRows){add(issue(index+1,'row','row_limit',`Keep at most ${IMPORT_LIMITS.maxRows} product rows.`));break;}
+      result.rows.push({rowNumber:index+1,title,unitPriceCents:null,quantity:1,itemId:null,productUrl:null});
+    }
+    result.totalUnits=result.rows.length;result.unknownPriceRows=result.rows.length;
+    if(!result.rows.length&&!result.errors.length)add(issue(1,'row','missing_rows','Add at least one item name.'));
+    if(existingLines+result.rows.length>CART_SCHEMA.maxLines)add(issue(0,'cart','line_limit',`This list would exceed ${CART_SCHEMA.maxLines} basket lines. Import fewer items.`));
+    if(existingUnits+result.totalUnits>CART_SCHEMA.maxUnits)add(issue(0,'cart','unit_limit',`This list would exceed ${CART_SCHEMA.maxUnits} units. Import fewer items.`));
+    result.ok=result.rows.length>0&&!result.errors.length;return result;
+  }
   const delimiters:ImportDelimiter[]=!options.delimiter||options.delimiter==='auto'?[',','\t','|']:[options.delimiter];
   const candidates=delimiters.map(delimiter=>{const parsed=tokenize(text,delimiter);return {delimiter,...parsed,header:headers(parsed.records[0])};});
   const valid=candidates.filter(candidate=>!candidate.header.errors.length);

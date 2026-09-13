@@ -14,7 +14,7 @@ const NOW=Date.parse('2026-09-13T12:00:00Z'),scope='wm1_'+'a'.repeat(64),q={cond
 const observed=(patch={})=>({id:scope,retailerId:'walmart',itemId:'123',sellerId:'seller-A',sellerName:'Example seller',variantId:'blue',listingOfferId:'offer-A',title:'Saved monitor',productUrl:'https://www.walmart.com/ip/123',priceCents:5000,originalPriceCents:7000,currency:'USD',availability:'unknown',checkedAt:new Date(NOW-60000).toISOString(),validUntil:NOW+60000,...q,...patch});
 function compile(file,deps={},globals={}){const code=ts.transpileModule(fs.readFileSync(path.join(source,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;const exports={};Function('require','exports',...Object.keys(globals),code)(key=>key==='react/jsx-runtime'?shared.jsxRuntime:Object.hasOwn(deps,key)?deps[key]:(()=>{throw Error('Unmapped '+key);})(),exports,...Object.values(globals));return exports;}
 const modules={'../lib/cart-state':state,'../lib/product-selection':selection,'../lib/addon-provenance':provenance};
-for(const name of ['cart-offers','shopping-list-import','source-offer-retention','cart-edit'])modules['../lib/'+name]=await load(name,site);
+for(const name of ['cart-offers','shopping-list-import','cart-product-match','source-offer-retention','cart-edit'])modules['../lib/'+name]=await load(name,site);
 function parent(){const h=reactHarness(),clock=fakeClock(),fetches=[];let time=NOW,raw=null,uuid=0;
  const storage={getItem:()=>raw,setItem:(_key,value)=>{raw=value;},removeItem:()=>{raw=null;}};
  class FixedDate extends Date{static now(){return time;}}
