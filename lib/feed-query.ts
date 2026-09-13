@@ -17,7 +17,7 @@ export type Deal = {
   sourceLocation?:{postalCode?:string;city?:string;state?:string;storeId?:string};
   promotions?:Promotion[];couponCandidates?:import('./catalog').Deal['couponCandidates'];productIdentity?:{itemId:string;sellerId?:string;variantId?:string;offerId?:string};
 };
-export type SourceStatus = {id:string;name:string;state:'live'|'error'|'needs-key'|'pending';count:number;checkedAt:string|null;lastSuccess?:string;message:string;durationMs?:number;freshness?:SourceFreshness};
+export type SourceStatus = {reportCount?:number;id:string;name:string;state:'live'|'error'|'needs-key'|'pending';count:number;checkedAt:string|null;lastSuccess?:string;message:string;durationMs?:number;freshness?:SourceFreshness};
 export type Catalog = {deals:readonly Deal[];sources:readonly SourceStatus[];updatedAt:string;scanning:boolean;storage?:string};
 export type CouponPlan = {price:number;savings:number;requirements:string[];promotions:Promotion[]};
 export type PriceContextFilter='all'|'online-advertised'|'warehouse-advertised'|'source-location'|'unspecified';
@@ -197,7 +197,7 @@ export function createFeedEngine({categoryIds,bestCouponPlan,storeIds=[]}:Depend
       if(postalCode)zips.set(postalCode,(zips.get(postalCode)||0)+1);
       const store=stores.get(deal.retailerId);if(store)store.count++;else stores.set(deal.retailerId,{id:deal.retailerId,name:deal.retailer,count:1});
     }
-    const publicSources=catalog.sources.map(s=>Object.freeze({id:s.id,name:s.name,state:s.state,count:sources.get(s.id)||0,checkedAt:s.checkedAt,message:s.message,
+    const publicSources=catalog.sources.map(s=>Object.freeze({id:s.id,name:s.name,state:s.state,count:sources.get(s.id)||0,...(Number.isSafeInteger(s.reportCount)&&s.reportCount!>=0?{reportCount:s.reportCount}:{}),checkedAt:s.checkedAt,message:s.message,
       ...(s.lastSuccess?{lastSuccess:s.lastSuccess}:{}),...(s.durationMs!==undefined?{durationMs:s.durationMs}:{})}));
     const summary=Object.freeze({totalCurrent:rows.length,categories:Object.freeze([{id:'all',count:rows.length},...counts].map(value=>Array.isArray(value)?Object.freeze({id:value[0] as string,count:value[1] as number}):Object.freeze(value))),
       retailers:Object.freeze([...stores.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(s=>Object.freeze(s))),localZipCounts:Object.freeze([...zips].sort(([a],[b])=>a.localeCompare(b)).map(([postalCode,count])=>Object.freeze({postalCode,count}))),sources:Object.freeze(publicSources),updatedAt:catalog.updatedAt,scanning:catalog.scanning});

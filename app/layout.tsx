@@ -14,6 +14,7 @@ import "./search-controls.css";
 import "./cart-addon-planner.css";
 import "./source-freshness.css";
 import "./offer-details.css";
+import "./publisher-offer.css";
 import "./card-layout.css";
 import "./product-photos.css";
 import "./shopping-filters.css";

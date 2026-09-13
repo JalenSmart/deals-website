@@ -16,13 +16,14 @@ export type Deal = {
   imageFallbacks?: string[];
   membershipRequired?:boolean;
   priceContext?:"source-location"|"warehouse-advertised"|"online-advertised";
+  publisherOffer?:import('./publisher-markup').PublisherOffer;
   promotionStartsOn?:string; promotionEndsOn?:string; promotionDatePrecision?:"date"; promotionCalendarPolicy?:string;
   sourceLocation?:{postalCode?:string;city?:string;state?:string;storeId?:string};
   promotions?: import("./coupons").Promotion[];
   productIdentity?:{itemId:string;sellerId?:string;variantId?:string;offerId?:string};
   couponCandidates?:{id:string;title:string;code:string|null;requirements:string[];expiresAt?:string;additionalSavingCents?:number;sourceLabel?:string}[];
 };
-export type SourceStatus = { id: string; name: string; state: "live" | "error" | "needs-key" | "pending"; count: number; checkedAt: string | null; lastSuccess?:string; message: string; durationMs?: number; };
+export type SourceStatus = {reportCount?:number; id: string; name: string; state: "live" | "error" | "needs-key" | "pending"; count: number; checkedAt: string | null; lastSuccess?:string; message: string; durationMs?: number; };
 export type Catalog = { deals: Deal[]; sources: SourceStatus[]; updatedAt: string; storage: string; scanning: boolean; };
 export const categories: { id: Category | "all"; name: string }[] = [
   { id:"all",name:"All deals" },

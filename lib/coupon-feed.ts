@@ -3,6 +3,7 @@ import {readDeals,getRecord,putRecord,claim,release} from './storage';
 import {encodeSnapshot,decodeSnapshot,type EncodedSnapshot} from './feed-codec';
 import {projectCouponCandidates,pageCouponCatalog,type CouponCandidateRow} from './coupon-catalog';
 import {revision} from './scanner';
+import {digest} from './security';
 
 const SHARED_WAIT_MS=2500;
 const MAX_LOCAL_FLIGHTS=4;
@@ -70,6 +71,13 @@ async function loadRows(key:string,now:number):Promise<CouponCandidateRow[]>{
     let rows:CouponCandidateRow[];
     try{rows=projectCouponCandidates(deals,{now:Date.now()});}
     catch{throw new Error('Coupon catalog unavailable');}
+    // Keep the source identity intact while fitting the calculator's row-ID bound.
+    const longRows=rows.filter(row=>row.id.length>290);
+    for(let index=0;index<longRows.length;index+=32){
+      leaseCurrent();
+      await Promise.all(longRows.slice(index,index+32).map(async row=>{row.id='coupon-v1:'+await digest(row.id);}));
+    }
+    leaseCurrent();
     const encoded=await encodeSnapshot(rows);
     leaseCurrent();
     await putRecord(key,'coupon-feed',encoded,now+120000);
@@ -101,10 +109,10 @@ export async function couponFeed(params:URLSearchParams){
   if(listingIds){
     const now=Date.now(),{productCoupons}=await import('./product-coupons');
     const scoped=await productCoupons([...new Set(listingIds)],now);
-    const legacy=ids?await latestRows(`coupon-feed-v2:${Math.floor(now/30000)}:${await revision()}`,now):[];
+    const legacy=ids?await latestRows(`coupon-feed-v3:${Math.floor(now/30000)}:${await revision()}`,now):[];
     return {...pageCouponCatalog([...scoped,...legacy.filter(row=>ids?.includes(row.dealId))],{now:Date.now(),query,retailer,page:Number(pageText)}),refreshedAt:new Date(now).toISOString()};
   }
-  const now=Date.now(),rev=await revision(),key=`coupon-feed-v2:${Math.floor(now/30000)}:${rev}`;
+  const now=Date.now(),rev=await revision(),key=`coupon-feed-v3:${Math.floor(now/30000)}:${rev}`;
   const rows=await latestRows(key,now);
   const selected=ids?rows.filter(row=>ids.includes(row.dealId)):rows;
   return {...pageCouponCatalog(selected,{now:Date.now(),query,retailer,page:Number(pageText)}),refreshedAt:new Date(Math.floor(now/30000)*30000).toISOString()};

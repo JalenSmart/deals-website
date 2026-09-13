@@ -11,6 +11,8 @@ import {bestbuyPublic} from "./bestbuy-public";
 import {externallyCollected} from "./public-collector";
 import {gamerpower} from './gamerpower';
 import {createSteamCollector} from './steam-featured';
+import {ULTA,createUltaCollector} from './ulta-progressive';
+import {dealNewsProviders} from './dealnews';
 export {gamerpower} from './gamerpower';
 export {parseAmazon,amazonPublic} from "./amazon-public";
 export const steam=createSteamCollector({request,normalize});
@@ -107,11 +109,12 @@ export function parseUlta(html:string):Deal[]{
   const tree=JSON.parse(match[1]);const items:any[]=[];const stack=[tree];while(stack.length){const value=stack.pop();if(!value||typeof value!=="object")continue;if(value.productId&&value.productName&&value.salePrice)items.push(value);else for(const child of Object.values(value))if(child&&typeof child==="object")stack.push(child);}
   return [...new Map(items.filter(p=>!String(p.salePrice).includes(" - ")&&!String(p.listPrice).includes(" - ")).map(p=>{const price=Number(String(p.salePrice).replace(/[^\d.]/g,""));const originalPrice=Number(String(p.listPrice).replace(/[^\d.]/g,""));return normalize({id:`ulta-${p.productId}`,source:"ulta",retailer:"Ulta Beauty",retailerId:"ulta",title:`${p.brandName||""} ${p.productName}`.trim(),category:"beauty",price,originalPrice,image:p.image?.imageUrl||"",url:new URL(p.action.url,"https://www.ulta.com").href,availability:"unknown",coupon:p.promoText||null,note:"Shade and size availability varies."});}).filter(d=>d.originalPrice&&d.price<d.originalPrice).map(d=>[d.id,d])).values()];
 }
-export async function ulta(){return parseUlta(await(await request("https://www.ulta.com/promotion/sale")).text());}
-export type CollectionBatch={deals:Deal[];productObservations?:import('./product-domain').ProductObservation[];withdraw?:string[];snapshot?:boolean;cursor?:string;message?:string;intervalMs?:number};
+export const ulta=createUltaCollector({request,parseDeals:parseUlta,failure:(message,retryAfterMs,status,nextCursor)=>new SourceError(message,retryAfterMs,status,nextCursor)});
+export type CollectionBatch={deals:Deal[];publisherFeed?:import('./dealnews').PublisherFeed;productObservations?:import('./product-domain').ProductObservation[];withdraw?:string[];snapshot?:boolean;cursor?:string;message?:string;intervalMs?:number};
 export type Provider = { id: string; name: string; intervalMs: number; ttlMs?:number; run: (cursor?:string) => Promise<Deal[]|CollectionBatch>; configured: boolean; setup?: string; external?:boolean; };
 export function getProviders(config: Record<string,string|undefined> = {}): Provider[] { const result:Provider[]=[
   ...additionalProviders(),
+  ...dealNewsProviders(),
   {id:'ebay',name:'eBay',configured:config.EBAY_FEATURED_ACCESS_CONFIRMED==='true',intervalMs:600000,ttlMs:1800000,
     setup:'Featured deals importer ready; eBay data access is not connected',run:async()=> (await import('./ebay-collector')).ebayFeaturedSales()},
   { id: "steam", name: "Steam", intervalMs:300000, run: steam, configured:true },
@@ -121,7 +124,7 @@ export function getProviders(config: Record<string,string|undefined> = {}): Prov
   { id:"nike", name:"Nike", intervalMs:120000, run:nike, configured:true },
   { id:"oldnavy", name:"Old Navy", intervalMs:120000, run:oldnavy, configured:true },
   { id:"amazon", name:config.KEEPA_API_KEY?"Amazon · Keepa":"Amazon · All departments", intervalMs:config.KEEPA_API_KEY?60000:30000, ttlMs:config.KEEPA_API_KEY?12*3600000:2*3600000, run:cursor=>config.KEEPA_API_KEY?amazon(config.KEEPA_API_KEY,cursor):amazonPublic(cursor), configured:true },
-  { id:"ulta", name:"Ulta Beauty", intervalMs:180000, run:ulta, configured:true },
+  { id:"ulta", name:"Ulta Beauty", intervalMs:ULTA.intervalMs, ttlMs:ULTA.ttlMs, run:ulta, configured:true },
   { id:"bestbuy", name:config.BESTBUY_API_KEY?"Best Buy · Catalog API":"Best Buy · Public clearance", intervalMs:config.BESTBUY_API_KEY?30000:60000, ttlMs:config.BESTBUY_API_KEY?3600000:10800000, run:cursor=>config.BESTBUY_API_KEY?bestbuy(config.BESTBUY_API_KEY,cursor):bestbuyPublic(cursor), configured:true },
   {id:"carters",name:"Carter’s",intervalMs:30000,run:async()=>[],configured:false,external:true,setup:"Approved product feed required; public clearance returned a verification challenge"},
 ];return result.map(p=>({...p,external:p.external||externallyCollected(p.id,config)})); }

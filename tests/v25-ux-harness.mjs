@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 export const site=process.env.PRICE_DEALS_SITE||process.cwd();
 const require=createRequire(path.join(site,'package.json')),ts=require('typescript');
 const shoppingFacets=await import('../lib/shopping-facets.ts'),shoppingFilters=await import('../lib/shopping-filters.ts');
-const sharedModules={'./shopping-facets':shoppingFacets,'../lib/shopping-facets':shoppingFacets,'./shopping-filters':shoppingFilters,'../lib/shopping-filters':shoppingFilters};
+const sharedModules={'./publisher-offer':{default:'PublisherOfferBlock',PublisherAttribution:'PublisherAttribution'},'./publisher-shelf':{default:'PublisherShelf'},'./dealnews-merchants.json':{default:JSON.parse(fs.readFileSync(path.join(site,'lib/dealnews-merchants.json'),'utf8'))},'./shopping-facets':shoppingFacets,'../lib/shopping-facets':shoppingFacets,'./shopping-filters':shoppingFilters,'../lib/shopping-filters':shoppingFilters};
 export const jsx=(type,props,key)=>({type,props:props||{},key});
 export const jsxRuntime={jsx,jsxs:jsx,Fragment:'Fragment'};
 export function compile(relative,dependencies={},globals={}){

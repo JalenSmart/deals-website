@@ -23,6 +23,8 @@ function harness(initial){
   './coupons':{discoverPromotions:unused},'./retailers':{additionalProviders:()=>[]},'./retail-source-integrity.js':{collectNeweggPages:unused},
   './amazon-public':{amazonPublic:unused,parseAmazon:unused},'./cheapshark-progressive':{CHEAPSHARK:{intervalMs:300000},createCheapSharkCollector:()=>unused},
   './bestbuy-public':{bestbuyPublic:unused},'./public-collector':{externallyCollected:()=>false},'./gamerpower':{gamerpower:unused},'./steam-featured':steam,
+  './ulta-progressive':{ULTA:{intervalMs:180000,ttlMs:1800000},createUltaCollector:()=>unused},
+  './dealnews':{dealNewsProviders:()=>[]},
  });
  const steamProvider=providers.getProviders({}).find(provider=>provider.id==='steam');assert.equal(steamProvider.run,providers.steam);assert.equal(steamProvider.intervalMs,300000);assert.equal(steamProvider.configured,true);
  const storage={config:()=>({}),getRecord:async key=>records.get(key),putRecord:async(key,_type,value)=>records.set(key,plain(value)),claim:async(key,owner)=>{if(locks.has(key))return false;locks.set(key,owner);return true;},release:async(key,owner)=>{if(locks.get(key)===owner)locks.delete(key);},writeDeals:async(rows,ttl)=>writes.push({rows:plain(rows),ttl}),withdrawDeals:async ids=>withdrawals.push(Array.from(ids)),consumeLimit:unused,readWatchedDeals:unused,listRecords:async()=>[],readDeals:async()=>[],storageName:()=> 'audit',cleanup:unused};

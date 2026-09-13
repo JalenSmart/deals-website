@@ -19,7 +19,7 @@ async function observation(seller='seller-A',couponId='coupon-A'){
 function harness(observations){
   const log={keys:[],legacyReads:0,waits:0,writes:0};
   const productCoupons=load('product-coupons',{'./product-repository':{readProductObservations:async keys=>{log.keys.push([...keys]);return observations.filter(o=>keys.includes(o.listingKey));}},'./product-domain':domain,'./coupon-catalog':catalog,'./security':security});
-  const feed=load('coupon-feed',{'cloudflare:workers':{waitUntil:promise=>{log.waits++;void promise;}},'./storage':{readDeals:async()=>{log.legacyReads++;return observations.slice(0,1).map(o=>o.product);},getRecord:async()=>null,putRecord:async()=>{log.writes++;},claim:async()=>true,release:async()=>{}},'./feed-codec':{encodeSnapshot:async x=>x,decodeSnapshot:async x=>x},'./coupon-catalog':catalog,'./scanner':{revision:async()=> 'fixture-revision'},'./product-coupons':productCoupons});
+  const feed=load('coupon-feed',{'cloudflare:workers':{waitUntil:promise=>{log.waits++;void promise;}},'./storage':{readDeals:async()=>{log.legacyReads++;return observations.slice(0,1).map(o=>o.product);},getRecord:async()=>null,putRecord:async()=>{log.writes++;},claim:async()=>true,release:async()=>{}},'./feed-codec':{encodeSnapshot:async x=>x,decodeSnapshot:async x=>x},'./coupon-catalog':catalog,'./security':security,'./scanner':{revision:async()=> 'fixture-revision'},'./product-coupons':productCoupons});
   return {...productCoupons,feed:feed.couponFeed,log};
 }
 test('listing-only coupon query reads only its requested observations and no broad legacy deal catalog',async()=>{

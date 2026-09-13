@@ -1,0 +1,162 @@
+[
+  {
+    "retailerId": "ikea",
+    "name": "IKEA",
+    "url": "https://www.dealnews.com/s1439/IKEA/?rss=1"
+  },
+  {
+    "retailerId": "homedepot",
+    "name": "Home Depot",
+    "url": "https://www.dealnews.com/s958/Home-Depot/?rss=1"
+  },
+  {
+    "retailerId": "nike",
+    "name": "Nike",
+    "url": "https://www.dealnews.com/s1186/Nike/?rss=1"
+  },
+  {
+    "retailerId": "disneystore",
+    "name": "Disney Store",
+    "url": "https://www.dealnews.com/s361/Disney-Store/?rss=1"
+  },
+  {
+    "retailerId": "lg",
+    "name": "LG",
+    "url": "https://www.dealnews.com/s38532/LG/?rss=1"
+  },
+  {
+    "retailerId": "mattressfirm",
+    "name": "Mattress Firm",
+    "url": "https://www.dealnews.com/s44221/Mattress-Firm/?rss=1"
+  },
+  {
+    "retailerId": "sephora",
+    "name": "Sephora",
+    "url": "https://www.dealnews.com/s639/Sephora/?rss=1"
+  },
+  {
+    "retailerId": "footlocker",
+    "name": "Foot Locker",
+    "url": "https://www.dealnews.com/s659/Foot-Locker/?rss=1"
+  },
+  {
+    "retailerId": "dsw",
+    "name": "DSW",
+    "url": "https://www.dealnews.com/s3034/DSW/?rss=1"
+  },
+  {
+    "retailerId": "bathbodyworks",
+    "name": "Bath & Body Works",
+    "url": "https://www.dealnews.com/s1693/Bath-Body-Works/?rss=1"
+  },
+  {
+    "retailerId": "kroger",
+    "name": "Kroger",
+    "url": "https://www.dealnews.com/s60550/Kroger/?rss=1"
+  },
+  {
+    "retailerId": "mcdonalds",
+    "name": "McDonald's",
+    "url": "https://www.dealnews.com/s60937/Mc-Donalds/?rss=1"
+  },
+  {
+    "retailerId": "chipotle",
+    "name": "Chipotle",
+    "url": "https://www.dealnews.com/s1446/Chipotle/?rss=1"
+  },
+  {
+    "retailerId": "tacobell",
+    "name": "Taco Bell",
+    "url": "https://www.dealnews.com/s42332/Taco-Bell/?rss=1"
+  },
+  {
+    "retailerId": "ulta",
+    "name": "Ulta",
+    "url": "https://www.dealnews.com/s581/Ulta/?rss=1"
+  },
+  {
+    "retailerId": "oldnavy",
+    "name": "Old Navy",
+    "url": "https://www.dealnews.com/s362/Old-Navy/?rss=1"
+  },
+  {
+    "retailerId": "costco",
+    "name": "Costco",
+    "url": "https://www.dealnews.com/s897/Costco/?rss=1"
+  },
+  {
+    "retailerId": "jomashop",
+    "name": "Jomashop",
+    "url": "https://www.dealnews.com/s4036/Jomashop/?rss=1"
+  },
+  {
+    "retailerId": "adidas",
+    "name": "adidas",
+    "url": "https://www.dealnews.com/s870/adidas/?rss=1"
+  },
+  {
+    "retailerId": "newbalance",
+    "name": "New Balance",
+    "url": "https://www.dealnews.com/s3550/New-Balance/?rss=1"
+  },
+  {
+    "retailerId": "crocs",
+    "name": "Crocs",
+    "url": "https://www.dealnews.com/s5796/Crocs/?rss=1"
+  },
+  {
+    "retailerId": "skechers",
+    "name": "Skechers",
+    "url": "https://www.dealnews.com/s492/Skechers/?rss=1"
+  },
+  {
+    "retailerId": "puma",
+    "name": "PUMA",
+    "url": "https://www.dealnews.com/s1135/PUMA/?rss=1"
+  },
+  {
+    "retailerId": "underarmour",
+    "name": "Under Armour",
+    "url": "https://www.dealnews.com/s2658/Under-Armour/?rss=1"
+  },
+  {
+    "retailerId": "burgerking",
+    "name": "Burger King",
+    "url": "https://www.dealnews.com/s60736/Burger-King/?rss=1"
+  },
+  {
+    "retailerId": "wendys",
+    "name": "Wendy's",
+    "url": "https://www.dealnews.com/s60835/Wendys/?rss=1"
+  },
+  {
+    "retailerId": "pizzahut",
+    "name": "Pizza Hut",
+    "url": "https://www.dealnews.com/s1337/Pizza-Hut/?rss=1"
+  },
+  {
+    "retailerId": "panera",
+    "name": "Panera Bread",
+    "url": "https://www.dealnews.com/s59888/Panera-Bread/?rss=1"
+  },
+  {
+    "retailerId": "chickfila",
+    "name": "Chick-fil-A",
+    "url": "https://www.dealnews.com/s1953/Chick-fil-A/?rss=1"
+  },
+  {
+    "retailerId": "dominos",
+    "name": "Domino's",
+    "url": "https://www.dealnews.com/s2726/Dominos/?rss=1"
+  },
+  {
+    "retailerId": "dunkin",
+    "name": "Dunkin Donuts Shop",
+    "url": "https://www.dealnews.com/s46625/Dunkin-Donuts-Shop/?rss=1"
+  },
+  {
+    "retailerId": "starbucks",
+    "name": "Starbucks Store",
+    "url": "https://www.dealnews.com/s828/Starbucks-Store/?rss=1"
+  }
+]

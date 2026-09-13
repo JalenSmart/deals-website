@@ -24,6 +24,14 @@ export async function scan(lane:ScanLane="all") {
     try {
       old=await getRecord<ScanStatus>(`source:${p.id}`);
       if(old&&old.nextCheck>Date.now()){results.push(old);return;}
+      if(p.id.startsWith('dealnews-')){
+        const pause=await getRecord<{until:number}>('publisher:dealnews:cooldown');
+        if(pause&&pause.until>Date.now()||!await consumeLimit('publisher:dealnews:minute',10,60000)){
+          const until=Math.max(Date.now()+60000,pause?.until||0);
+          const waiting:ScanStatus={...old,id:p.id,name:p.name,state:old?.state||'pending',count:old?.count||0,checkedAt:old?.checkedAt||null,message:old?.message||'Publisher feed queued for a scheduled check',nextCheck:until,failures:old?.failures||0};
+          await putRecord(`source:${p.id}`,'source',waiting);results.push(waiting);return;
+        }
+      }
       if(p.id==="bestbuy"&&settings.BESTBUY_API_KEY&&!await consumeLimit(`source-budget:bestbuy:${new Date().toISOString().slice(0,10)}`,50000,86400000))throw new SourceError("Daily source allowance reached",86400000);
       const resumeCursor=p.id==="bestbuy"&&(!old?.lastSuccess||Date.now()-Date.parse(old.lastSuccess)>3600000)?undefined:old?.cursor;
       const output=await p.run(resumeCursor);
@@ -40,13 +48,19 @@ export async function scan(lane:ScanLane="all") {
       const deals=batch.deals.filter(validDeal);
       const successfulAt=new Date().toISOString();
       if(batch.productObservations){const {writeProductObservations}=await import('./product-repository');await writeProductObservations(batch.productObservations);}
+      if(batch.publisherFeed)await putRecord(`publisher-feed:${batch.publisherFeed.retailerId}`,'publisher-feed',batch.publisherFeed,Date.parse(batch.publisherFeed.observedAt)+1800000);
       await writeDeals(deals,p.ttlMs??(p.id==="bestbuy"?3600000:p.id==="amazon"&&config().KEEPA_API_KEY?12*3600000:Math.max(p.intervalMs*3,180000)));
       if(batch.withdraw?.length)await withdrawDeals(batch.withdraw);
       // Scope snapshots describe only this discovery feed. Removed cards are withdrawn; paged catalogs use explicit product observations.
       if(batch.snapshot!==false&&!batch.cursor&&old?.scopeIds)await withdrawDeals(old.scopeIds.filter(id=>!deals.some(d=>d.id===id)));
-      const status:ScanStatus={id:p.id,name:p.name,state:"live",count:deals.length,checkedAt:successfulAt,lastSuccess:successfulAt,message:batch.message||(deals.length?"Source responding":"No matching offers at this check"),durationMs:Date.now()-started,nextCheck:Date.now()+(batch.intervalMs??p.intervalMs),failures:0,cursor:batch.cursor,scopeIds:batch.cursor?undefined:batch.snapshot===false?[...new Set([...(old?.scopeIds||[]),...deals.map(d=>d.id)])]:deals.map(d=>d.id)};
+      const status:ScanStatus={id:p.id,name:p.name,state:"live",count:deals.length,...(batch.publisherFeed?{reportCount:batch.publisherFeed.entries.length}:{}),checkedAt:successfulAt,lastSuccess:successfulAt,message:batch.message||(deals.length?"Source responding":"No matching offers at this check"),durationMs:Date.now()-started,nextCheck:Date.now()+(batch.intervalMs??p.intervalMs),failures:0,cursor:batch.cursor,scopeIds:batch.cursor?undefined:batch.snapshot===false?[...new Set([...(old?.scopeIds||[]),...deals.map(d=>d.id)])]:deals.map(d=>d.id)};
       await putRecord(`source:${p.id}`,"source",status);await changed();results.push(status);
     } catch(error) {
+      if(p.id.startsWith('dealnews-')&&error instanceof SourceError&&[403,429,503].includes(error.status||0)){
+        const previous=await getRecord<{until:number}>('publisher:dealnews:cooldown');
+        const until=Math.max(previous?.until||0,Date.now()+Math.max(error.retryAfterMs,error.status===403?1800000:600000));
+        await putRecord('publisher:dealnews:cooldown','system',{until},until);
+      }
       const failures=(old?.failures||0)+1;
       const status:ScanStatus={...old,id:p.id,name:p.name,state:"error",count:old?.count||0,checkedAt:new Date().toISOString(),message:error instanceof Error?error.message:"Source unavailable",durationMs:Date.now()-started,nextCheck:Date.now()+Math.max(error instanceof SourceError?error.retryAfterMs:0,Math.min(30*60000,p.intervalMs*2**Math.min(failures,4))),failures,cursor:error instanceof SourceError&&error.nextCursor!==undefined?error.nextCursor:old?.cursor};
       await putRecord(`source:${p.id}`,"source",status);await changed();results.push(status);
@@ -64,14 +78,14 @@ export async function scan(lane:ScanLane="all") {
   return {sources:results.map(({scopeIds,cursor,...s})=>s),nextCheck:Math.max(Date.now(),Math.min(remainingNext,Date.now()+30000,...scheduled.map(s=>s.nextCheck)))};
 }
 export async function catalog():Promise<Catalog> {
-  const [storedDeals,sources,heartbeat]=await Promise.all([readDeals(),listRecords<ScanStatus>("source"),getRecord<{at:string}>("scanner:heartbeat")]);
+  const [storedDeals,sources,heartbeat,publisherFeeds]=await Promise.all([readDeals(),listRecords<ScanStatus>("source"),getRecord<{at:string}>("scanner:heartbeat"),listRecords<{retailerId:string;entries:{validUntil:string}[]}>('publisher-feed')]);
   const settings=config(),imagesAllowed=new Set((settings.IMAGE_SOURCE_PERMISSIONS||"").split(",").map(s=>s.trim()));
   const deals=storedDeals.map(d=>publicImages(d,imagesAllowed));
   const ordered=getProviders(settings).map(p=>{
     const s=sources.find(s=>s.id===p.id);
     if(!p.configured&&!p.external)return {id:p.id,name:p.name,state:"needs-key",count:0,checkedAt:null,message:p.setup||"Connection required"} as SourceStatus;
     if(!s)return {id:p.id,name:p.name,state:p.configured?"pending":"needs-key",count:0,checkedAt:null,message:p.configured?"Waiting for first scan":p.setup||"Connection required"} as SourceStatus;
-    const {scopeIds,cursor,...publicStatus}=s;return collectorPublicStatus({...publicStatus,name:p.name,count:deals.filter(d=>d.source===p.id).length},!!p.external,Date.now());
+    const {scopeIds,cursor,...publicStatus}=s;return collectorPublicStatus({...publicStatus,name:p.name,count:deals.filter(d=>d.source===p.id).length,...(p.id.startsWith('dealnews-')?{reportCount:publisherFeeds.find(feed=>`dealnews-${feed.retailerId}`===p.id)?.entries.filter(entry=>Date.parse(entry.validUntil)>Date.now()).length||0}:{})},!!p.external,Date.now());
   });
   const checked=sources.map(s=>s.lastSuccess|| (s.state==="live"?s.checkedAt:null)).filter(Boolean).sort();
   return {deals,sources:ordered,updatedAt:checked.at(-1)||"",storage:storageName(),scanning:!!heartbeat&&Date.now()-Date.parse(heartbeat.at)<120000};

@@ -8,6 +8,10 @@ import vm from 'node:vm';
 const site=process.env.COUPON_TEST_SITE||fileURLToPath(new URL('../',import.meta.url));
 const productIdentity=await import(pathToFileURL(site+'/lib/product-identity.js').href);
 const cartIdentity=await import(pathToFileURL(site+'/lib/cart-identity.ts').href);
+const security=await import(pathToFileURL(site+'/lib/security.ts').href);
+const {readCouponPage}=await import(pathToFileURL(site+'/lib/coupon-request.ts').href);
+const {cartOfferFromCandidate}=await import(pathToFileURL(site+'/lib/cart-offers.ts').href);
+const {evaluateCart}=await import(pathToFileURL(site+'/lib/cart-engine.ts').href);
 const require=createRequire(site+'/package.json'),ts=require('typescript');
 const compiled={};for(const name of ['coupons','coupon-catalog','coupon-feed'])compiled[name]=ts.transpileModule(await readFile(name==='coupon-feed'&&(process.env.COUPON_FEED_MODULE)?process.env.COUPON_FEED_MODULE:`${site}/lib/${name}.ts`,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 const epoch=Date.parse('2026-09-13T18:00:01.000Z');
@@ -28,7 +32,7 @@ function isolate(s){
   release:async(key,owner)=>{s.counts.release++;if(s.locks.get(key)?.owner===owner)s.locks.delete(key);},
  };
  const codec={encodeSnapshot:async rows=>{s.counts.encode++;return {encoding:'test-json',data:JSON.stringify(rows)};},decodeSnapshot:async record=>{s.counts.decode++;return s.onDecode?await s.onDecode(record):JSON.parse(record.data);}};
- const exports=run('coupon-feed',{'./storage':storage,'./feed-codec':codec,'./coupon-catalog':{...modules.catalog,projectCouponCandidates:(...args)=>{s.projections++;return modules.catalog.projectCouponCandidates(...args);}},'./scanner':{revision:async()=>{s.counts.revision++;return s.rev;}}});
+ const exports=run('coupon-feed',{'./storage':storage,'./feed-codec':codec,'./security':{...security,digest:async value=>{await s.onDigest?.(value);return security.digest(value);}},'./coupon-catalog':{...modules.catalog,projectCouponCandidates:(...args)=>{s.projections++;return modules.catalog.projectCouponCandidates(...args);}},'./scanner':{revision:async()=>{s.counts.revision++;return s.rev;}}});
  return params=>exports.couponFeed(new URLSearchParams(params));
 }
 
@@ -41,6 +45,34 @@ test('Same bucket and revision reuse one full projection across query/page/ID fi
 test('New isolate reuses shared encoded catalog without reading products',async()=>{
  const s=shared(),a=isolate(s);const expected=await a('');const b=isolate(s),actual=await b('');
  assert.equal(JSON.stringify(actual),JSON.stringify(expected));assert.equal(s.counts.read,1);assert.equal(s.counts.put,1);assert.equal(s.counts.decode,1);
+});
+
+test('long source identities survive shared projection, browser validation and conditional cart calculation',async()=>{
+ for(const candidateId of ['a'.repeat(262),'a'.repeat(300),'雪'.repeat(300),['a'.repeat(80),'b'.repeat(80),'c'.repeat(80)].join(':')]){
+  const s=shared(),itemId='12345678901234567890';
+  s.deals=[deal('walmart-'+itemId,{productIdentity:{itemId,sellerId:'seller-A',variantId:'blue',offerId:'listing-A'},couponCandidates:[{id:candidateId,title:'Conditional extra saving',code:null,requirements:['Check exact account eligibility'],additionalSavingCents:135}]})];
+  const feed=isolate(s),page=await feed('retailer=walmart&dealIds=walmart-'+itemId);
+  const browser=await readCouponPage('retailer=walmart',new AbortController().signal,{fetcher:async()=>new Response(JSON.stringify(page))});
+  assert.equal(browser.rows.length,1);const row=browser.rows[0];
+  assert.equal(row.candidateId,candidateId);assert.equal(row.dealId,'walmart-'+itemId);assert(row.id.length<=290);
+  const offer=cartOfferFromCandidate(row,s.clock);assert(offer);assert.equal(offer.sellerId,'seller-A');assert.equal(offer.variantId,'blue');assert.equal(offer.listingOfferId,'listing-A');
+  const input={items:[{key:'item',title:'Synthetic exact item',itemId,sellerId:'seller-A',variantId:'blue',listingOfferId:'listing-A',quantity:1,unitPriceCents:2000}],offers:[offer],shopper:{channel:'shipping',beforeCharges:{shippingCents:null,taxCents:null,feesCents:null}},now:new Date(s.clock).toISOString()};
+  const result=evaluateCart(input);assert.equal(result.offerAssessments[0].status,'needs_verification');assert.equal(result.offerAssessments[0].potentialSavingCents,135);assert.equal(result.bestVerifiedPlan.discountCents,0);
+  input.items[0].sellerId='different';assert.equal(evaluateCart(input).offerAssessments[0].status,'ineligible');
+  const cold=await isolate(s)('retailer=walmart');assert.equal(cold.rows[0].id,row.id);assert.equal(s.counts.read,1);
+  s.rev='revision-b';s.deals[0].couponCandidates[0].additionalSavingCents=175;
+  const updated=await feed('retailer=walmart');assert.equal(updated.rows[0].id,row.id);assert.equal(updated.rows[0].additionalSavingCents,175);
+ }
+});
+
+test('compacted IDs stay distinct across candidates and items without reusing the old cache format',async()=>{
+ const s=shared(),ids=['x'.repeat(299)+'a','x'.repeat(299)+'b'];
+ const candidates=ids.map(id=>({id,title:'Conditional saving',code:null,requirements:[],additionalSavingCents:100}));
+ s.deals=[deal('walmart-123',{couponCandidates:candidates}),deal('walmart-456',{couponCandidates:candidates})];
+ s.records.set(`coupon-feed-v2:${Math.floor(epoch/30000)}:revision-a`,{expiresAt:epoch+120000,value:{encoding:'test-json',data:'[]'}});
+ const page=await isolate(s)('');assert.equal(page.rows.length,4);assert.equal(new Set(page.rows.map(row=>row.id)).size,4);
+ for(const row of page.rows){assert.match(row.id,/^coupon-v1:[a-f0-9]{64}$/);assert(ids.includes(row.candidateId));}
+ assert.equal(s.counts.read,1);assert(s.writes.every(write=>write.key.startsWith('coupon-feed-v3:')));
 });
 test('Catalog revision changes within one 30-second bucket immediately reflect withdrawal',async()=>{
  const s=shared(),feed=isolate(s);assert.equal((await feed('')).total,1);
@@ -66,7 +98,7 @@ test('Malformed input fails before revision or storage IO, including forbidden c
  }
 });
 test('Contended build does not duplicate catalog work or release another owner lock',async()=>{
- const s=shared();const key=`coupon-feed-v2:${Math.floor(epoch/30000)}:revision-a:build`;s.locks.set(key,{owner:'other',until:epoch+20000});
+ const s=shared();const key=`coupon-feed-v3:${Math.floor(epoch/30000)}:revision-a:build`;s.locks.set(key,{owner:'other',until:epoch+20000});
  await assert.rejects(isolate(s)(''),/refreshing/);assert.equal(s.counts.read,0);assert.equal(s.counts.release,0);assert.equal(s.locks.get(key).owner,'other');
 });
 test('Failed read releases its lease, does not cache failure, and can recover',async()=>{
@@ -78,7 +110,7 @@ test('Empty catalogs are cached and do not rebuild on each filter change',async(
 });
 
 const gate=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
-const cacheKey=s=>`coupon-feed-v2:${Math.floor(s.clock/30000)}:${s.rev}`;
+const cacheKey=s=>`coupon-feed-v3:${Math.floor(s.clock/30000)}:${s.rev}`;
 const publish=(s,rows)=>s.records.set(cacheKey(s),{expiresAt:s.clock+120000,value:{encoding:'test-json',data:JSON.stringify(rows)}});
 const projected=(id='walmart-123',validUntil=epoch+60000)=>({id:'coupon-'+id,candidateId:'coupon',dealId:id,source:'walmart',retailerId:'walmart',retailer:'Walmart',title:'Shared example '+id,category:'home',price:20,currency:'USD',checkedAt:new Date(epoch-1000).toISOString(),expiresAt:null,validUntil,code:null,label:'Conditional',requirements:[],scope:'deal',evidence:'needs-verification',origin:'source-candidate',offerType:'text',value:null,additionalSavingCents:100,sourceLabel:'Listing'});
 
@@ -134,4 +166,17 @@ test('Owner read completing after lease expiry never starts a late projection an
 });
 test('Late original owner cannot delete a replacement lease',async()=>{
  const s=shared(),feed=isolate(s),lock=cacheKey(s)+':build';s.beforeRead=()=>{s.clock+=20001;s.locks.set(lock,{owner:'replacement',until:s.clock+20000});};await assert.rejects(feed(''),/refreshing/);assert.equal(s.projections,0);assert.equal(s.counts.put,0);assert.equal(s.locks.get(lock).owner,'replacement');
+});
+
+test('lease expiring during digest batch cannot encode or publish partially compacted rows',async()=>{
+ const s=shared();s.deals=Array.from({length:40},(_,i)=>deal('walmart-'+(i+1),{couponCandidates:[{id:'x'.repeat(300),title:'Conditional source saving',code:null,requirements:[],additionalSavingCents:100}]}));let hashes=0;s.onDigest=()=>{if(++hashes===1)s.clock+=20001;};
+ const feed=isolate(s);await assert.rejects(feed(''),/refreshing/);assert.equal(hashes,32);assert.equal(s.counts.encode,0);assert.equal(s.counts.put,0);assert.equal(s.locks.size,0);
+});
+test('digest failure does not publish or poison memo, and a subsequent retry succeeds',async()=>{
+ const s=shared();s.deals=[deal('walmart-123',{couponCandidates:[{id:'z'.repeat(300),title:'Conditional source saving',code:null,requirements:[],additionalSavingCents:100}]})];let failed=false;s.onDigest=()=>{if(!failed){failed=true;throw Error('Synthetic digest failure');}};
+ const feed=isolate(s);await assert.rejects(feed(''),/digest failure/);assert.equal(s.counts.encode,0);assert.equal(s.counts.put,0);assert.equal(s.locks.size,0);s.onDigest=null;const good=await feed('');assert.equal(good.rows.length,1);assert.match(good.rows[0].id,/^coupon-v1:[a-f0-9]{64}$/);assert.equal(s.counts.read,2);assert.equal(s.counts.put,1);
+});
+test('short scoped IDs remain unchanged while long IDs have canonical SHA256 namespaced identity',async()=>{
+ const s=shared(),short='coupon-v1:'+('f'.repeat(64)),long='雪'.repeat(300);s.deals=[deal('walmart-123',{couponCandidates:[short,long].map(id=>({id,title:'Conditional source saving',code:null,requirements:[],additionalSavingCents:100}))})];
+ const rows=(await isolate(s)('')).rows;assert.equal(rows.length,2);const shortRow=rows.find(r=>r.candidateId===short),longRow=rows.find(r=>r.candidateId===long);assert.equal(shortRow.id,'walmart-123:source-candidate:'+encodeURIComponent(short));assert.equal(longRow.id,'coupon-v1:'+await security.digest('walmart-123:source-candidate:'+encodeURIComponent(long)));assert.notEqual(shortRow.id,longRow.id);assert.equal(longRow.candidateId,long);assert.equal(longRow.dealId,'walmart-123');
 });

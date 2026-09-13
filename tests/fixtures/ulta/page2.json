@@ -1,0 +1,919 @@
+{
+  "at": "2026-09-13T21:03:41.742Z",
+  "note": "Root single ordinary public GET HTTP200",
+  "next": [
+    "https://www.ulta.com/promotion/sale?page=3"
+  ],
+  "tree": {
+    "ROOT_QUERY": {
+      "Page({\"moduleParams\":{\"page\":\"2\"},\"url\":{\"path\":\"/promotion/sale\"}})": {
+        "content": {
+          "modules": [
+            {
+              "type": "ProductListingResults",
+              "moduleName": "ProductListingResults",
+              "items": [
+                {
+                  "productId": "pimprod2013851",
+                  "productName": "Master Patch Set - 90 Hydrocolloid Patches",
+                  "brandName": "COSRX",
+                  "salePrice": "$13.30",
+                  "listPrice": "$19.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2561117"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/master-patch-set-90-hydrocolloid-patches-pimprod2013851?sku=2561117"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2022530",
+                  "productName": "Hard Head Extreme Hold Hairspray",
+                  "brandName": "Bed Head",
+                  "salePrice": "$11.00 - $12.00",
+                  "listPrice": "$12.00 - $22.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2576175"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/hard-head-extreme-hold-hairspray-pimprod2022530?sku=2576175"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "pimprod2036436",
+                  "productName": "Clean Fresh Yummy Lip Gloss",
+                  "brandName": "CoverGirl",
+                  "salePrice": "$6.00 - $11.99",
+                  "listPrice": "$11.99",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2604175"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/clean-fresh-yummy-lip-gloss-pimprod2036436?sku=2604175"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2057498",
+                  "productName": "Intuition by Aramis Intense Cologne",
+                  "brandName": "Aramis",
+                  "salePrice": "$19.20 - $84.00",
+                  "listPrice": "$32.00 - $140.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2653880"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/intuition-by-aramis-intense-cologne-pimprod2057498?sku=2653880"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2050646",
+                  "productName": "Aire IQ Intelligent Hair Dryer",
+                  "brandName": "T3",
+                  "salePrice": "$299.99 - $399.99",
+                  "listPrice": "$399.99",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2637619"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/aire-iq-intelligent-hair-dryer-pimprod2050646?sku=2637619"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "xlsImpprod15931203",
+                  "productName": "Shimmering Baked Highlighter",
+                  "brandName": "Ofra Cosmetics",
+                  "salePrice": "$17.50",
+                  "listPrice": "$35.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2511231"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/shimmering-baked-highlighter-xlsImpprod15931203?sku=2511231"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "pimprod2032207",
+                  "productName": "Eclipse Cheek & Lip Stick",
+                  "brandName": "r.e.m. beauty",
+                  "salePrice": "$15.40 - $26.00",
+                  "listPrice": "$22.00 - $26.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2595438"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/eclipse-cheek-lip-stick-pimprod2032207?sku=2595438"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2056177",
+                  "productName": "Let There Be Hair Scalp Serum",
+                  "brandName": "LolaVie",
+                  "salePrice": "$39.20",
+                  "listPrice": "$49.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2644334"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/let-there-be-hair-scalp-serum-pimprod2056177?sku=2644334"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2051288",
+                  "productName": "Peptide Plumping Volume Spray",
+                  "brandName": "LolaVie",
+                  "salePrice": "$12.00 - $24.00",
+                  "listPrice": "$15.00 - $30.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2637929"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/peptide-plumping-volume-spray-pimprod2051288?sku=2637929"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2044685",
+                  "productName": "Nail Art Studio Jelly Gloss Nail Polish",
+                  "brandName": "Essie",
+                  "salePrice": "$6.50 - $13.00",
+                  "listPrice": "$13.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2639808"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/nail-art-studio-jelly-gloss-nail-polish-pimprod2044685?sku=2639808"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2044285",
+                  "productName": "Polite Pops Powder Blush Stick",
+                  "brandName": "Polite Society",
+                  "salePrice": "$19.60 - $28.00",
+                  "listPrice": "$28.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2620620"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/polite-pops-powder-blush-stick-pimprod2044285?sku=2620620"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2054446",
+                  "productName": "Peptide Plumping Volume Travel Kit",
+                  "brandName": "LolaVie",
+                  "salePrice": "$28.00",
+                  "listPrice": "$35.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2643639"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/peptide-plumping-volume-travel-kit-pimprod2054446?sku=2643639"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2044607",
+                  "productName": "Scalp + Hair Thickening System 1 Kit",
+                  "brandName": "Nioxin",
+                  "salePrice": "$28.50 - $38.00",
+                  "listPrice": "$38.00 - $57.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2623082"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/scalp-hair-thickening-system-1-kit-pimprod2044607?sku=2623082"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "xlsImpprod3560105",
+                  "productName": "Hair Growth Supplements For Women",
+                  "brandName": "Viviscal",
+                  "salePrice": "$22.99 - $129.99",
+                  "listPrice": "$45.99 - $129.99",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2235268"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/hair-growth-supplements-women-xlsImpprod3560105?sku=2235268"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2022462",
+                  "productName": "After Party Super Smoothing Cream",
+                  "brandName": "Bed Head",
+                  "salePrice": "$8.00 - $10.50",
+                  "listPrice": "$8.00 - $21.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2576162"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/after-party-super-smoothing-cream-pimprod2022462?sku=2576162"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "pimprod2018264",
+                  "productName": "Thermal Spring Water for Sensitive Skin",
+                  "brandName": "La Roche-Posay",
+                  "salePrice": "$9.50 - $15.99",
+                  "listPrice": "$15.99 - $19.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2615026"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/thermal-spring-water-sensitive-skin-pimprod2018264?sku=2615026"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2058535",
+                  "productName": "Daily Growth Care System",
+                  "brandName": "Divi",
+                  "salePrice": "$99.00",
+                  "listPrice": "$110.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2654895"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/daily-growth-care-system-pimprod2058535?sku=2654895"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2054695",
+                  "productName": "Always On Cream Eye Shadow Stick",
+                  "brandName": "Smashbox",
+                  "salePrice": "$12.50",
+                  "listPrice": "$25.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2646734"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/always-on-cream-eye-shadow-stick-pimprod2054695?sku=2646734"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "pimprod2036595",
+                  "productName": "Holy Hydration! Triple Bounce Serum",
+                  "brandName": "e.l.f. Cosmetics",
+                  "salePrice": "$12.00",
+                  "listPrice": "$13.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2605492"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/holy-hydration-triple-bounce-serum-pimprod2036595?sku=2605492"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2021596",
+                  "productName": "Cleanance Cleansing Gel",
+                  "brandName": "Avène",
+                  "salePrice": "$11.50 - $23.00",
+                  "listPrice": "$20.00 - $23.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2586859"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/cleanance-cleansing-gel-pimprod2021596?sku=2586859"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2016307",
+                  "productName": "Halo Healthy Glow Tinted Moisturizer Broad Spectrum SPF 25",
+                  "brandName": "Smashbox",
+                  "salePrice": "$28.70 - $41.00",
+                  "listPrice": "$41.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2595674"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/halo-healthy-glow-tinted-moisturizer-broad-spectrum-spf-25-pimprod2016307?sku=2595674"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2049205",
+                  "productName": "Airbrush Spatula Foundation Brush #117",
+                  "brandName": "IT Brushes For ULTA",
+                  "salePrice": "$16.00",
+                  "listPrice": "$32.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2633867"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/airbrush-spatula-foundation-brush-117-pimprod2049205?sku=2633867"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "pimprod2046288",
+                  "productName": "Ultra Nourishing Body Lotion",
+                  "brandName": "ULTA Beauty Collection",
+                  "salePrice": "$7.80 - $13.00",
+                  "listPrice": "$13.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2624865"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/ultra-nourishing-body-lotion-pimprod2046288?sku=2624865"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2047053",
+                  "productName": "Foaming Gel Body Wash",
+                  "brandName": "ULTA Beauty Collection",
+                  "salePrice": "$7.80 - $13.00",
+                  "listPrice": "$13.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2624872"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/foaming-gel-body-wash-pimprod2047053?sku=2624872"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2057116",
+                  "productName": "Smooth + Sweet Pout Preserve Peptide Lip Duo",
+                  "brandName": "OLEHENRIKSEN",
+                  "salePrice": "$21.00",
+                  "listPrice": "$30.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2653407"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/smooth-sweet-pout-preserve-peptide-lip-duo-pimprod2057116?sku=2653407"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2044783",
+                  "productName": "Sculpting Paste",
+                  "brandName": "LolaVie",
+                  "salePrice": "$23.20",
+                  "listPrice": "$29.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2625228"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/sculpting-paste-pimprod2044783?sku=2625228"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2055265",
+                  "productName": "Embers Mini Eyeshadow Palette",
+                  "brandName": "Anastasia Beverly Hills",
+                  "salePrice": "$22.40",
+                  "listPrice": "$32.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2645288"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/embers-mini-eyeshadow-palette-pimprod2055265?sku=2645288"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2044569",
+                  "productName": "Diamax Advanced Hair Thickening Serum",
+                  "brandName": "Nioxin",
+                  "salePrice": "$27.50",
+                  "listPrice": "$55.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2623051"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/diamax-advanced-hair-thickening-serum-pimprod2044569?sku=2623051"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "pimprod2043452",
+                  "productName": "ColorStay Limitless Matte Liquid Lipstick",
+                  "brandName": "Revlon",
+                  "salePrice": "$7.50 - $14.99",
+                  "listPrice": "$14.99",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2618846"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/colorstay-limitless-matte-liquid-lipstick-pimprod2043452?sku=2618846"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2058952",
+                  "productName": "Daily Foundational Multivitamin Greens Powder",
+                  "brandName": "AG1",
+                  "salePrice": "$19.99 - $34.99",
+                  "listPrice": "$29.99 - $49.99",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2655668"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/daily-foundational-multivitamin-greens-powder-pimprod2058952?sku=2655668"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2039587",
+                  "productName": "Color Tattoo Longwear Multi-Use Eyeshadow Stix",
+                  "brandName": "Maybelline",
+                  "salePrice": "$6.00 - $11.99",
+                  "listPrice": "$11.99",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2610930"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/color-tattoo-longwear-multi-use-eyeshadow-stix-pimprod2039587?sku=2610930"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2029606",
+                  "productName": "Peeper Perfect Under-Eye Concealer",
+                  "brandName": "Winky Lux",
+                  "salePrice": "$13.30",
+                  "listPrice": "$19.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2590490"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/peeper-perfect-under-eye-concealer-pimprod2029606?sku=2590490"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2047097",
+                  "productName": "Exfoliate & Detox Scalp Shampoo",
+                  "brandName": "LolaVie",
+                  "salePrice": "$31.20",
+                  "listPrice": "$39.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2628506"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/exfoliate-detox-scalp-shampoo-pimprod2047097?sku=2628506"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2044604",
+                  "productName": "Scalp Recovery System",
+                  "brandName": "Nioxin",
+                  "salePrice": "$27.50",
+                  "listPrice": "$55.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2623060"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/scalp-recovery-system-pimprod2044604?sku=2623060"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "pimprod2019232",
+                  "productName": "18'' Clip-in Human Hair Extension",
+                  "brandName": "Locks & Mane",
+                  "salePrice": "$122.50 - $245.00",
+                  "listPrice": "$245.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2571296"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/18-clip-in-human-hair-extension-pimprod2019232?sku=2571296"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2022468",
+                  "productName": "Manipulator Texturizing Putty with Firm Hold",
+                  "brandName": "Bed Head",
+                  "salePrice": "$10.50",
+                  "listPrice": "$21.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2576168"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/manipulator-texturizing-putty-with-firm-hold-pimprod2022468?sku=2576168"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "pimprod2048939",
+                  "productName": "Whipped Body Butter",
+                  "brandName": "ULTA Beauty Collection",
+                  "salePrice": "$9.60",
+                  "listPrice": "$16.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2624906"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/whipped-body-butter-pimprod2048939?sku=2624906"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2057189",
+                  "productName": "L'Interdit Eau De Parfum 2-Piece Gift Set",
+                  "brandName": "Givenchy",
+                  "salePrice": "$93.60",
+                  "listPrice": "$156.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2653073"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/linterdit-eau-de-parfum-2-piece-gift-set-pimprod2057189?sku=2653073"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2050800",
+                  "productName": "Dream Foam Foaming Body Wash",
+                  "brandName": "method",
+                  "salePrice": "$7.25 - $12.50",
+                  "listPrice": "$12.50 - $14.50",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2637110"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/dream-foam-foaming-body-wash-pimprod2050800?sku=2637110"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2044336",
+                  "productName": "Raspberry Shortcake 101 Ointment Multi-Balm",
+                  "brandName": "Lanolips",
+                  "salePrice": "$9.45",
+                  "listPrice": "$13.50",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2621684"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/raspberry-shortcake-101-ointment-multi-balm-pimprod2044336?sku=2621684"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2044335",
+                  "productName": "Glazed Donut 101 Ointment Multi-Balm",
+                  "brandName": "Lanolips",
+                  "salePrice": "$9.45",
+                  "listPrice": "$13.50",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2621683"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/glazed-donut-101-ointment-multi-balm-pimprod2044335?sku=2621683"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2015004",
+                  "productName": "Pure Silk Large Scrunchies",
+                  "brandName": "Slip",
+                  "salePrice": "$22.50 - $51.00",
+                  "listPrice": "$45.00 - $51.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2566020"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/pure-silk-large-scrunchies-pimprod2015004?sku=2566020"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "xlsImpprod16621432",
+                  "productName": "1-Step DIY Glossy Gel Manicure Kit",
+                  "brandName": "Le Mini Macaron",
+                  "salePrice": "$19.00 - $38.00",
+                  "listPrice": "$38.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2517121"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/1-step-diy-glossy-gel-manicure-kit-xlsImpprod16621432?sku=2517121"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2052506",
+                  "productName": "Blemish Breakthrough Stick It to Zits Pimple Patches",
+                  "brandName": "e.l.f. Cosmetics",
+                  "salePrice": "$8.00",
+                  "listPrice": "$9.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2642299"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/blemish-breakthrough-stick-it-zits-pimple-patches-pimprod2052506?sku=2642299"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2017083",
+                  "productName": "Clean Fresh Pressed Powder",
+                  "brandName": "CoverGirl",
+                  "salePrice": "$6.00 - $11.99",
+                  "listPrice": "$11.99",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2579814"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/clean-fresh-pressed-powder-pimprod2017083?sku=2579814"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2055852",
+                  "productName": "Pout Preserve Sugar Melt Lip Scrub",
+                  "brandName": "OLEHENRIKSEN",
+                  "salePrice": "$15.40",
+                  "listPrice": "$22.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2648983"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/pout-preserve-sugar-melt-lip-scrub-pimprod2055852?sku=2648983"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2058806",
+                  "productName": "Intuition by Aramis Travel Spray Duo",
+                  "brandName": "Aramis",
+                  "salePrice": "$27.00",
+                  "listPrice": "$45.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2653926"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/intuition-by-aramis-travel-spray-duo-pimprod2058806?sku=2653926"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2022835",
+                  "productName": "The Big Prime Conditioning Lash Primer",
+                  "brandName": "Morphe",
+                  "salePrice": "$7.80",
+                  "listPrice": "$13.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2578269"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/big-prime-conditioning-lash-primer-pimprod2022835?sku=2578269"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2048073",
+                  "productName": "Cryo Reset Calming Mask Pads",
+                  "brandName": "PEACH & LILY",
+                  "salePrice": "$30.10",
+                  "listPrice": "$43.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2631358"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/cryo-reset-calming-mask-pads-pimprod2048073?sku=2631358"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2039833",
+                  "productName": "Intensive Repair Treatment",
+                  "brandName": "LolaVie",
+                  "salePrice": "$28.00",
+                  "listPrice": "$35.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2611094"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/intensive-repair-treatment-pimprod2039833?sku=2611094"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2056307",
+                  "productName": "No Fry Zone - Dry Hair Heat Protection Mist",
+                  "brandName": "Bed Head",
+                  "salePrice": "$10.50",
+                  "listPrice": "$21.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2652443"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/no-fry-zone-dry-hair-heat-protection-mist-pimprod2056307?sku=2652443"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "pimprod2034805",
+                  "productName": "Huegloss Hydrating High-Shine Lip Gloss",
+                  "brandName": "Live Tinted",
+                  "salePrice": "$14.00 - $20.00",
+                  "listPrice": "$20.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2614129"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/huegloss-hydrating-high-shine-lip-gloss-pimprod2034805?sku=2614129"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2044605",
+                  "productName": "Scalp Relief System",
+                  "brandName": "Nioxin",
+                  "salePrice": "$27.50",
+                  "listPrice": "$55.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2623067"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/scalp-relief-system-pimprod2044605?sku=2623067"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "pimprod2050420",
+                  "productName": "Chafe Cushion",
+                  "brandName": "Fur",
+                  "salePrice": "$17.00",
+                  "listPrice": "$20.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2636676"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/chafe-cushion-pimprod2050420?sku=2636676"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2060813",
+                  "productName": "Hydrating Conditioner",
+                  "brandName": "LolaVie",
+                  "salePrice": "$12.00 - $25.60",
+                  "listPrice": "$15.00 - $32.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2660303"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/hydrating-conditioner-pimprod2060813?sku=2660303"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2053113",
+                  "productName": "Powder Perfect Dry Shampoo",
+                  "brandName": "LolaVie",
+                  "salePrice": "$20.00",
+                  "listPrice": "$25.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2640270"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/powder-perfect-dry-shampoo-pimprod2053113?sku=2640270"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "xlsImpprod15931207",
+                  "productName": "Long Lasting Liquid Lipstick",
+                  "brandName": "Ofra Cosmetics",
+                  "salePrice": "$10.00",
+                  "listPrice": "$20.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2511181"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/long-lasting-liquid-lipstick-xlsImpprod15931207?sku=2511181"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "pimprod2060809",
+                  "productName": "Hydrating Shampoo",
+                  "brandName": "LolaVie",
+                  "salePrice": "$12.00 - $25.60",
+                  "listPrice": "$15.00 - $32.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2660302"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/hydrating-shampoo-pimprod2060809?sku=2660302"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2044255",
+                  "productName": "Don't Despair, Repair! Rich Rice Shampoo Concentrate",
+                  "brandName": "Briogeo",
+                  "salePrice": "$21.00",
+                  "listPrice": "$42.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2621696"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/dont-despair-repair-rich-rice-shampoo-concentrate-pimprod2044255?sku=2621696"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2044570",
+                  "productName": "Hair Booster Serum",
+                  "brandName": "Nioxin",
+                  "salePrice": "$27.50",
+                  "listPrice": "$55.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2623052"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/hair-booster-serum-pimprod2044570?sku=2623052"
+                  },
+                  "promoText": "Free Shipping – Diamond & Platinum Only!"
+                },
+                {
+                  "productId": "pimprod2052564",
+                  "productName": "Spray Tan Body Mist",
+                  "brandName": "Snif",
+                  "salePrice": "$16.80 - $23.80",
+                  "listPrice": "$24.00 - $38.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2642059"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/spray-tan-body-mist-pimprod2052564?sku=2642059"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "pimprod2058954",
+                  "productName": "AGZ Nightly Rest & Restore Sleep Supplement",
+                  "brandName": "AG1",
+                  "salePrice": "$19.99",
+                  "listPrice": "$29.99",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2655672"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/agz-nightly-rest-restore-sleep-supplement-pimprod2058954?sku=2655672"
+                  },
+                  "promoText": null
+                },
+                {
+                  "productId": "pimprod2053114",
+                  "productName": "Sculpting Paste Styling Wand",
+                  "brandName": "LolaVie",
+                  "salePrice": "$12.00",
+                  "listPrice": "$15.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2643641"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/sculpting-paste-styling-wand-pimprod2053114?sku=2643641"
+                  },
+                  "promoText": "Free Gift with purchase"
+                },
+                {
+                  "productId": "xlsImpprod16621456",
+                  "productName": "1-Step, 3-in-1 Formula Gel Polish",
+                  "brandName": "Le Mini Macaron",
+                  "salePrice": "$6.50 - $13.00",
+                  "listPrice": "$12.99 - $13.00",
+                  "image": {
+                    "imageUrl": "https://media.ultainc.com/i/ulta/2624129"
+                  },
+                  "action": {
+                    "url": "https://www.ulta.com/p/1-step-3-in-1-formula-gel-polish-xlsImpprod16621456?sku=2624129"
+                  },
+                  "promoText": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}
