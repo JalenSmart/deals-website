@@ -6,10 +6,13 @@ import {bestCouponPlan} from "./coupons";
 import {categoryIds} from "./catalog";
 import {retailerDirectory,nearbyBrands} from './stores';
 import {createFeedEngine,cursorSnapshotId,type PreparedCatalog} from "./feed-query";
-import {encodeSnapshot,decodeSnapshot,type EncodedSnapshot} from "./feed-codec";
+import {encodeSnapshot,decodeSnapshot,MAX_MULTIPART_ENCODED_BYTES,MAX_RAW_BYTES,type EncodedSnapshot} from "./feed-codec";
 
 // Version both the stored representation and cursor ordering when either changes.
-const FORMAT="feed-v5";
+const FORMAT="feed-v6";
+const SNAPSHOT_PART_BYTES=900_000;
+type SnapshotManifest={encoding:'gzip-base64-parts';parts:number;dataLength:number;rawBytes:number};
+type SnapshotPart={snapshot:string;index:number;data:string};
 const SHARED_WAIT_MS=5000;
 const MAX_LOCAL_FLIGHTS=4;
 const MAX_CONTENTION_AGE_MS=15000;
@@ -23,13 +26,48 @@ const flights=new Map<string,Promise<Retained>>();
 export class FeedBusy extends Error {}
 function busy(){return new FeedBusy("The feed is updating. Try again in a moment.");}
 function snapshotKey(id:string){return `${FORMAT}:snapshot:${id}`;}
+async function storeSnapshot(id:string,encoded:EncodedSnapshot,expiresAt:number,leaseCurrent:()=>void){
+  if(encoded.encoding!=='gzip-base64'||encoded.data.length<=SNAPSHOT_PART_BYTES){
+    await putRecord(snapshotKey(id),'feed-snapshot',encoded,expiresAt);return;
+  }
+  const parts=Math.ceil(encoded.data.length/SNAPSHOT_PART_BYTES);
+  for(let index=0;index<parts;index++){
+    leaseCurrent();
+    const part:SnapshotPart={snapshot:id,index,data:encoded.data.slice(index*SNAPSHOT_PART_BYTES,(index+1)*SNAPSHOT_PART_BYTES)};
+    await putRecord(`${snapshotKey(id)}:part:${index}`,'feed-snapshot-part',part,expiresAt);
+  }
+  leaseCurrent();
+  const manifest:SnapshotManifest={encoding:'gzip-base64-parts',parts,dataLength:encoded.data.length,rawBytes:encoded.rawBytes};
+  // Publish the manifest only after every immutable part is durable.
+  await putRecord(snapshotKey(id),'feed-snapshot',manifest,expiresAt);
+}
+async function readSnapshot(id:string,record:EncodedSnapshot|SnapshotManifest,cancelled?:()=>boolean):Promise<PreparedCatalog|null>{
+  if(record.encoding!=='gzip-base64-parts')return await decodeSnapshot(record) as PreparedCatalog;
+  const {parts,dataLength,rawBytes}=record;
+  if(Object.keys(record).length!==4||!Number.isSafeInteger(dataLength)||dataLength<=SNAPSHOT_PART_BYTES||dataLength>MAX_MULTIPART_ENCODED_BYTES||
+    !Number.isSafeInteger(parts)||parts!==Math.ceil(dataLength/SNAPSHOT_PART_BYTES)||!Number.isSafeInteger(rawBytes)||rawBytes<1||rawBytes>MAX_RAW_BYTES)throw new Error('Invalid feed snapshot manifest');
+  const chunks:string[]=[];
+  for(let start=0;start<parts;start+=4){
+    if(cancelled?.())return null;
+    const batch=await Promise.all(Array.from({length:Math.min(4,parts-start)},(_,offset)=>getRecord<SnapshotPart>(`${snapshotKey(id)}:part:${start+offset}`)));
+    if(cancelled?.())return null;
+    for(let offset=0;offset<batch.length;offset++){
+      const part=batch[offset],index=start+offset,length=Math.min(SNAPSHOT_PART_BYTES,dataLength-index*SNAPSHOT_PART_BYTES);
+      if(!part)return null;
+      if(Object.keys(part).length!==3||part.snapshot!==id||part.index!==index||typeof part.data!=='string'||part.data.length!==length)throw new Error('Invalid feed snapshot part');
+      chunks.push(part.data);
+    }
+  }
+  if(cancelled?.())return null;
+  return await decodeSnapshot({encoding:'gzip-base64',data:chunks.join(''),rawBytes},'parts') as PreparedCatalog;
+}
 async function retained(id:string,cancelled?:()=>boolean):Promise<Retained|null>{
   if(cancelled?.())return null;
   if(!/^[0-9a-f-]{36}$/.test(id))throw new TypeError("Invalid feed snapshot");
   if(recent?.value.id===id&&recent.value.prepared.expiresAt>Date.now())return recent.value;
-  const encoded=await getRecord<EncodedSnapshot>(snapshotKey(id));
+  const encoded=await getRecord<EncodedSnapshot|SnapshotManifest>(snapshotKey(id));
   if(cancelled?.()||!encoded)return null;
-  const prepared=await decodeSnapshot(encoded) as PreparedCatalog;
+  const prepared=await readSnapshot(id,encoded,cancelled);
   if(cancelled?.()||!prepared||!Array.isArray(prepared.rows)||!Number.isSafeInteger(prepared.expiresAt)||prepared.expiresAt<=Date.now())return null;
   return {id,prepared};
 }
@@ -115,9 +153,9 @@ async function loadLatest(rev:string,version:string):Promise<Retained>{
     try{prepared=engine.prepareCatalog(data,{revision:rev,asOf,storageExpiresAt});}
     catch{throw new Error("The catalog snapshot could not be prepared");}
     const id=crypto.randomUUID();
-    const encoded=await encodeSnapshot(prepared);
+    const encoded=await encodeSnapshot(prepared,'parts');
     leaseCurrent();
-    await putRecord(snapshotKey(id),"feed-snapshot",encoded,prepared.expiresAt);
+    await storeSnapshot(id,encoded,prepared.expiresAt,leaseCurrent);
     leaseCurrent();
     await putRecord(pointerKey,"feed-pointer",{id,expiresAt:prepared.expiresAt},prepared.expiresAt);
     leaseCurrent();

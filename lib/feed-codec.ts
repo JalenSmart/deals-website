@@ -1,6 +1,8 @@
 export const MAX_ENCODED_BYTES = 1_800_000;
 export const MAX_RAW_BYTES = 24_000_000;
 export const MAX_COMPRESSED_BYTES = (MAX_ENCODED_BYTES / 4) * 3;
+export const MAX_MULTIPART_ENCODED_BYTES = 32_100_000;
+function encodedLimit(storage:'record'|'parts'){return storage==='parts'?MAX_MULTIPART_ENCODED_BYTES:MAX_ENCODED_BYTES;}
 
 export interface EncodedSnapshot {
   encoding: 'gzip-base64';
@@ -38,7 +40,7 @@ function byteStream(bytes: Uint8Array<ArrayBuffer>, chunkBytes = 16_384): Readab
   });
 }
 
-async function collectCompressed(stream: ReadableStream<Uint8Array>): Promise<Uint8Array<ArrayBuffer>> {
+async function collectCompressed(stream: ReadableStream<Uint8Array>,maxEncodedBytes=MAX_ENCODED_BYTES): Promise<Uint8Array<ArrayBuffer>> {
   const reader = stream.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -47,7 +49,7 @@ async function collectCompressed(stream: ReadableStream<Uint8Array>): Promise<Ui
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > MAX_COMPRESSED_BYTES) fail('encoded_too_large');
+      if (size > maxEncodedBytes / 4 * 3) fail('encoded_too_large');
       chunks.push(value);
     }
   } catch (error) {
@@ -62,7 +64,7 @@ async function collectCompressed(stream: ReadableStream<Uint8Array>): Promise<Ui
   return output;
 }
 
-function encodeBase64(bytes: Uint8Array): string {
+function encodeBase64(bytes: Uint8Array,maxEncodedBytes=MAX_ENCODED_BYTES): string {
   const parts: string[] = [];
   // Each chunk is divisible by three, so only the final chunk gets padding.
   for (let start = 0; start < bytes.length; start += 24_576) {
@@ -72,7 +74,7 @@ function encodeBase64(bytes: Uint8Array): string {
     parts.push(btoa(binary));
   }
   const data = parts.join('');
-  if (data.length > MAX_ENCODED_BYTES) fail('encoded_too_large');
+  if (data.length > maxEncodedBytes) fail('encoded_too_large');
   return data;
 }
 
@@ -89,18 +91,19 @@ function decodeBase64(data: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-export async function encodeSnapshot(value: unknown): Promise<EncodedSnapshot> {
+export async function encodeSnapshot(value: unknown,storage:'record'|'parts'='record'): Promise<EncodedSnapshot> {
   let json: string | undefined;
   try { json = JSON.stringify(value); } catch { fail('invalid_json'); }
   if (json === undefined) fail('invalid_json');
   if (json.length > MAX_RAW_BYTES) fail('raw_too_large');
   const raw = new TextEncoder().encode(json) as Uint8Array<ArrayBuffer>;
   if (raw.byteLength > MAX_RAW_BYTES) fail('raw_too_large');
-  const compressed = await collectCompressed(byteStream(raw).pipeThrough(new CompressionStream('gzip')));
-  return { encoding: 'gzip-base64', data: encodeBase64(compressed), rawBytes: raw.byteLength };
+  const limit=encodedLimit(storage);
+  const compressed = await collectCompressed(byteStream(raw).pipeThrough(new CompressionStream('gzip')),limit);
+  return { encoding: 'gzip-base64', data: encodeBase64(compressed,limit), rawBytes: raw.byteLength };
 }
 
-export async function decodeSnapshot(record: unknown): Promise<unknown> {
+export async function decodeSnapshot(record: unknown,storage:'record'|'parts'='record'): Promise<unknown> {
   if (record === null || typeof record !== 'object' || Array.isArray(record)) fail('invalid_record');
   const keys = Object.keys(record);
   if (keys.length !== 3 || !keys.includes('encoding') || !keys.includes('data') || !keys.includes('rawBytes')) fail('invalid_record');
@@ -108,7 +111,7 @@ export async function decodeSnapshot(record: unknown): Promise<unknown> {
   if (input.encoding !== 'gzip-base64') fail('unsupported_encoding');
   if (typeof input.data !== 'string' || !Number.isSafeInteger(input.rawBytes) || (input.rawBytes as number) < 1) fail('invalid_record');
   const rawBytes = input.rawBytes as number;
-  if (input.data.length > MAX_ENCODED_BYTES) fail('encoded_too_large');
+  if (input.data.length > encodedLimit(storage)) fail('encoded_too_large');
   if (rawBytes > MAX_RAW_BYTES) fail('raw_too_large');
   const bytes = decodeBase64(input.data);
   if (bytes.length < 18 || bytes[0] !== 0x1f || bytes[1] !== 0x8b || bytes[2] !== 8 || (bytes[3] & 0xe0) !== 0) fail('invalid_gzip');

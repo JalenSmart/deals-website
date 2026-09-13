@@ -33,7 +33,7 @@ test('actual feed shares only public prepared catalog and binds preferred choice
  const next=await f.feed({preferredStores:'nike',limit:'7',cursor:nike.nextCursor});assert.equal(next.ok,true);assert.equal(next.snapshot.id,nike.snapshot.id);assert.equal(new Set([...nike.results,...next.results].map(row=>row.id)).size,14);
  const canonicalA=await f.feed({preferredStores:'nike,amazon',limit:'7'}),canonicalB=await f.feed({preferredStores:'amazon,nike,nike',limit:'7'});assert.equal(canonicalA.snapshot.id,canonicalB.snapshot.id);assert.deepEqual(canonicalA.results,canonicalB.results);
  assert.equal(f.builds,1);assert.equal(f.records.size,2);
- for(const [key,record]of f.records){assert.match(key,/^feed-v5:/);assert.doesNotMatch(key,/nike|amazon|preferredStores/);if(record.kind==='feed-snapshot'){const decoded=await codec.decodeSnapshot(record.value);assert.equal(decoded.rows.length,60);assert.equal(decoded.query,undefined);assert.equal(decoded.preferredStores,undefined);assert.doesNotMatch(JSON.stringify(decoded),/"preferredStores"|"favoriteStores"|"email"|"phone"|"account"/);}}
+ for(const [key,record]of f.records){assert.match(key,/^feed-v6:/);assert.doesNotMatch(key,/nike|amazon|preferredStores/);if(record.kind==='feed-snapshot'){const decoded=await codec.decodeSnapshot(record.value);assert.equal(decoded.rows.length,60);assert.equal(decoded.query,undefined);assert.equal(decoded.preferredStores,undefined);assert.doesNotMatch(JSON.stringify(decoded),/"preferredStores"|"favoriteStores"|"email"|"phone"|"account"/);}}
 });
 
 test('actual feed binds all shopping groups to query cursors and reuses the prepared catalog',async()=>{
