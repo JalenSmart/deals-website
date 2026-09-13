@@ -1,0 +1,65 @@
+import { getProviders, validDeal, SourceError, bestbuyRefresh } from "./providers";
+import { claim, release, config, getRecord, putRecord, writeDeals, listRecords, readDeals, storageName, cleanup, withdrawDeals, consumeLimit, readWatchedDeals } from "./storage";
+import type { Catalog, SourceStatus } from "./catalog";
+export type ScanStatus = SourceStatus & {nextCheck:number; failures:number; lastSuccess?:string; cursor?:string; scopeIds?:string[];};
+export async function revision(){return (await getRecord<{value:string}>("catalog:revision"))?.value||"initial";}
+export async function changed(){await putRecord("catalog:revision","system",{value:crypto.randomUUID()});}
+export async function scan() {
+  const owner=crypto.randomUUID();const providers=getProviders(config());
+  const results:ScanStatus[]=[];
+  // Keep large HTML parse jobs from exhausting a 128 MB Worker. Independent lightweight APIs run concurrently.
+  const execute=async(p:ReturnType<typeof getProviders>[number])=>{
+    let old=await getRecord<ScanStatus>(`source:${p.id}`);
+    if(p.external){if(old)results.push(old);return;}
+    if(!p.configured){const status:ScanStatus={id:p.id,name:p.name,state:"needs-key",count:0,checkedAt:null,message:p.setup||"Connection required",nextCheck:Date.now()+60000,failures:0};if(!old||old.state!=="needs-key")await putRecord(`source:${p.id}`,"source",status);results.push(status);return;}
+    if(old&&old.nextCheck>Date.now()){results.push(old);return;}
+    if(!await claim(`scanner:${p.id}`,owner,90000)){if(old)results.push(old);return;}
+    const started=Date.now();
+    try {
+      old=await getRecord<ScanStatus>(`source:${p.id}`);
+      if(old&&old.nextCheck>Date.now()){results.push(old);return;}
+      if(p.id==="bestbuy"&&!await consumeLimit(`source-budget:bestbuy:${new Date().toISOString().slice(0,10)}`,50000,86400000))throw new SourceError("Daily source allowance reached",86400000);
+      const resumeCursor=p.id==="bestbuy"&&(!old?.lastSuccess||Date.now()-Date.parse(old.lastSuccess)>3600000)?undefined:old?.cursor;
+      const output=await p.run(resumeCursor);
+      const batch=Array.isArray(output)?{deals:output}:output;
+      if(p.id==="bestbuy"){
+        const watched=(await readWatchedDeals("bestbuy",Date.now()-300000)).map(d=>d.id.slice("bestbuy-".length));
+        if(watched.length){
+          if(!await consumeLimit(`source-budget:bestbuy:${new Date().toISOString().slice(0,10)}`,50000,86400000))throw new SourceError("Daily source allowance reached",86400000);
+          const refreshed=await bestbuyRefresh(config().BESTBUY_API_KEY!,watched);
+          batch.deals=[...new Map([...batch.deals,...refreshed.deals].map(d=>[d.id,d])).values()].filter(d=>!refreshed.withdraw.includes(d.id));
+          batch.withdraw=[...(batch.withdraw||[]),...refreshed.withdraw].filter(id=>!refreshed.deals.some(d=>d.id===id));
+        }
+      }
+      const deals=batch.deals.filter(validDeal);
+      const successfulAt=new Date().toISOString();
+      await writeDeals(deals,p.id==="bestbuy"?3600000:p.id==="amazon"&&config().KEEPA_API_KEY?12*3600000:Math.max(p.intervalMs*3,180000));
+      if(batch.withdraw?.length)await withdrawDeals(batch.withdraw);
+      // Scope snapshots describe only this discovery feed. Removed cards are withdrawn; paged catalogs use explicit product observations.
+      if(batch.snapshot!==false&&!batch.cursor&&old?.scopeIds)await withdrawDeals(old.scopeIds.filter(id=>!deals.some(d=>d.id===id)));
+      const status:ScanStatus={id:p.id,name:p.name,state:"live",count:deals.length,checkedAt:successfulAt,lastSuccess:successfulAt,message:batch.message||(deals.length?"Source responding":"No matching offers at this check"),durationMs:Date.now()-started,nextCheck:Date.now()+(batch.intervalMs??p.intervalMs),failures:0,cursor:batch.cursor,scopeIds:batch.cursor?undefined:batch.snapshot===false?[...new Set([...(old?.scopeIds||[]),...deals.map(d=>d.id)])]:deals.map(d=>d.id)};
+      await putRecord(`source:${p.id}`,"source",status);await changed();results.push(status);
+    } catch(error) {
+      const failures=(old?.failures||0)+1;
+      const status:ScanStatus={...old,id:p.id,name:p.name,state:"error",count:old?.count||0,checkedAt:new Date().toISOString(),message:error instanceof Error?error.message:"Source unavailable",durationMs:Date.now()-started,nextCheck:Date.now()+Math.max(error instanceof SourceError?error.retryAfterMs:0,Math.min(30*60000,p.intervalMs*2**Math.min(failures,4))),failures};
+      await putRecord(`source:${p.id}`,"source",status);await changed();results.push(status);
+    } finally {await release(`scanner:${p.id}`,owner);}
+  };
+  await Promise.all([
+    Promise.all(providers.filter(p=>["steam","cheapshark","gamerpower","bestbuy"].includes(p.id)).map(execute)),
+    (async()=>{for(const p of providers.filter(p=>!["steam","cheapshark","gamerpower","bestbuy"].includes(p.id)))await execute(p);})()
+  ]);
+  await putRecord("scanner:heartbeat","system",{at:new Date().toISOString()});
+  if(await claim("cleanup",owner,3600000))await cleanup();
+  return {sources:results.map(({scopeIds,cursor,...s})=>s),nextCheck:Math.min(Date.now()+30000,...results.map(s=>s.nextCheck))};
+}
+export async function catalog():Promise<Catalog> {
+  const [deals,sources,heartbeat]=await Promise.all([readDeals(),listRecords<ScanStatus>("source"),getRecord<{at:string}>("scanner:heartbeat")]);
+  const ordered=getProviders(config()).map(p=>{
+    const s=sources.find(s=>s.id===p.id);
+    if(!s)return {id:p.id,name:p.name,state:p.configured?"pending":"needs-key",count:0,checkedAt:null,message:p.configured?"Waiting for first scan":p.setup||"Connection required"} as SourceStatus;
+    const {scopeIds,cursor,...publicStatus}=s;return {...publicStatus,name:p.name,count:deals.filter(d=>d.source===p.id).length};
+  });
+  const checked=sources.map(s=>s.lastSuccess|| (s.state==="live"?s.checkedAt:null)).filter(Boolean).sort();
+  return {deals,sources:ordered,updatedAt:checked.at(-1)||"",storage:storageName(),scanning:!!heartbeat&&Date.now()-Date.parse(heartbeat.at)<120000};
+}

@@ -1,0 +1,64 @@
+import { env } from "cloudflare:workers";
+import type { Deal } from "./catalog";
+export function config(): Record<string,string|undefined> { return { ...process.env, ...env } as unknown as Record<string,string|undefined>; }
+function db() { const binding = (env as unknown as {DB?: D1Database}).DB; if (!binding) throw new Error("Persistent storage is not connected"); return binding; }
+function supabase() { const c=config(); return c.SUPABASE_URL && c.SUPABASE_SERVICE_ROLE_KEY ? {url:c.SUPABASE_URL.replace(/\/$/,""), key:c.SUPABASE_SERVICE_ROLE_KEY} : null; }
+async function rpc<T>(name:string,body:unknown):Promise<T> { const s=supabase()!; const r=await fetch(`${s.url}/rest/v1/rpc/${name}`,{method:"POST",headers:{apikey:s.key,Authorization:`Bearer ${s.key}`,"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}); if(!r.ok)throw new Error(`Database operation failed (${r.status})`);return r.json(); }
+export function storageName(){return supabase()?"Supabase":"D1";}
+export async function readDeals():Promise<Deal[]> {
+  const now=Date.now();
+  const rows = supabase()?await rpc<any[]>("pd_read_deals",{p_now:now}):(await db().prepare("SELECT data,first_seen FROM price_deals WHERE expires_at > ? ORDER BY first_seen DESC LIMIT 2500").bind(now).all<{data:string;first_seen:string}>()).results;
+  return rows.map(row=>({...JSON.parse(row.data),firstSeen:row.first_seen})).filter(d=>!d.endsAt||Date.parse(d.endsAt)>now);
+}
+export async function readDeal(id:string):Promise<Deal|null>{
+  const now=Date.now();
+  const row=supabase()?(await rpc<any[]>("pd_get_deal",{p_id:id,p_now:now}))[0]:await db().prepare("SELECT data,first_seen FROM price_deals WHERE id=? AND expires_at>?").bind(id,now).first<{data:string;first_seen:string}>();
+  if(!row)return null;
+  const deal={...JSON.parse(row.data),firstSeen:row.first_seen} as Deal;
+  return deal.endsAt && !(Date.parse(deal.endsAt)>now)?null:deal;
+}
+export async function writeDeals(deals:Deal[],ttlMs=2*3600000) {
+  if(!deals.length)return;
+  const now=Date.now();
+  const rows=deals.map(d=>({id:d.id,data:JSON.stringify(d),first_seen:d.firstSeen,last_seen:new Date(now).toISOString(),expires_at:Math.min(now+ttlMs,Date.parse(d.lastChecked)+ttlMs,d.endsAt?Date.parse(d.endsAt):Infinity)}));
+  if(supabase()){await rpc("pd_write_deals",{p_rows:rows});return;}
+  for(let i=0;i<rows.length;i+=60) await db().batch(rows.slice(i,i+60).map(r=>db().prepare("INSERT INTO price_deals(id,data,first_seen,last_seen,expires_at) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=json_set(excluded.data,'$.priceChangedAt',CASE WHEN json_extract(price_deals.data,'$.price')<>json_extract(excluded.data,'$.price') OR price_deals.expires_at<=unixepoch()*1000 THEN excluded.last_seen ELSE COALESCE(json_extract(price_deals.data,'$.priceChangedAt'),price_deals.first_seen) END),last_seen=excluded.last_seen,expires_at=excluded.expires_at").bind(r.id,r.data,r.first_seen,r.last_seen,r.expires_at)));
+}
+export async function getRecord<T>(key:string):Promise<T|null> {
+  if(supabase())return rpc<T|null>("pd_get_record",{p_key:key,p_now:Date.now()});
+  const row=await db().prepare("SELECT value FROM price_records WHERE key=? AND (expires_at IS NULL OR expires_at>?)").bind(key,Date.now()).first<{value:string}>();return row?JSON.parse(row.value):null;
+}
+export async function putRecord(key:string,kind:string,value:unknown,expiresAt:number|null=null) {
+  if(supabase()){await rpc("pd_put_record",{p_key:key,p_kind:kind,p_value:JSON.stringify(value),p_now:Date.now(),p_expires:expiresAt});return;}
+  await db().prepare("INSERT INTO price_records(key,kind,value,updated_at,expires_at) VALUES(?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET kind=excluded.kind,value=excluded.value,updated_at=excluded.updated_at,expires_at=excluded.expires_at").bind(key,kind,JSON.stringify(value),Date.now(),expiresAt).run();
+}
+export async function listRecords<T>(kind:string):Promise<T[]> {
+  if(supabase())return rpc<T[]>("pd_list_records",{p_kind:kind,p_now:Date.now()});
+  const rows=await db().prepare("SELECT value FROM price_records WHERE kind=? AND (expires_at IS NULL OR expires_at>?) LIMIT 1000").bind(kind,Date.now()).all<{value:string}>();return rows.results.map(r=>JSON.parse(r.value));
+}
+export async function claim(name:string,owner:string,ttl=60000):Promise<boolean> {
+  if(supabase())return rpc<boolean>("pd_claim",{p_name:name,p_owner:owner,p_now:Date.now(),p_until:Date.now()+ttl});
+  const now=Date.now();const row=await db().prepare("INSERT INTO price_locks(name,owner,until) VALUES(?,?,?) ON CONFLICT(name) DO UPDATE SET owner=excluded.owner,until=excluded.until WHERE price_locks.until<=? RETURNING name").bind(name,owner,now+ttl,now).first();return !!row;
+}
+export async function release(name:string,owner:string) {
+  if(supabase()){await rpc("pd_release",{p_name:name,p_owner:owner});return;}
+  await db().prepare("DELETE FROM price_locks WHERE name=? AND owner=?").bind(name,owner).run();
+}
+export async function consumeLimit(key:string,max:number,windowMs:number):Promise<boolean> {
+  const now=Date.now();
+  if(supabase())return rpc<boolean>("pd_consume_limit",{p_key:key,p_max:max,p_now:now,p_expires:now+windowMs});
+  const row=await db().prepare("INSERT INTO price_limits(key,count,expires_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN price_limits.expires_at<=? THEN 1 ELSE price_limits.count+1 END,expires_at=CASE WHEN price_limits.expires_at<=? THEN excluded.expires_at ELSE price_limits.expires_at END WHERE price_limits.expires_at<=? OR price_limits.count<? RETURNING count").bind(key,now+windowMs,now,now,now,max).first();return !!row;
+}
+export async function cleanup() {
+  if(supabase()){await rpc("pd_cleanup",{p_now:Date.now()});return;}
+  const now=Date.now();await db().batch([db().prepare("DELETE FROM price_deals WHERE expires_at<?").bind(now-48*3600000),db().prepare("DELETE FROM price_records WHERE expires_at IS NOT NULL AND expires_at<?").bind(now),db().prepare("DELETE FROM price_limits WHERE expires_at<?").bind(now),db().prepare("DELETE FROM price_locks WHERE until<?").bind(now)]);
+}
+export async function withdrawDeals(ids:string[]) {
+  if(!ids.length)return;
+  if(supabase()){await rpc("pd_withdraw_deals",{p_ids:ids,p_now:Date.now()});return;}
+  for(let i=0;i<ids.length;i+=80)await db().prepare(`UPDATE price_deals SET expires_at=? WHERE id IN (${ids.slice(i,i+80).map(()=>"?").join(",")})`).bind(Date.now(),...ids.slice(i,i+80)).run();
+}
+export async function readWatchedDeals(source:string,before:number):Promise<Deal[]> {
+  const rows=supabase()?await rpc<any[]>("pd_watch_deals",{p_source:source,p_before:before,p_now:Date.now()}):(await db().prepare("SELECT data,first_seen FROM price_deals WHERE expires_at>? AND json_extract(data,'$.source')=? AND json_extract(data,'$.lastChecked')<? ORDER BY json_extract(data,'$.lastChecked') ASC LIMIT 100").bind(Date.now(),source,new Date(before).toISOString()).all<{data:string;first_seen:string}>()).results;
+  return rows.map(row=>({...JSON.parse(row.data),firstSeen:row.first_seen}));
+}

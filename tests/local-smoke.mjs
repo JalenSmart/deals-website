@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+const base=process.env.SCAN_BASE_URL||"http://localhost:5173";
+const r=await fetch(`${base}/api/deals`);assert.equal(r.status,200);const catalog=await r.json();assert.ok(catalog.deals.length>0);
+assert.ok(catalog.deals.every(d=>Number.isFinite(d.price)&&d.price>=0&&(!d.endsAt||Date.parse(d.endsAt)>Date.now())));
+const conditional=await fetch(`${base}/api/deals`,{headers:{"If-None-Match":r.headers.get("etag")}});assert.equal(conditional.status,304);
+assert.equal((await fetch(`${base}/api/scan`,{method:"POST"})).status,401);
+assert.equal((await fetch(`${base}/api/collectors`,{method:"POST"})).status,401);
+assert.equal((await fetch(`${base}/api/alerts/preview`,{method:"POST",headers:{Origin:"https://evil.test","Content-Type":"application/json"},body:"{}"})).status,403);
+assert.equal((await fetch(`${base}/api/alerts/preview`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel:"email",destination:"preview@example.com",categories:["electronics"],minDiscount:20,maxPrice:null,consent:true,website:""})})).status,200);
+assert.equal((await fetch(`${base}/out/does-not-exist`,{redirect:"manual"})).status,404);
+const sample=catalog.deals.find(d=>d.source==="newegg");assert.ok(sample);const redirect=await fetch(`${base}/out/${encodeURIComponent(sample.id)}`,{redirect:"manual"});assert.equal(redirect.status,302);assert.ok(redirect.headers.get("location").startsWith("https://www.newegg.com/"));
+console.log(JSON.stringify({checks:9,deals:catalog.deals.length,sources:catalog.sources.map(s=>({id:s.id,state:s.state,count:s.count})),etagRevalidation:"304",redirect:"302",alerts:"preview only"},null,2));

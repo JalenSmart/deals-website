@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import "./deals.css";
+import "./theme.css";
+
+export const metadata: Metadata = {
+  title: "Price Deals — Find your next great deal",
+  description: "Fresh deals across electronics, gaming, clothing and more. Compare real prices, discover new drops, and shop your favorite stores.",
+  other: {
+    "codex-preview": "development",
+  },
+  icons: {
+    icon: "/favicon.svg",
+    shortcut: "/favicon.svg",
+  },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{__html:"try{document.documentElement.dataset.theme=localStorage.getItem('pd:theme')==='light'?'light':'dark'}catch{}"}} /></head>
+      <body className="antialiased">{children}</body>
+    </html>
+  );
+}
