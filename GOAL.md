@@ -228,3 +228,9 @@ Next bounded cart follow-up: preserve checked timestamp/catalog provenance for a
 Compared public desktop/mobile Hidden Clearances pages, all 130 expanded retailer labels plus four primary chips, local-detail gates, group setup and guide against current code and saved production evidence. Implemented visible removable active filters, direct searchable-store navigation, safe additional-coupon copying and exact unchanged-preview source provenance. 1,946 tests, TypeScript and build pass. See COMPETITIVE_AUDIT_V35.md and CART_PROVENANCE_AUDIT_V35.md.
 
 Next priorities remain real product-by-branch evidence, one functioning verified alert channel, actual source access/restoration, conditional campaigns/related-current-offer continuation, and measurable target revisit/publication timing. No new merchant or live account/alert activation is claimed. The full active goal continues.
+
+## V36 — local evidence and requested daily close
+
+Added exact branch/product/condition observations, private operator review and immutable receipts, concurrency-safe current reports, six-hour observation-bound expiry, public ZIP display and price requirements. 1,995 tests, TypeScript and build pass. Actual mobile QA found and fixed a scrolling-away close button. See LOCAL_REPORTS_V36.md.
+
+He requested today's work to close for review. Finish this validated release and its handoff, then start no further feature passes until requested. The overnight improvement automation is PAUSED; leave scheduled collection and the original Best Buy collector running. The product goal remains unfinished. TODAY_REVIEW_2026-09-13.md records shipped work, service setup and ordered remaining goals.

@@ -36,3 +36,21 @@ export const products=sqliteTable('price_products',{
   check('price_products_observed_order',sql`${t.observedAt}>=0 AND ${t.firstSeen}>=0 AND ${t.firstSeen}<=${t.observedAt}`),
   check('price_products_lifetime',sql`${t.expiresAt}<=${t.observedAt}+3600000 AND ${t.expiresAt}<=${t.ingestedAt}+3600000`),
 ]);
+export const localReports=sqliteTable('price_local_reports',{
+  id:text('id').primaryKey(),fingerprint:text('fingerprint').notNull(),identityKey:text('identity_key').notNull(),
+  publicJson:text('public_json').notNull(),evidenceNote:text('evidence_note').notNull(),zip:text('zip').notNull(),retailerId:text('retailer_id').notNull(),
+  state:text('state').notNull().default('pending'),revision:integer('revision').notNull().default(1),lastTransaction:text('last_transaction'),
+  observedAt:integer('observed_at').notNull(),expiresAt:integer('expires_at').notNull(),createdAt:integer('created_at').notNull(),reviewedAt:integer('reviewed_at'),
+},t=>[index('price_local_reports_public').on(t.zip,t.state,t.observedAt,t.id),index('price_local_reports_review').on(t.state,t.createdAt,t.id),
+  check('price_local_reports_state',sql`${t.state} IN ('pending','approved','rejected','withdrawn')`),
+  check('price_local_reports_json',sql`json_valid(${t.publicJson})`),
+  check('price_local_reports_revision',sql`${t.revision}>=1`),
+  check('price_local_reports_lifetime',sql`${t.observedAt}>=0 AND ${t.observedAt}<=${t.createdAt} AND ${t.expiresAt}>${t.observedAt} AND ${t.expiresAt}<=${t.observedAt}+21600000`),
+]);
+export const localHeads=sqliteTable('price_local_heads',{
+  identityKey:text('identity_key').primaryKey(),reportId:text('report_id'),revision:integer('revision').notNull().default(0),observedAt:integer('observed_at').notNull().default(0),
+},t=>[check('price_local_heads_revision',sql`${t.revision}>=0`)]);
+export const localReviews=sqliteTable('price_local_reviews',{
+  requestId:text('request_id').primaryKey(),fingerprint:text('fingerprint').notNull(),reportId:text('report_id').notNull(),revision:integer('revision').notNull(),
+  decision:text('decision').notNull(),reason:text('reason').notNull(),reviewedAt:integer('reviewed_at').notNull(),resultJson:text('result_json').notNull(),
+},t=>[uniqueIndex('price_local_reviews_report_revision').on(t.reportId,t.revision),check('price_local_reviews_decision',sql`${t.decision} IN ('approve','reject','withdraw')`),check('price_local_reviews_json',sql`json_valid(${t.resultJson})`)]);

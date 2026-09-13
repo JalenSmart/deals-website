@@ -165,3 +165,7 @@ All 1,919 regression checks, TypeScript, final build and the scoped mobile/deskt
 ## V35 — comparison, visible filters and clearer cart evidence
 
 [Current competitor audit](COMPETITIVE_AUDIT_V35.md) compares actual store membership, local/online workflows, alerts, coupons, mobile presentation and the limits of speed claims. [Complete store differences](COMPETITOR_STORES_V35.md) distinguish labels from working feeds. Active filter chips and direct store-directory navigation improve browsing; additional codes copy safely, and unchanged saved cart previews keep their original source timestamp. Repriced previews remain manual estimates. 1,946 tests, TypeScript and production build pass. See CART_PROVENANCE_AUDIT_V35.md for verification and remaining dependencies.
+
+## V36 — reviewed local observations and today's handoff
+
+Exact branch/product reports now have an operator-only import/review/withdrawal workflow, private audit history and expiry-bound public ZIP results. Mobile report conditions remain visible and the location close button stays reachable while scrolling. 1,995 tests, TypeScript and build pass. See LOCAL_REPORTS_V36.md and TODAY_REVIEW_2026-09-13.md for setup and remaining goals. No new merchant feed or customer-message delivery is claimed.
