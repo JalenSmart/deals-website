@@ -1,4 +1,6 @@
-export type Category = "electronics" | "gaming" | "clothing" | "kids" | "home" | "beauty" | "sports" | "tools" | "grocery" | "automotive" | "pets";
+export const categoryIds = ["electronics","computers","phones","cameras","gaming","clothing","shoes","jewelry","kids","toys","collectibles","home","appliances","beauty","health","sports","tools","garden","grocery","automotive","pets","office","arts","books","music","luggage","food","software","travel","industrial","other"] as const;
+export const filterCategoryIds = ["all",...categoryIds] as const;
+export type Category = typeof categoryIds[number];
 export type Condition = "new" | "used" | "open-box" | "refurbished" | "unknown";
 export type Deal = {
   id: string; source: string; retailer: string; retailerId: string;
@@ -18,12 +20,38 @@ export type Deal = {
 export type SourceStatus = { id: string; name: string; state: "live" | "error" | "needs-key" | "pending"; count: number; checkedAt: string | null; message: string; durationMs?: number; };
 export type Catalog = { deals: Deal[]; sources: SourceStatus[]; updatedAt: string; storage: string; scanning: boolean; };
 export const categories: { id: Category | "all"; name: string }[] = [
-  { id: "all", name: "All deals" }, { id: "electronics", name: "Electronics" },
-  { id: "gaming", name: "Gaming" }, { id: "clothing", name: "Clothing & shoes" },
-  { id: "kids", name: "Baby & kids" }, { id: "home", name: "Home & kitchen" },
-  { id: "beauty", name: "Beauty" }, { id: "sports", name: "Sports & outdoors" },
-  { id: "tools", name: "Tools & garden" }, { id: "grocery", name: "Grocery & household" },
-  { id: "automotive", name: "Auto & tires" }, { id: "pets", name: "Pet supplies" },
+  { id:"all",name:"All deals" },
+  {id:"electronics",name:"Electronics"},
+  {id:"computers",name:"Computers & accessories"},
+  {id:"phones",name:"Phones & wearables"},
+  {id:"cameras",name:"Cameras & photography"},
+  {id:"gaming",name:"Gaming"},
+  {id:"clothing",name:"Clothing"},
+  {id:"shoes",name:"Shoes"},
+  {id:"jewelry",name:"Jewelry & watches"},
+  {id:"kids",name:"Baby & kids"},
+  {id:"toys",name:"Toys & games"},
+  {id:"collectibles",name:"Trading cards & collectibles"},
+  {id:"home",name:"Home & furniture"},
+  {id:"appliances",name:"Kitchen & appliances"},
+  {id:"beauty",name:"Beauty & fragrance"},
+  {id:"health",name:"Health & personal care"},
+  {id:"sports",name:"Sports & outdoors"},
+  {id:"tools",name:"Tools & home improvement"},
+  {id:"garden",name:"Garden & patio"},
+  {id:"grocery",name:"Grocery & household"},
+  {id:"automotive",name:"Auto & tires"},
+  {id:"pets",name:"Pet supplies"},
+  {id:"office",name:"Office & school"},
+  {id:"arts",name:"Arts, crafts & sewing"},
+  {id:"books",name:"Books & media"},
+  {id:"music",name:"Musical instruments"},
+  {id:"luggage",name:"Luggage & travel gear"},
+  {id:"food",name:"Restaurants & food"},
+  {id:"software",name:"Software & subscriptions"},
+  {id:"travel",name:"Travel & experiences"},
+  {id:"industrial",name:"Industrial & business"},
+  {id:"other",name:"Other finds"},
 ];
 export function money(value: number, currency = "USD") { return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(value); }
 export function relative(value: string, now = Date.now()) {

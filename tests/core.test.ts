@@ -64,7 +64,7 @@ test("stacking requires mutual permission and a defined application order",()=>{
 });
 test("Amazon parser distinguishes reference prices from historical prices",()=>{
   const html='<div class="dcl-product-wrapper" data-csa-c-item-id="amzn1.asin.B00005UP2K"><a class="dcl-product-link" href="/dp/B00005UP2K"><span class="dcl-product-label">Kitchen mixer</span></a><div class="dcl-product-price-new"><span class="a-offscreen">$399.99</span></div><div class="dcl-product-price-old"><span class="a-offscreen">$499.99</span></div><span class="dcl-product-old-price-label">List</span></div>';
-  const [p]=parseAmazon(html);assert.equal(p.price,399.99);assert.equal(p.originalPrice,499.99);assert.equal(p.reference,"List");assert.equal(p.category,"home");
+  const [p]=parseAmazon(html);assert.equal(p.price,399.99);assert.equal(p.originalPrice,499.99);assert.equal(p.reference,"List");assert.equal(p.category,"appliances");
   assert.throws(()=>parseAmazon("<html>Access denied</html>"));
 });
 test("Old Navy coupon-only offers are discoverable without a base markdown",()=>{

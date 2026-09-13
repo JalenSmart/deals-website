@@ -1,11 +1,15 @@
+import { fastSource, type ScanLane } from "./scan-lanes";
 import { getProviders, validDeal, SourceError, bestbuyRefresh } from "./providers";
 import { claim, release, config, getRecord, putRecord, writeDeals, listRecords, readDeals, storageName, cleanup, withdrawDeals, consumeLimit, readWatchedDeals } from "./storage";
 import type { Catalog, SourceStatus } from "./catalog";
 export type ScanStatus = SourceStatus & {nextCheck:number; failures:number; lastSuccess?:string; cursor?:string; scopeIds?:string[];};
 export async function revision(){return (await getRecord<{value:string}>("catalog:revision"))?.value||"initial";}
 export async function changed(){await putRecord("catalog:revision","system",{value:crypto.randomUUID()});}
-export async function scan() {
-  const owner=crypto.randomUUID();const providers=getProviders(config());
+export async function scan(lane:ScanLane="all") {
+  if(lane!=="all"&&lane!=="fast"&&lane!=="heavy")throw new Error("Invalid scan lane");
+  const owner=crypto.randomUUID(), settings=config();
+  const isFast=(id:string)=>fastSource(id,!!settings.KEEPA_API_KEY);
+  const providers=getProviders(settings).filter(p=>lane==="all"||(lane==="fast"?isFast(p.id):!isFast(p.id)));
   const results:ScanStatus[]=[];
   // Keep large HTML parse jobs from exhausting a 128 MB Worker. Independent lightweight APIs run concurrently.
   const execute=async(p:ReturnType<typeof getProviders>[number])=>{
@@ -45,15 +49,14 @@ export async function scan() {
       await putRecord(`source:${p.id}`,"source",status);await changed();results.push(status);
     } finally {await release(`scanner:${p.id}`,owner);}
   };
-  const lightweight=["steam","cheapshark","gamerpower","bestbuy"];
-  const heavy=await Promise.all(providers.filter(p=>!lightweight.includes(p.id)).map(async p=>({p,next:(await getRecord<ScanStatus>(`source:${p.id}`))?.nextCheck||0})));
+  const heavy=await Promise.all(providers.filter(p=>!isFast(p.id)).map(async p=>({p,next:(await getRecord<ScanStatus>(`source:${p.id}`))?.nextCheck||0})));
   heavy.sort((a,b)=>a.next-b.next);let remainingNext=Date.now()+30000;
   await Promise.all([
-    Promise.all(providers.filter(p=>lightweight.includes(p.id)).map(execute)),
+    Promise.all(providers.filter(p=>isFast(p.id)).map(execute)),
     (async()=>{const began=Date.now();for(let i=0;i<heavy.length;i++){if(Date.now()-began>20000){remainingNext=Math.min(remainingNext,...heavy.slice(i).map(x=>x.next));break;}await execute(heavy[i].p);}})()
   ]);
   await putRecord("scanner:heartbeat","system",{at:new Date().toISOString()});
-  if(await claim("cleanup",owner,3600000))await cleanup();
+  if(lane!=="fast"&&await claim("cleanup",owner,3600000))await cleanup();
   const scheduled=results.filter(s=>providers.some(p=>p.id===s.id&&p.configured&&!p.external));
   return {sources:results.map(({scopeIds,cursor,...s})=>s),nextCheck:Math.max(Date.now(),Math.min(remainingNext,Date.now()+30000,...scheduled.map(s=>s.nextCheck)))};
 }

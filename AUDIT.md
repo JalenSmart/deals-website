@@ -44,3 +44,8 @@ Root verification: 65 tests (including 21 account security tests and 22 schedule
 Image source checks: IKEA native 1400×1400, Old Navy original 1500×2000, Costco source 2400×2400, REI source-served 2000×2000, Steam 616×353 over tiny deal-provider thumbnails. Larger dimensions are not a claim of extra native detail or product-photo ownership. Original URLs remain fallbacks.
 
 Live source availability can differ by hosting location. Registered sources awaiting approved feeds/keys are shown as such; a mapped physical store is never treated as verified local deal inventory. OpenStreetMap data timestamps and coverage limits are visible.
+# September 13 Amazon and category expansion
+
+90 automated checks pass, including 11 Amazon regressions and 36 scan-lane/Worker checks. TypeScript and production build pass. Twelve local HTTP checks pass with 4,126 active offers, including 293 Amazon offers at that observation. Browser QA confirmed searchable categories and collectible filtering at mobile width. The category drawer now has an opaque dark background.
+
+Independent audit fixes: category-specific failures no longer stall Amazon rotation; missing comparison metadata no longer withdraws an AVAILABLE product; explicit grid expiration overrides contradictory featured cards. Public category and pagination coverage is documented in AMAZON_COVERAGE.md. Source availability can differ in production; disconnected retailer/Auth/notification connections remain labeled accurately.

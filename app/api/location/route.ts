@@ -1,8 +1,9 @@
 import {z} from "zod";
+import {filterCategoryIds} from "../../../lib/catalog";
 import {geocodeUs,lookupNearby} from "../../../lib/location.js";
 import {config,consumeLimit} from "../../../lib/storage";
 import {hmac,readBoundedText,BodyError} from "../../../lib/security";
-const kinds=["all","electronics","gaming","clothing","kids","home","beauty","sports","tools","grocery","automotive","pets","food","health"] as const;
+const kinds=filterCategoryIds;
 const schema=z.discriminatedUnion("action",[
   z.object({action:z.literal("zip"),zip:z.string().regex(/^\d{5}(?:-\d{4})?$/)}).strict(),
   z.object({action:z.literal("city"),city:z.string().min(2).max(80),state:z.string().regex(/^[a-zA-Z]{2}$/)}).strict(),

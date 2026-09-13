@@ -4,6 +4,8 @@ import {request,normalize,validDeal,classify,SourceError,USER_AGENT} from "./ret
 export {request,normalize,validDeal,classify,SourceError,USER_AGENT} from "./retailer-core";
 import {discoverPromotions} from "./coupons";
 import {additionalProviders} from "./retailers";
+import {amazonPublic} from "./amazon-public";
+export {parseAmazon,amazonPublic} from "./amazon-public";
 export async function steam(): Promise<Deal[]> {
   const data = await (await request("https://store.steampowered.com/api/featuredcategories?cc=us&l=en")).json() as { specials: { items: any[] } };
   return (data.specials?.items ?? []).filter(p => p.discounted && p.discount_percent > 0).map(p => normalize({ id: `steam-${p.type}-${p.id}`, source: "steam", retailer: "Steam", retailerId: "steam", title: p.name, price: p.final_price / 100, originalPrice: p.original_price / 100, currency: p.currency || "USD", image: p.large_capsule_image || p.header_image, imageFallbacks:[p.header_image].filter(Boolean), url: `https://store.steampowered.com/${p.type === 1 ? "sub" : p.type === 2 ? "bundle" : "app"}/${p.id}/`, endsAt: p.discount_expiration ? new Date(p.discount_expiration * 1000).toISOString() : null }));
@@ -107,12 +109,6 @@ export async function amazon(key:string,cursor?:string):Promise<CollectionBatch>
   const intervalMs=Number(data.tokensLeft)>=5?1000:Math.max(1000,(Number(data.refillIn)||60000)+Math.max(0,Math.ceil((5-Number(data.tokensLeft||0))/Math.max(1,Number(data.refillRate)||1))-1)*60000);
   return {deals,cursor:JSON.stringify(next),intervalMs,message:`Price-change discovery · ${["Amazon","marketplace new","lightning","Warehouse","Like New","Prime"][state.typeIndex]} · page ${state.page+1} · observations up to 12h old`};
 }
-export function parseAmazon(html:string):Deal[]{
-  const $=load(html);const deals:Deal[]=[];
-  $(".dcl-product-wrapper").each((_,element)=>{const card=$(element);const title=card.find(".dcl-product-label").text().trim();const path=card.find("a.dcl-product-link").attr("href");const asin=card.attr("data-csa-c-item-id")?.match(/amzn1\.asin\.([A-Z0-9]{10})/)?.[1]||path?.match(/\/dp\/([A-Z0-9]{10})/)?.[1];const price=Number(card.find(".dcl-product-price-new .a-offscreen").first().text().replace(/[^\d.]/g,""));const originalPrice=Number(card.find(".dcl-product-price-old .a-offscreen").first().text().replace(/[^\d.]/g,""));if(!title||!asin||!price||originalPrice<=price)return;deals.push(normalize({id:`amazon-${asin}`,source:"amazon",retailer:"Amazon",retailerId:"amazon",title,category:classify(title),price,originalPrice,image:card.find(".dcl-product-image-container img").attr("src")||"",url:`https://www.amazon.com/dp/${asin}`,availability:"unknown",reference:card.find(".dcl-product-old-price-label").text().trim()||"Amazon reference price",note:"Featured Amazon offer. Confirm the seller, stock and promotion eligibility at checkout."}));});
-  if(!$(".dcl-product-wrapper").length)throw new Error("Amazon featured deals are unavailable to this scanner");return deals;
-}
-export async function amazonPublic(){return parseAmazon(await(await request("https://www.amazon.com/deals")).text());}
 export function parseUlta(html:string):Deal[]{
   const match=html.match(/window\.__APOLLO_STATE__\s*=\s*(\{[^\r\n]*\})/);if(!match)throw new Error("Ulta's page format changed");
   const tree=JSON.parse(match[1]);const items:any[]=[];const stack=[tree];while(stack.length){const value=stack.pop();if(!value||typeof value!=="object")continue;if(value.productId&&value.productName&&value.salePrice)items.push(value);else for(const child of Object.values(value))if(child&&typeof child==="object")stack.push(child);}
@@ -129,7 +125,7 @@ export function getProviders(config: Record<string,string|undefined> = {}): Prov
   { id:"newegg", name:"Newegg", intervalMs:60000, run:newegg, configured:true },
   { id:"nike", name:"Nike", intervalMs:120000, run:nike, configured:true },
   { id:"oldnavy", name:"Old Navy", intervalMs:120000, run:oldnavy, configured:true },
-  { id:"amazon", name:config.KEEPA_API_KEY?"Amazon · Keepa":"Amazon · Featured deals", intervalMs:60000, run:cursor=>config.KEEPA_API_KEY?amazon(config.KEEPA_API_KEY,cursor):amazonPublic(), configured:true },
+  { id:"amazon", name:config.KEEPA_API_KEY?"Amazon · Keepa":"Amazon · All departments", intervalMs:config.KEEPA_API_KEY?60000:30000, ttlMs:config.KEEPA_API_KEY?12*3600000:2*3600000, run:cursor=>config.KEEPA_API_KEY?amazon(config.KEEPA_API_KEY,cursor):amazonPublic(cursor), configured:true },
   { id:"ulta", name:"Ulta Beauty", intervalMs:180000, run:ulta, configured:true },
   { id:"bestbuy", name:"Best Buy", intervalMs:30000, run:cursor=>bestbuy(config.BESTBUY_API_KEY!,cursor), configured:!!config.BESTBUY_API_KEY, setup:"Connect a Best Buy API key" },
   {id:"carters",name:"Carter’s",intervalMs:30000,run:async()=>[],configured:false,external:true,setup:"Browser collector connection required"},

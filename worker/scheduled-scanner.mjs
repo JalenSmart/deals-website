@@ -1,4 +1,5 @@
 export const SCAN_URL = 'https://price-deals-radar.jonathandc-dev.chatgpt.site/api/scan';
+export const LANE_CALL_LIMITS = Object.freeze({ all: 12, fast: 12, heavy: 4 });
 export const BOUNDS = Object.freeze({ pollWindowMs: 55_000, hardDeadlineMs: 70_000, requestTimeoutMs: 70_000, minPollMs: 1_000, maxCalls: 12, maxFailures: 3, maxBodyBytes: 131_072 });
 
 function secret(value) {
@@ -54,14 +55,17 @@ export function createRunner({
   setTimer = (callback, milliseconds) => setTimeout(callback, milliseconds),
   clearTimer = timer => clearTimeout(timer),
 } = {}) {
-  return async function run(env) {
+  return async function run(env, lane = "all") {
     const start = now(), pollUntil = start + BOUNDS.pollWindowMs, hardUntil = start + BOUNDS.hardDeadlineMs;
     let calls = 0, failures = 0, scans = 0, sourceErrors = 0, lastHttpStatus = null, nextCheck = null;
     const result = (ok, reason) => ({ ok, reason, calls, scans, sourceErrors, lastHttpStatus, nextCheck, durationMs: Math.max(0, now() - start) });
+    if (lane !== 'all' && lane !== 'fast' && lane !== 'heavy') return result(false, 'invalid-lane');
+    const maxCalls = LANE_CALL_LIMITS[lane];
+    const scanUrl = lane === 'all' ? SCAN_URL : `${SCAN_URL}?lane=${lane}`;
     const scannerToken = secret(env.SCANNER_TOKEN), sitesToken = secret(env.SITES_API_TOKEN);
     if (!scannerToken || !sitesToken) return result(false, 'missing-or-invalid-secret');
     let nextRequestAt = start;
-    while (calls < BOUNDS.maxCalls && now() < pollUntil) {
+    while (calls < maxCalls && now() < pollUntil) {
       if (nextRequestAt >= pollUntil) return result(scans > 0 && failures === 0, failures === 0 ? 'next-check-outside-window' : 'backoff-outside-window');
       const wait = Math.max(0, nextRequestAt - now());
       if (wait > 0) await sleep(wait);
@@ -72,7 +76,7 @@ export function createRunner({
       let retryDelay = null;
       calls++;
       try {
-        const response = await fetchImpl(SCAN_URL, {
+        const response = await fetchImpl(scanUrl, {
           method: 'POST', redirect: 'manual', signal: controller.signal,
           headers: {
             Authorization: `Bearer ${scannerToken}`,
@@ -111,11 +115,18 @@ export function createRunner({
         clearTimer(timer);
       }
     }
-    return result(scans > 0, calls >= BOUNDS.maxCalls ? 'call-limit' : 'poll-window-ended');
+    return result(scans > 0, calls >= maxCalls ? 'call-limit' : 'poll-window-ended');
   };
 }
 
 export const runScheduled = createRunner();
+export async function runScheduledLanes(env, run = runScheduled) {
+  const outcomes = await Promise.all(['fast', 'heavy'].map(async lane => {
+    try { return { lane, ...await run(env, lane) }; }
+    catch { return { lane, ok: false, reason: 'runner-failed', calls: 0, scans: 0 }; }
+  }));
+  return { ok: outcomes.every(outcome => outcome.ok), calls: outcomes.reduce((sum, outcome) => sum + outcome.calls, 0), outcomes };
+}
 
 export default {
   fetch() {
@@ -123,8 +134,8 @@ export default {
   },
   async scheduled(controller, env) {
     controller.noRetry();
-    const outcome = await runScheduled(env);
-    console.log(JSON.stringify({ event: 'scanner-cycle', ...outcome }));
-    if (!outcome.ok) throw new Error(`Scanner cycle failed: ${outcome.reason}`);
+    const cycle = await runScheduledLanes(env);
+    for (const outcome of cycle.outcomes) console.log(JSON.stringify({ event: 'scanner-cycle', ...outcome }));
+    if (!cycle.ok) throw new Error('Scanner cycle failed');
   },
 };
