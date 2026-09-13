@@ -18,6 +18,7 @@ function explorer(start='https://example.test/',detail={deal:null,history:null,l
   const filterHook=compile('app/use-explorer-filters.ts',{'react':h.react,'../lib/explorer-filters':filterModule},globals);
   const feed={data:{summary:baseSummary,totalMatching:0,highlights:[]},results:[],loading:false,pending:false,loadingMore:false,error:null,refresh(){},loadMore(){},read(){return this;}};
   const dependencies={
+    '../lib/account-request':{accountRequest:async()=>({configured:true,account:null})},
     'react':h.react,'lucide-react':icons,'./offer-qualifiers':qualifierModule,'./use-explorer-filters':filterHook,'../lib/explorer-filters':filterModule,'../lib/catalog':catalog,'../lib/stores':stores,
     '../lib/deal-links':links,'../lib/deal-freshness':freshness,'../lib/product-search':{productLinkKey:()=>null},
     './use-saved-finds':{useSavedFinds:()=>({state:{items:[]}})},'./use-paged-feed':{usePagedFeed:(query,enabled)=>{feedQueries.push({query,enabled});return feed;}},

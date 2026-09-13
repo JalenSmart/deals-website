@@ -79,7 +79,7 @@ test('oversized and extra-field requests fail without upstream calls', async () 
   assert.equal(f.calls.length, 0);
 });
 test('CAPTCHA requirement and supported REST field pass-through', async () => {
-  const f = fixture({ config: { AUTH_CAPTCHA_REQUIRED: 'true' } });
+  const f = fixture({ config: { AUTH_CAPTCHA_REQUIRED: 'true', AUTH_CAPTCHA_PROVIDER: 'turnstile', AUTH_CAPTCHA_SITE_KEY: 'public-test-site-key' } });
   assert.equal((await f.api.requestCode(req('request-code', { email: 'buyer@example.test', website: '' }))).status, 400);
   assert.equal(f.calls.length, 0);
   assert.equal((await f.api.requestCode(req('request-code', { email: 'buyer@example.test', website: '', captchaToken: 'test-challenge' }))).status, 200);

@@ -201,3 +201,10 @@ Resolved 65 Other listings in a fixed 182-row production sample using explicit p
 Verified retailer-specific partner feed offerings: Jomashop through CJ and Under Armour US through Awin advertiser 15431 (advertised daily updates). No feed account entitlement or new source activation is claimed. UA has a 23-observation offline prototype with 12 passing tests. Walmart 412, Sam's Club 412, REI 520 and Newegg 403 were current failures at 14:29 UTC.
 
 Next concrete account work: readiness plus CAPTCHA UI/token lifecycle and bounded signup request handling. Account favorites are stored only after configuration and do not yet affect ranking; alerts have no subscriptions or delivery. Supabase tool access and actual runtime settings remain unverified. Do not add a service-role key merely for Auth; it would change catalog storage away from Sites D1. See Temp/pd-v30-account-audit/README.md. Continue the full active goal; no completion or blocked claim.
+
+
+## V31 account readiness, lifecycle and mobile fixes
+
+Added local readiness and compact Turnstile UI, fresh-proof resend handling, strict bounded account responses, absolute cooldowns and cancellation/response ownership. Fixed old account hydration overwriting newer actions, optional-phone restoration and local logout when configuration/budgets/providers are unavailable. Remote revocation is reported conservatively. The close control stays reachable in a scrolled mobile profile. All 1,473 tests, TypeScript and production build pass; 320/390/1280px isolated UI checks pass. See ACCOUNT_AUDIT_V31.md and data/v31-* for scope/evidence.
+
+No production Auth configuration, database migration, real send, new source or scan-rate change. Supabase tools remain unavailable; readiness is local configuration metadata, not proof of provider setup. Existing accounts/favorites and alerts are not claimed live. The full active goal continues with preference ranking, permitted merchant activation, product×branch evidence and freshness/latency measurement.

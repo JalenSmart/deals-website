@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useRef, useLayoutEffect } from "react";
 import { Bookmark, ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Clock3, ExternalLink, Flame, Gamepad2, Headphones, HeartPulse, LayoutGrid, Menu, Package, RefreshCw, Search, Shirt, SlidersHorizontal, Sparkles, Tag, Tent, TrendingDown, X, Zap, Baby, House, Radio, Moon, Sun, Bell, Hammer, ShoppingBasket, CarFront, PawPrint, MapPin, UserRound, Laptop, Smartphone, Camera, Footprints, Gem, Puzzle, Layers3, CookingPot, Cross, Flower2, BriefcaseBusiness, Palette, BookOpen, Music, Luggage, Utensils, Code2, Plane, Factory } from "lucide-react";
 import AccountSetup,{type Account} from "./account-setup";
+import {accountRequest} from '../lib/account-request';
 import NearbyStores,{type Area} from "./nearby-stores";
 import StoreDirectory from "./store-directory";
 import AlertSetup from "./alert-setup";
@@ -68,7 +69,10 @@ export default function DealExplorer() {
   const [accountOpen,setAccountOpen]=useState(false),[account,setAccount]=useState<Account|null>(null);
   const [areaOpen,setAreaOpen]=useState(false),[area,setArea]=useState<Area|null>(null);
   const openAlerts=()=>{if(account?.profile)setAlertsOpen(true);else setAccountOpen(true);};
-  useEffect(()=>{const controller=new AbortController();fetch("/api/account/session",{signal:controller.signal,cache:"no-store"}).then(r=>r.json() as Promise<{account?:Account|null}>).then(data=>setAccount(data.account||null)).catch(()=>{});return()=>controller.abort();},[]);
+  const accountHydration=useRef<AbortController|null>(null),accountRevision=useRef(0);
+  const cancelAccountHydration=()=>{accountRevision.current++;accountHydration.current?.abort();};
+  const publishAccount=(next:Account|null)=>{cancelAccountHydration();setAccount(next);};
+  useEffect(()=>{const controller=new AbortController(),revision=accountRevision.current;accountHydration.current=controller;void accountRequest('session',{signal:controller.signal}).then(data=>{if(!controller.signal.aborted&&revision===accountRevision.current)setAccount(data.account||null);}).catch(()=>{});return()=>controller.abort();},[]);
 
   const filters:FeedQuery=useMemo(()=>({query,category,retailer,sort,condition,maxPrice:maximumPrice(maxPrice),minDiscount,includeCoupons,sourceZip:/^\d{5}$/.test(sourceZip)?sourceZip:null,priceContext}),[query,category,retailer,sort,condition,maxPrice,minDiscount,includeCoupons,sourceZip,priceContext]);
   const feed=usePagedFeed(filters,urlReady);
@@ -120,7 +124,7 @@ export default function DealExplorer() {
     {savedOpen&&<SavedFinds saved={saved} now={now} sourceStates={new Map(catalog.sources.map(source=>[source.id,source.state]))} onClose={()=>setSavedOpen(false)} onOpen={id=>{setSavedOpen(false);setSelectedId(id);const url=new URL(location.href);url.searchParams.set("deal",id);history.replaceState(history.state,"",url);}}/>}
     {storesOpen&&<StoreDirectory summary={catalog} onClose={()=>setStoresOpen(false)} onSelect={id=>{explorer.browseRetailer(id);setSearchNote("");window.scrollTo({top:0});}}/>}
     {areaOpen&&<NearbyStores area={area} summary={catalog} onArea={setArea} onClose={()=>setAreaOpen(false)} onSourceZip={zip=>{explorer.browseSourceZip(zip);setAreaOpen(false);setSearchNote('');window.scrollTo({top:0});}} onStore={id=>{explorer.browseRetailer(id);setSearchNote('');window.scrollTo({top:0});}}/>}
-    {accountOpen&&<AccountSetup current={account} onAccount={setAccount} onClose={()=>setAccountOpen(false)} onAlerts={()=>{setAccountOpen(false);setAlertsOpen(true);}}/>}
+    {accountOpen&&<AccountSetup current={account} onAccount={publishAccount} onActivity={cancelAccountHydration} onClose={()=>setAccountOpen(false)} onAlerts={()=>{setAccountOpen(false);setAlertsOpen(true);}}/>}
     {alertsOpen && account && <AlertSetup account={account} initialCategory={category} onClose={()=>setAlertsOpen(false)}/>}
     {sidebarOpen && <button className="nav-scrim" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}
     <aside id="category-navigation" className={`sidebar ${sidebarOpen ? "is-open" : ""}`}>

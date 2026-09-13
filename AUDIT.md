@@ -175,3 +175,10 @@ Full suite 1,324/1,324 passed before final presentation-only refinements. Final 
 ## V30 category precision and signup readiness findings
 
 Added explicit product-kind rules for appliance/furniture/networking/grocery/health/book and other missing nouns. Independent review fixed 17 additional word-collision cases (seven historical listings and ten synthetic cases), preserving Nike Book 2 shoes, toys/crafts, media, smartwatches, patio tables and child-audience taxonomy. The fixed fresh 182-listing sample has 65 Other-to-specific corrections. No live completeness/accuracy percentage is inferred. All 1,399 tests, TypeScript and production build pass; logs and post-publication proofs are in data/v30-*. Full scope, source research and account dependency map: CATEGORY_AUDIT_V30.md.
+
+
+## V31 account readiness, lifecycle and mobile fixes
+
+Added local readiness and compact Turnstile UI, fresh-proof resend handling, strict bounded account responses, absolute cooldowns and cancellation/response ownership. Fixed old account hydration overwriting newer actions, optional-phone restoration and local logout when configuration/budgets/providers are unavailable. Remote revocation is reported conservatively. The close control stays reachable in a scrolled mobile profile. All 1,473 tests, TypeScript and production build pass; 320/390/1280px isolated UI checks pass. See ACCOUNT_AUDIT_V31.md and data/v31-* for scope/evidence.
+
+No production Auth configuration, database migration, real send, new source or scan-rate change. Supabase tools remain unavailable; readiness is local configuration metadata, not proof of provider setup. Existing accounts/favorites and alerts are not claimed live. The full active goal continues with preference ranking, permitted merchant activation, product×branch evidence and freshness/latency measurement.
