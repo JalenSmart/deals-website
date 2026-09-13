@@ -96,4 +96,6 @@ test('registered hook tools use the latest actions ref rather than permanently c
   render();const lookup=name=>registrations.find(r=>r.tool.name===name).tool;
   assert.equal(lookup('read_deal_results').execute({}).value,'mounted');current={value:'updated-after-network'};render();assert.equal(lookup('read_deal_results').execute({}).value,'updated-after-network');
   assert.equal(lookup('filter_deals').execute({query:'TURBRO'}).value,'new-query');assert.equal(applied.query,'TURBRO');assert.equal(flushes,1);assert.equal(registrations.length,2);
+  assert.deepEqual(plain(lookup('filter_deals').inputSchema.properties.priceContext.enum),['all','online-advertised','warehouse-advertised','source-location','unspecified']);
+  lookup('filter_deals').execute({priceContext:'warehouse-advertised'});assert.equal(applied.priceContext,'warehouse-advertised');assert.throws(()=>lookup('filter_deals').execute({priceContext:'local-stock'}));
 });

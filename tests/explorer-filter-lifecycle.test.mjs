@@ -30,3 +30,13 @@ test('Back and forward restore every filter and clear previous values absent in 
 test('Reset clears all filter URL state and unmount removes the navigation listener',()=>{
   const h=harness('https://example.test/?retailer=walmart&minDiscount=50&deal=a');h.render();h.render().reset();h.render();assert.equal(new URL(h.location.href).search,'?deal=a');h.unmount();assert.equal(h.listeners.size,0);
 });
+
+test('price context survives hydration, sharing and navigation, and resets with retailer/area browsing',()=>{
+ const h=harness('https://example.test/?priceContext=source-location&sourceZip=01001');h.render();let view=h.render();assert.equal(view.filters.priceContext,'source-location');
+ assert.equal(new URL(filters.filterShareUrl('https://example.test',view.filters)).searchParams.get('priceContext'),'source-location');
+ view.setFilter('priceContext','warehouse-advertised');view=h.render();assert.equal(new URL(h.location.href).searchParams.get('priceContext'),'warehouse-advertised');
+ h.navigate('https://example.test/?priceContext=online-advertised');view=h.render();assert.equal(view.filters.priceContext,'online-advertised');
+ view.browseRetailer('amazon');view=h.render();assert.equal(view.filters.priceContext,'all');assert.equal(new URL(h.location.href).searchParams.has('priceContext'),false);
+ view.setFilter('priceContext','unspecified');h.render().browseSourceZip('01001');assert.equal(h.render().filters.priceContext,'all');
+ for(const query of ['priceContext=local','priceContext=source-location&priceContext=online-advertised'])assert.equal(filters.readExplorerFilters(query).priceContext,'all');h.unmount();
+});

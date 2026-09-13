@@ -176,7 +176,7 @@ Priorities: (1) reviewed exact-product/branch evidence and Walmart/Lowe's/Target
 
 ## V26 Walmart product catalog and cart identity
 
-The separate observed-product catalog is now integrated: regular-price observations, D1 indexed search, exact listing detail, monotonic/out-of-stock handling, independent product/coupon expiry, private browser basket persistence and listing-scoped coupon calculations. See PRODUCT_CATALOG_AUDIT_V26.md. Full suite: 1,297 passing tests; final presentation/lifecycle checks: 51 passing plus TypeScript/build. Mobile widths 320/390 and desktop1280 were inspected against an isolated local D1 fixture. No additional retailer scan was added.
+The separate observed-product catalog is now integrated: regular-price observations, D1 indexed search, exact listing detail, monotonic/out-of-stock handling, independent product/coupon expiry, private browser basket persistence and listing-scoped coupon calculations. See PRODUCT_CATALOG_AUDIT_V26.md. Full suite: 1,297 passing tests; final presentation/lifecycle checks: 51 passing plus TypeScript/build. Mobile widths 320/390 and desktop 1280 were inspected against an isolated local D1 fixture. No additional retailer scan was added.
 
 Continue source recovery and verified local product/branch evidence first, then account/alert activation and the merchant gaps identified in COMPETITIVE_AUDIT_V25.md. Walmart's currently failing source remains a real coverage constraint; the product index is not full inventory. Do not mark this broader goal complete.
 
@@ -184,4 +184,11 @@ Continue source recovery and verified local product/branch evidence first, then 
 
 Expanded the existing attributed GamerPower request to games, DLC/rewards and playable tests at its unchanged ten-minute interval. The inspected98-row response yields90 candidates after expired offers and platform promotions are excluded. Preserve eligibility instructions, distinguish offer types, reject malformed snapshots and stop using source-listed worth as a verified former selling price. Listing/tool projections preserve these distinctions. See GIVEAWAY_COVERAGE_AUDIT_V28.md and data/v28-* for validation and actual release evidence.
 
-Academy has a prepared offline parser; Macy's returned403 and Gap returned a productless shell. None is an enabled new retailer connection. Walmart412 remains upstream of parsing. Continue reviewed exact-product/branch evidence, functioning missing sources, then connected accounts/alerts and campaign economics. The competitor report and full store roster remain COMPETITIVE_AUDIT_V25.md and COMPETITOR_STORES_20260913.md. The broader goal stays active.
+Academy has a prepared offline parser; Macy's returned 403 and Gap returned a productless shell. None is an enabled new retailer connection. Walmart412 remains upstream of parsing. Continue reviewed exact-product/branch evidence, functioning missing sources, then connected accounts/alerts and campaign economics. The competitor report and full store roster remain COMPETITIVE_AUDIT_V25.md and COMPETITOR_STORES_20260913.md. The broader goal stays active.
+
+
+## V29 price context and exact listing guidance
+
+Implemented explicit evidence-context filtering throughout the feed, URL state, pagination and WebMCP tools, plus exact ASIN/SKU/product identifiers with optional seller/variant/offer details. Independent review fixed malformed-identity crashes, record/link conflict reporting and obsolete seller copy confirmations. Mobile notes now scroll within the main panel and the close control remains accessible. Full suite 1,324 passing; final relevant UI/tool suite 25 passing; TypeScript/build pass. See PRICE_CONTEXT_AUDIT_V29.md and data/v29-* for evidence.
+
+Kohl's and DICK'S returned 403; Samsung supplied 21 unpriced product-link targets; Wayfair supplied 33 events and one inspected event with six priced displayed variants. These are research results, not enabled feeds or licensed feed grants. Continue verified local product/branch evidence, source recovery, approved missing retailer connections and connected accounts/alerts. The broader goal remains active.

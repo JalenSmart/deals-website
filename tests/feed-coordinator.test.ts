@@ -34,6 +34,15 @@ test('filter changes abort old work; ignored-abort late success cannot overwrite
   assert.deepEqual(feed.getState().results.map(d=>d.id),['b']);assert.equal(feed.getState().query?.query,'b');
 });
 
+test('changing only price context cancels old pages and cannot show a late previous-context response',async()=>{
+  const old=deferred<Response>(),next=deferred<Response>(),{feed,calls}=setup([old.promise,next.promise]);
+  const first=feed.setQuery({...query,priceContext:'source-location'}),second=feed.setQuery({...query,priceContext:'online-advertised'});
+  assert.equal(calls[0].init.signal?.aborted,true);assert.equal(feed.getState().results.length,0);
+  assert.equal(new URL(calls[1].url,'https://example.test').searchParams.get('priceContext'),'online-advertised');
+  old.resolve(response(page('local',['local-item'],0,'old-cursor')));await first;assert.equal(feed.getState().results.length,0);
+  next.resolve(response(page('online',['online-item'])));await second;assert.deepEqual(feed.getState().results.map(d=>d.id),['online-item']);assert.equal(feed.getState().loadedPages,1);
+});
+
 test('old finally cannot clear the newer query pending state',async()=>{
   const old=deferred<Response>(),next=deferred<Response>(),{feed}=setup([old.promise,next.promise]);
   const a=feed.setQuery(query),b=feed.setQuery({...query,retailer:'nike'});

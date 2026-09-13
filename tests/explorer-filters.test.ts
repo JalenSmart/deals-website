@@ -4,7 +4,7 @@ import {defaultExplorerFilters,readExplorerFilters,writeExplorerFilters,filterSh
 import {productLinkKey} from '../lib/product-search';
 
 test('All filter choices roundtrip through a link, including zero price, source ZIP and no coupons',()=>{
-  const filters={query:'C++ & vacuum',category:'home' as const,retailer:'walmart',condition:'used' as const,sort:'price-desc' as const,maxPrice:'0',minDiscount:23,includeCoupons:false,sourceZip:'01001'};
+  const filters={query:'C++ & vacuum',category:'home' as const,retailer:'walmart',condition:'used' as const,sort:'price-desc' as const,maxPrice:'0',minDiscount:23,includeCoupons:false,sourceZip:'01001',priceContext:'source-location' as const};
   const url=filterShareUrl('https://example.test',filters);
   assert.deepEqual(readExplorerFilters(new URL(url).search),filters);
 });

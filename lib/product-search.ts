@@ -29,6 +29,7 @@ export function productSearchKeys(deal:SearchableDeal):readonly string[] {
   if(scalar.test(deal.id))keys.add(`record|${deal.id.toLowerCase()}`);
   const linked=productLinkKey(deal.url);
   const item=deal.productIdentity?.itemId;
+  if(item!==undefined&&(typeof item!=='string'||!scalar.test(item)))return Object.freeze([...keys]);
   const linkedItem=linked?.slice(linked.indexOf(':')+1);
   const recordItem=deal.id.startsWith(`${deal.retailerId}-`)?deal.id.slice(deal.retailerId.length+1):'';
   const knownRecord=deal.retailerId==='amazon'?/^[a-z0-9]{10}$/i.test(recordItem):Object.values(hosts).includes(deal.retailerId)&&/^\d{1,40}$/.test(recordItem);

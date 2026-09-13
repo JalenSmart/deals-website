@@ -23,7 +23,7 @@ function explorer(start='https://example.test/',detail={deal:null,history:null,l
     './use-saved-finds':{useSavedFinds:()=>({state:{items:[]}})},'./use-paged-feed':{usePagedFeed:(query,enabled)=>{feedQueries.push({query,enabled});return feed;}},
     './use-deal-detail':{useDealDetail:()=>detail},'./use-deal-tools':{useDealTools(){}},'../lib/deal-tool-results':{projectDealToolResults(){}},'../lib/images':{imageCandidates:()=>[]},
   };
-  for(const name of['account-setup','nearby-stores','store-directory','alert-setup','modal','spotlight-carousel','coupon-breakdown','deal-share','price-history','site-info-links','filter-share','source-freshness','saved-finds'])dependencies['./'+name]={default:name==='store-directory'?'StoreDirectory':name==='modal'?'Modal':name,SaveFindButton:'SaveFindButton'};
+  for(const name of['account-setup','nearby-stores','store-directory','alert-setup','modal','spotlight-carousel','coupon-breakdown','deal-share','price-history','site-info-links','filter-share','source-freshness','saved-finds','offer-identity'])dependencies['./'+name]={default:name==='store-directory'?'StoreDirectory':name==='modal'?'Modal':name,SaveFindButton:'SaveFindButton'};
   const component=compile('app/deal-explorer.tsx',dependencies,globals);
   h.render(()=>component.default());
   return{h,b,clock,feedQueries,get view(){return h.view;},render:()=>h.render(),setDetail(value){detail=value;return h.render();},unmount:()=>h.unmount()};
@@ -50,15 +50,15 @@ test('Connected current offers retain an accurate count and directory name searc
   find(h.view,node=>node.props?.['aria-label']==='Search stores').props.onChange({target:{value:'AMAZ'}});h.render();assert.equal([...nodes(h.view)].filter(node=>node.props?.className==='directory-row').length,1);assert.ok(rowFor(h.view,'Amazon'));h.unmount();
 });
 test('Actual Explorer → Directory → filter hook browsing clears every restrictive filter and preserves selected-deal URL state',()=>{
-  const h=explorer('https://example.test/?q=OLED&category=gaming&retailer=walmart&condition=used&sort=price-desc&maxPrice=5&minDiscount=75&includeCoupons=false&sourceZip=01001&deal=amazon%3AA');
+  const h=explorer('https://example.test/?q=OLED&category=gaming&retailer=walmart&condition=used&sort=price-desc&maxPrice=5&minDiscount=75&includeCoupons=false&sourceZip=01001&priceContext=source-location&deal=amazon%3AA');
   assert.equal(h.feedQueries.at(-1).query.sourceZip,'01001');assert.equal(h.feedQueries.at(-1).query.maxPrice,5);
   find(h.view,node=>node.props?.['aria-label']==='Browse all 1 stores with offers').props.onClick();h.render();
   const directoryNode=find(h.view,node=>node.type==='StoreDirectory');assert.ok(directoryNode);
   const d=directory(directoryNode.props);find(d.view,node=>node.props?.['aria-label']==='Browse Amazon deals').props.onClick();h.render();
   const query=JSON.parse(JSON.stringify(h.feedQueries.at(-1).query));
-  assert.deepEqual(query,{query:'',category:'all',retailer:'amazon',sort:'best',condition:'all',maxPrice:null,minDiscount:0,includeCoupons:true,sourceZip:null});
+  assert.deepEqual(query,{query:'',category:'all',retailer:'amazon',sort:'best',condition:'all',maxPrice:null,minDiscount:0,includeCoupons:true,sourceZip:null,priceContext:'all'});
   const params=new URL(h.b.location.href).searchParams;assert.equal(params.get('retailer'),'amazon');assert.equal(params.get('deal'),'amazon:A');
-  for(const key of['q','category','condition','sort','maxPrice','minDiscount','includeCoupons','sourceZip'])assert.equal(params.has(key),false,key);
+  for(const key of['q','category','condition','sort','maxPrice','minDiscount','includeCoupons','sourceZip','priceContext'])assert.equal(params.has(key),false,key);
   assert.equal(find(h.view,node=>node.type==='StoreDirectory'),undefined);assert.deepEqual(h.b.writes.at(-1).state,{framework:'preserved'});assert.ok(h.b.scrolls.length>0);d.unmount();h.unmount();
 });
 test('Temporary detail failure has its own headline and a working retry action, without claiming absence',()=>{

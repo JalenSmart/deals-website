@@ -1,0 +1,21 @@
+.dialog-surface.deal-modal.deal-modal-text{display:block;width:740px}
+.deal-modal-text>.modal-close{position:sticky;top:10px;right:auto;margin:10px 10px -45px auto;display:grid;min-width:44px;min-height:44px}
+.deal-modal-text .modal-details{padding:36px 32px 28px;min-width:0}
+.deal-modal-text .modal-details h2{padding-right:28px;margin-bottom:16px}
+.modal-details>.deal-note{max-height:none;overflow:visible;font-size:14px;line-height:1.8;margin:20px 0;overflow-wrap:anywhere}
+.offer-identity{margin:24px 0;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--paper);min-width:0}
+.offer-identity h3{font-size:15px;line-height:1.5;font-weight:650;margin:0 0 6px}
+.offer-identity p{font-size:13px;line-height:1.7;color:var(--muted);margin:0 0 14px}
+.offer-identity dl{display:grid;gap:12px;margin:0}
+.offer-identity dl>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:center}
+.offer-identity dt{font-size:13px;color:var(--muted)}
+.offer-identity dd{display:flex;gap:8px;margin:0;min-width:0;align-items:center;text-transform:none}
+.offer-identity input{box-sizing:border-box;width:100%;min-width:0;font:14px/1.5 ui-monospace,monospace;padding:10px 12px;color:var(--ink);background:var(--canvas);border:1px solid var(--line);border-radius:8px;text-transform:none}
+.offer-identity button{display:grid;place-items:center;flex-shrink:0;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.offer-identity button:hover{background:var(--canvas);border-color:var(--muted)}
+.offer-identity>span{display:block;font-size:13px;line-height:1.6;color:var(--muted)}
+.offer-identity>span:not(:empty){margin-top:12px}
+.offer-identity .identity-warning{color:var(--ink)}
+.offer-identity details{margin-top:10px}.offer-identity summary{min-height:44px;align-content:center;font-size:13px;color:var(--ink);cursor:pointer}.offer-identity details[open] summary{margin-bottom:8px}
+.price-context-help{line-height:1.6;color:var(--muted);font-size:12px;font-weight:400}
+@media(max-width:700px){.deal-modal-text .modal-details{padding:28px 20px 24px}.offer-identity{padding:15px}.offer-identity dl>div{grid-template-columns:minmax(0,1fr);gap:5px}.offer-identity input{font-size:16px}.modal-details>.deal-note{font-size:14px}.deal-facts>div{flex-wrap:wrap}.deal-facts dd{text-align:left}.deal-facts>div>dd{margin-left:auto}}

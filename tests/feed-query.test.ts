@@ -47,6 +47,23 @@ test('giveaway type and source deadline survive listing projection and stored sn
  assert.equal(unrelated.giveawayType,undefined);assert.equal(unrelated.giveawayEndsText,undefined);
 });
 
+test('price context filters intersect source ZIP and coupons before ranking and pagination',()=>{
+ const input=[deal(1,{priceContext:'online-advertised'}),deal(2,{priceContext:'warehouse-advertised'}),deal(3,{priceContext:'source-location',sourceLocation:{postalCode:'01001'}}),deal(4),deal(5,{priceContext:'source-location',sourceLocation:{postalCode:'01001'},price:40,originalPrice:70,promotions:[{id:'save',code:'SAVE',label:'Save',type:'amount',value:30,requirements:['Membership'],stackWith:[]}]}),deal(6,{priceContext:'source-location',sourceLocation:{postalCode:'90210'}})];
+ for(const context of ['online-advertised','warehouse-advertised','source-location','unspecified']){
+   const expected=input.filter(d=>(d.priceContext??'unspecified')===context),s=snapshot(input,{priceContext:context});
+   const first=page(s,{limit:1}),second=first.nextCursor?page(s,{limit:1,cursor:first.nextCursor}):null;
+   assert.equal(first.totalMatching,expected.length);assert.equal(first.summary.totalCurrent,input.length);
+   assert([...first.results,...first.highlights,...(second?.results??[])].every(d=>(d.priceContext??'unspecified')===context));
+ }
+ assert.equal(page(snapshot(input,{priceContext:'source-location',sourceZip:'01001',maxPrice:15})).totalMatching,2);
+ assert.equal(page(snapshot(input,{priceContext:'source-location',sourceZip:'01001',maxPrice:15,includeCoupons:false})).totalMatching,1);
+ assert.equal(page(snapshot(input,{priceContext:'warehouse-advertised',sourceZip:'01001'})).totalMatching,0);
+ assert.deepEqual(engine.normalizeQuery({priceContext:'all'}),engine.normalizeQuery({}));
+ for(const value of ['in-stock','local','',false,{}])assert.throws(()=>engine.normalizeQuery({priceContext:value}));
+ for(const query of ['priceContext=source-location&priceContext=online-advertised','priceContext=local'])assert.throws(()=>engine.queryFromParams(new URLSearchParams(query)));
+ assert.equal(engine.queryFromParams(new URLSearchParams('priceContext=warehouse-advertised')).query.priceContext,'warehouse-advertised');
+});
+
 test('10,000 rows match every current explicit sort and combined filter exactly',()=>{
   const base=prepared(tenThousand);
   for(const sort of ['best','newest','discount','savings','price'])for(const filters of [{},{query:'OLED',retailer:'amazon'},{category:'electronics',condition:'new',maxPrice:20,minDiscount:50},{maxPrice:0},{query:'  monitor  '},{minDiscount:90,includeCoupons:false}]){
