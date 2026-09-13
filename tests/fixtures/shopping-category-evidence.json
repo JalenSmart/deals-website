@@ -1,0 +1,819 @@
+{
+  "cases": [
+    {
+      "id": "amazon-B0H2GVS8M1",
+      "evidence": "v30-category-before.json/other",
+      "title": "SenCre Nugget Ice Maker Countertop 40Lbs/24H Soft Chewable Ice Machine | Pellet Crushed Ice Makers, One-Click Operation Auto Self-Cleaning Stainless Steel with Scoop for Home Kitchen Office, Silver",
+      "source": "amazon",
+      "observed": "other",
+      "current": "other",
+      "expected": "appliances",
+      "reason": "Explicit ice maker / ice machine.",
+      "input": {
+        "source": "amazon",
+        "url": "https://www.amazon.com/",
+        "title": "SenCre Nugget Ice Maker Countertop 40Lbs/24H Soft Chewable Ice Machine | Pellet Crushed Ice Makers, One-Click Operation Auto Self-Cleaning Stainless Steel with Scoop for Home Kitchen Office, Silver",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-a1a3a833-14e5-4fe4-abc3-3e6a369f3ad6",
+      "evidence": "v30-category-before.json/other",
+      "title": "SQKMYSU Steam Mop Steam Cleaner",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "appliances",
+      "reason": "Explicit steam mop / steam cleaner.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "SQKMYSU Steam Mop Steam Cleaner",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-8fbefcf0-2689-4792-a823-50fa113f8e4d",
+      "evidence": "v30-category-before.json/other",
+      "title": "Marquis Velvet Upholstered Ottoman",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "home",
+      "reason": "Upholstered ottoman furniture.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "Marquis Velvet Upholstered Ottoman",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-d47c00a8-33b9-4ee7-be2a-72c7be87a9f5",
+      "evidence": "v30-category-before.json/other",
+      "title": "Palladium Iron End Table",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "home",
+      "reason": "End table furniture.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "Palladium Iron End Table",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-fcdc5167-a511-46b7-817b-964d672d571d",
+      "evidence": "v30-category-before.json/other",
+      "title": "2Pk Caleb Velvet Dining Chair",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "home",
+      "reason": "Explicit dining chair.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "2Pk Caleb Velvet Dining Chair",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-135c0a56-96e4-446d-9d35-d4c1125806bb",
+      "evidence": "v30-category-before.json/other",
+      "title": "Reed Antique Coffee Wood Frame Mirror",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "home",
+      "reason": "Wood-frame mirror.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "Reed Antique Coffee Wood Frame Mirror",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-a88c490c-9b36-40e6-b14e-85779eda4d2f",
+      "evidence": "v30-category-before.json/more",
+      "title": "SohoTeco Standing Desk",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "office",
+      "reason": "Standing desk should follow office desk.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "SohoTeco Standing Desk",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-0b021848-a74c-4c16-8e7c-3b7a6a14d8cf",
+      "evidence": "v30-category-before.json/other",
+      "title": "CRAYO Festival Unisex Watch w/ Date - Purple",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "jewelry",
+      "reason": "Singular watch is missing; plural watches already recognized.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "CRAYO Festival Unisex Watch w/ Date - Purple",
+        "category": "other"
+      }
+    },
+    {
+      "id": "amazon-B0GGH7W44N",
+      "evidence": "v30-category-before.json/other",
+      "title": "Ear Plugs for Sleeping 50dB Earplugs Noise Cancelling Ear Plugs for Noise Reduction Concerts Soft Reusable Silicone Earplugs for Snoring Side Sleepers Shooting Airplanes with 7 Eartips Case",
+      "source": "amazon",
+      "observed": "other",
+      "current": "other",
+      "expected": "health",
+      "reason": "Explicit sleeping/noise-reduction ear plugs.",
+      "input": {
+        "source": "amazon",
+        "url": "https://www.amazon.com/",
+        "title": "Ear Plugs for Sleeping 50dB Earplugs Noise Cancelling Ear Plugs for Noise Reduction Concerts Soft Reusable Silicone Earplugs for Snoring Side Sleepers Shooting Airplanes with 7 Eartips Case",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-984ce4b7-277d-4811-8bf9-f58e5a0941a5",
+      "evidence": "v30-category-before.json/more",
+      "title": "Wireless Dog Fence for 2 Dogs",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "pets",
+      "reason": "Wireless dog fence is a pet product.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "Wireless Dog Fence for 2 Dogs",
+        "category": "other"
+      }
+    },
+    {
+      "id": "amazon-B00MYMPFIE",
+      "evidence": "v30-category-before.json/other",
+      "title": "Heat Wave (Nikki Heat Book 1)",
+      "source": "amazon",
+      "observed": "other",
+      "current": "other",
+      "expected": "books",
+      "reason": "Explicit series Book 1 qualifier.",
+      "input": {
+        "source": "amazon",
+        "url": "https://www.amazon.com/",
+        "title": "Heat Wave (Nikki Heat Book 1)",
+        "category": "other"
+      }
+    },
+    {
+      "id": "amazon-B09X35WG5Y",
+      "evidence": "v30-category-before.json/more",
+      "title": "Working Equitation Training Manual",
+      "source": "amazon",
+      "observed": "other",
+      "current": "other",
+      "expected": "books",
+      "reason": "Explicit training manual.",
+      "input": {
+        "source": "amazon",
+        "url": "https://www.amazon.com/",
+        "title": "Working Equitation Training Manual",
+        "category": "other"
+      }
+    },
+    {
+      "id": "amazon-B0CTHRWQGD",
+      "evidence": "v30-category-before.json/more",
+      "title": "The Easy Cannabis Cookbook: 60+ Medical Marijuana Recipes for Sweet and Savory Edibles",
+      "source": "amazon",
+      "observed": "other",
+      "current": "other",
+      "expected": "books",
+      "reason": "Explicit cookbook and recipes.",
+      "input": {
+        "source": "amazon",
+        "url": "https://www.amazon.com/",
+        "title": "The Easy Cannabis Cookbook: 60+ Medical Marijuana Recipes for Sweet and Savory Edibles",
+        "category": "other"
+      }
+    },
+    {
+      "id": "amazon-B0GWQCM4J9",
+      "evidence": "v30-category-before.json/more",
+      "title": "PRETTYGARDEN Long Sleeve V Neck Hollow Out Pullover Sweaters for Women | Chunky Loose Soft Ribbed Knit Classic Fall Tops, Business Casual Work Travel Vacation Daily Wear, Fashion Clothing",
+      "source": "amazon",
+      "observed": "other",
+      "current": "other",
+      "expected": "clothing",
+      "reason": "Plural sweaters / tops not matched by singular sweater.",
+      "input": {
+        "source": "amazon",
+        "url": "https://www.amazon.com/",
+        "title": "PRETTYGARDEN Long Sleeve V Neck Hollow Out Pullover Sweaters for Women | Chunky Loose Soft Ribbed Knit Classic Fall Tops, Business Casual Work Travel Vacation Daily Wear, Fashion Clothing",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-fcbd5332-9cbe-4dee-bd69-754bfe6882c3",
+      "evidence": "v30-category-before.json/more",
+      "title": "Levi's Women (1X) Workwear Hoody Bomber",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "clothing",
+      "reason": "Hoody spelling and bomber garment.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "Levi's Women (1X) Workwear Hoody Bomber",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-305caf86-973c-4711-a01f-3b0469585b57",
+      "evidence": "v30-category-before.json/other",
+      "title": "DEE OCLEPPO Women (XS) DO Piper Button Jumpsuit",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "clothing",
+      "reason": "Explicit jumpsuit.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "DEE OCLEPPO Women (XS) DO Piper Button Jumpsuit",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-66be5641-a60c-4819-b06c-b13511d1da40",
+      "evidence": "v30-category-before.json/other",
+      "title": "Helmut Lang Men's Airy Swim Short",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "clothing",
+      "reason": "Singular swim short.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "Helmut Lang Men's Airy Swim Short",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-672fcd58-fccc-4b69-a62e-276ee946de1e",
+      "evidence": "v30-category-before.json/other",
+      "title": "NETGEAR Orbi AC3000 Tri-band WiFi System(Open Box)",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "computers",
+      "reason": "Tri-band WiFi system is networking equipment.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "NETGEAR Orbi AC3000 Tri-band WiFi System(Open Box)",
+        "category": "other"
+      }
+    },
+    {
+      "id": "amazon-B0HGXML1PM",
+      "evidence": "v30-category-before.json/more",
+      "title": "WiFi Extender, WiFi Repeater,Internet Booster, Long Range WiFi Extenders Signal Booster for Home, WiFi Repeater with Ethernet Port Covers Up to 9800 Sq.ft,Quick Setup-Milky White",
+      "source": "amazon",
+      "observed": "other",
+      "current": "other",
+      "expected": "computers",
+      "reason": "WiFi extender / repeater.",
+      "input": {
+        "source": "amazon",
+        "url": "https://www.amazon.com/",
+        "title": "WiFi Extender, WiFi Repeater,Internet Booster, Long Range WiFi Extenders Signal Booster for Home, WiFi Repeater with Ethernet Port Covers Up to 9800 Sq.ft,Quick Setup-Milky White",
+        "category": "other"
+      }
+    },
+    {
+      "id": "woot-47ddb7a6-eaba-4909-8d29-a503cbfa62b5",
+      "evidence": "v30-category-before.json/other",
+      "title": "Samsung Galaxy Note 20 Ultra 5G (Refurbished) (Open Box)",
+      "source": "woot",
+      "observed": "other",
+      "current": "other",
+      "expected": "phones",
+      "reason": "Galaxy Note 20 omitted from supported Galaxy families.",
+      "input": {
+        "source": "woot",
+        "url": "https://www.woot.com/",
+        "title": "Samsung Galaxy Note 20 Ultra 5G (Refurbished) (Open Box)",
+        "category": "other"
+      }
+    },
+    {
+      "id": "costco-100368196",
+      "evidence": "v30-category-before.json/costco",
+      "title": "Hillshire Farm Naturals Turkey Breast",
+      "source": "costco",
+      "observed": "other",
+      "current": "other",
+      "expected": "grocery",
+      "reason": "Explicit turkey breast food.",
+      "input": {
+        "source": "costco",
+        "url": "https://www.costco.com/",
+        "title": "Hillshire Farm Naturals Turkey Breast",
+        "category": "other"
+      }
+    },
+    {
+      "id": "costco-100750271",
+      "evidence": "v30-category-before.json/costco",
+      "title": "Starbucks® Caramel Macchiato Creamer",
+      "source": "costco",
+      "observed": "other",
+      "current": "other",
+      "expected": "grocery",
+      "reason": "Macchiato creamer.",
+      "input": {
+        "source": "costco",
+        "url": "https://www.costco.com/",
+        "title": "Starbucks® Caramel Macchiato Creamer",
+        "category": "other"
+      }
+    },
+    {
+      "id": "costco-100773334",
+      "evidence": "v30-category-before.json/costco",
+      "title": "Dino Buddies Dinosaur-Shaped Chicken Breast Nuggets",
+      "source": "costco",
+      "observed": "other",
+      "current": "other",
+      "expected": "grocery",
+      "reason": "Chicken breast nuggets.",
+      "input": {
+        "source": "costco",
+        "url": "https://www.costco.com/",
+        "title": "Dino Buddies Dinosaur-Shaped Chicken Breast Nuggets",
+        "category": "other"
+      }
+    },
+    {
+      "id": "costco-4201017698",
+      "evidence": "v30-category-before.json/costco",
+      "title": "Keurig® Crafted Classics K-Cup® Pods",
+      "source": "costco",
+      "observed": "other",
+      "current": "other",
+      "expected": "grocery",
+      "reason": "K-Cup pods consumable, not coffee machine.",
+      "input": {
+        "source": "costco",
+        "url": "https://www.costco.com/",
+        "title": "Keurig® Crafted Classics K-Cup® Pods",
+        "category": "other"
+      }
+    },
+    {
+      "id": "costco-100435660",
+      "evidence": "v30-category-before.json/costco",
+      "title": "Sabatasso’s Gluten-Free Four-Cheese Pizza",
+      "source": "costco",
+      "observed": "other",
+      "current": "other",
+      "expected": "grocery",
+      "reason": "Frozen cheese pizza is grocery, not restaurant meal.",
+      "input": {
+        "source": "costco",
+        "url": "https://www.costco.com/",
+        "title": "Sabatasso’s Gluten-Free Four-Cheese Pizza",
+        "category": "other"
+      }
+    },
+    {
+      "id": "costco-4000424601",
+      "evidence": "v30-category-before.json/costco",
+      "title": "Philips 4400 Fully Automatic Espresso and Coffee Machine",
+      "source": "costco",
+      "observed": "other",
+      "current": "other",
+      "expected": "appliances",
+      "reason": "Espresso and coffee machine; coffee maker wording alone is too narrow.",
+      "input": {
+        "source": "costco",
+        "url": "https://www.costco.com/",
+        "title": "Philips 4400 Fully Automatic Espresso and Coffee Machine",
+        "category": "other"
+      }
+    },
+    {
+      "id": "costco-4201020408",
+      "evidence": "v30-category-before.json/other",
+      "title": "Lifetime 10' x 6.5' Barn Door Resin Outdoor Storage Shed",
+      "source": "costco",
+      "observed": "other",
+      "current": "other",
+      "expected": "garden",
+      "reason": "Outdoor storage shed.",
+      "input": {
+        "source": "costco",
+        "url": "https://www.costco.com/",
+        "title": "Lifetime 10' x 6.5' Barn Door Resin Outdoor Storage Shed",
+        "category": "other"
+      }
+    },
+    {
+      "id": "costco-4201008753",
+      "evidence": "v30-category-before.json/costco",
+      "title": "Greenmade 27-Gallon Clear Storage Bin",
+      "source": "costco",
+      "observed": "other",
+      "current": "other",
+      "expected": "home",
+      "reason": "Storage bin equivalent to existing storage box.",
+      "input": {
+        "source": "costco",
+        "url": "https://www.costco.com/",
+        "title": "Greenmade 27-Gallon Clear Storage Bin",
+        "category": "other"
+      }
+    },
+    {
+      "id": "costco-100822712",
+      "evidence": "v30-category-before.json/costco",
+      "title": "POLYWOOD Long Beach Adirondack Chair",
+      "source": "costco",
+      "observed": "other",
+      "current": "other",
+      "expected": "garden",
+      "reason": "Adirondack chair is outdoor furniture.",
+      "input": {
+        "source": "costco",
+        "url": "https://www.costco.com/",
+        "title": "POLYWOOD Long Beach Adirondack Chair",
+        "category": "other"
+      }
+    },
+    {
+      "id": "costco-4000232045",
+      "evidence": "v30-category-before.json/other",
+      "title": "Osaki A.I. Vera 3D Massage Chair",
+      "source": "costco",
+      "observed": "other",
+      "current": "other",
+      "expected": "home",
+      "reason": "Massage chair furniture; Home/Health taxonomy choice must be consistent across Bluetooth variants.",
+      "input": {
+        "source": "costco",
+        "url": "https://www.costco.com/",
+        "title": "Osaki A.I. Vera 3D Massage Chair",
+        "category": "other"
+      }
+    },
+    {
+      "id": "bestbuy-8636634",
+      "evidence": "v30-category-before.json/other",
+      "title": "KitchenAid - 36 in. Wide 5 burners Gas Cooktop - Stainless Steel",
+      "source": "bestbuy",
+      "observed": "other",
+      "current": "other",
+      "expected": "appliances",
+      "reason": "Explicit gas cooktop.",
+      "input": {
+        "source": "bestbuy",
+        "url": "https://www.bestbuy.com/",
+        "title": "KitchenAid - 36 in. Wide 5 burners Gas Cooktop - Stainless Steel",
+        "category": "other"
+      }
+    },
+    {
+      "id": "bestbuy-6539468",
+      "evidence": "v29-production-samples.json/local",
+      "title": "SodaStream - E-TERRA Sparkling Water Maker - Black",
+      "source": "bestbuy",
+      "observed": "grocery",
+      "current": "grocery",
+      "expected": "appliances",
+      "reason": "Sparkling water maker device; ingredient noun currently wins grocery.",
+      "input": {
+        "source": "bestbuy",
+        "url": "https://www.bestbuy.com/",
+        "title": "SodaStream - E-TERRA Sparkling Water Maker - Black",
+        "category": "grocery"
+      }
+    },
+    {
+      "id": "bestbuy-6389305",
+      "evidence": "v29-production-samples.json/local",
+      "title": "SpongeBob SquarePants: Battle for Bikini Bottom - Rehydrated Shiny Edition - PlayStation 5, PlayStation 4",
+      "source": "bestbuy",
+      "observed": "clothing",
+      "current": "clothing",
+      "expected": "gaming",
+      "reason": "Explicit PlayStation platforms; Bikini in game title currently wins clothing.",
+      "input": {
+        "source": "bestbuy",
+        "url": "https://www.bestbuy.com/",
+        "title": "SpongeBob SquarePants: Battle for Bikini Bottom - Rehydrated Shiny Edition - PlayStation 5, PlayStation 4",
+        "category": "clothing"
+      }
+    },
+    {
+      "id": "bestbuy-6595147",
+      "evidence": "v29-production-samples.json/local",
+      "title": "OtterBox - Apple Watch Band 40/41/42mm Blu - Baby Bluejeans",
+      "source": "bestbuy",
+      "observed": "kids",
+      "current": "kids",
+      "expected": "phones",
+      "reason": "Apple Watch Band; Baby Bluejeans is a color and not the shopper audience.",
+      "input": {
+        "source": "bestbuy",
+        "url": "https://www.bestbuy.com/",
+        "title": "OtterBox - Apple Watch Band 40/41/42mm Blu - Baby Bluejeans",
+        "category": "kids"
+      }
+    },
+    {
+      "id": "bestbuy-6648365",
+      "evidence": "v29-production-samples.json/local",
+      "title": "Ulike - ReGlow LED Light Therapy Mask - Gold",
+      "source": "bestbuy",
+      "observed": "other",
+      "current": "other",
+      "expected": "beauty",
+      "reason": "LED light therapy mask is skincare equipment.",
+      "input": {
+        "source": "bestbuy",
+        "url": "https://www.bestbuy.com/",
+        "title": "Ulike - ReGlow LED Light Therapy Mask - Gold",
+        "category": "other"
+      }
+    },
+    {
+      "id": "nike-FB2186-502",
+      "evidence": "quality-audit-catalog.json (historical 2026-09-13T07:20:21.287Z)",
+      "title": "Nike Calm — Women's Mules",
+      "source": "nike",
+      "observed": "clothing",
+      "current": "clothing",
+      "expected": "shoes",
+      "reason": "Explicit women’s mules; not present in fresh 48 Nike rows.",
+      "input": {
+        "source": "nike",
+        "url": "https://www.nike.com/t/calm-womens-mules-zmUKYplJ/FB2186-502",
+        "title": "Nike Calm — Women's Mules",
+        "category": "clothing"
+      }
+    }
+  ],
+  "holdouts": [
+    {
+      "title": "Book 2 \"The Phoenix\" — Basketball Shoes",
+      "expected": "shoes",
+      "current": "shoes",
+      "reason": "Actual fresh Nike row; a Book N rule must not override explicit footwear."
+    },
+    {
+      "title": "Book 2 \"Haven and Hector\" — Basketball Shoes",
+      "expected": "shoes",
+      "current": "shoes",
+      "reason": "Actual fresh Nike row."
+    },
+    {
+      "title": "Book 2 \"Sunburst\" — Basketball Shoes",
+      "expected": "shoes",
+      "current": "shoes",
+      "reason": "Actual fresh Nike row."
+    },
+    {
+      "title": "LEGO Ice Cream Shop Playset",
+      "expected": "toys",
+      "current": "toys",
+      "reason": "Toy is not frozen grocery."
+    },
+    {
+      "title": "Ice Maker Repair Paperback Manual",
+      "expected": "books",
+      "current": "books",
+      "reason": "Media about an appliance."
+    },
+    {
+      "title": "Toy Steam Mop Playset",
+      "expected": "toys",
+      "current": "toys",
+      "reason": "Toy appliance."
+    },
+    {
+      "title": "Miniature Dollhouse Dining Chair Toy",
+      "expected": "toys",
+      "current": "toys",
+      "reason": "Toy furniture."
+    },
+    {
+      "title": "Office Chair Seat Pad",
+      "expected": "office",
+      "current": "office",
+      "reason": "Keep existing office priority."
+    },
+    {
+      "title": "Outdoor Chair Pad Sewing Craft Kit",
+      "expected": "arts",
+      "current": "arts",
+      "reason": "Craft, not finished patio furniture."
+    },
+    {
+      "title": "Apple Watch Series 10",
+      "expected": "phones",
+      "current": "phones",
+      "reason": "Watch rule must preserve smartwatches."
+    },
+    {
+      "title": "Samsung Galaxy Watch 7 Smartwatch",
+      "expected": "phones",
+      "current": "phones",
+      "reason": "Galaxy Note expansion must not mislabel wearable source category."
+    },
+    {
+      "title": "LEGO Disney Frozen Castle",
+      "expected": "toys",
+      "current": "toys",
+      "reason": "Frozen title is not grocery."
+    },
+    {
+      "title": "Chicken Flavored Dog Food",
+      "expected": "pets",
+      "current": "pets",
+      "reason": "Pet food stays pets."
+    },
+    {
+      "title": "Honey Facial Moisturizer",
+      "expected": "beauty",
+      "current": "beauty",
+      "reason": "Ingredient skincare stays beauty."
+    },
+    {
+      "title": "Coffee Maker Replacement Filter",
+      "expected": "appliances",
+      "current": "appliances",
+      "reason": "Keep parent appliance-accessory taxonomy."
+    },
+    {
+      "title": "SodaStream Sparkling Water",
+      "expected": "grocery",
+      "current": "grocery",
+      "reason": "Drink, unlike maker device."
+    },
+    {
+      "title": "Nike Dri-FIT T-Shirt",
+      "expected": "clothing",
+      "current": "clothing",
+      "reason": "Brand does not imply footwear."
+    },
+    {
+      "title": "Girls Running Shoes",
+      "expected": "kids",
+      "current": "kids",
+      "reason": "Existing audience-priority taxonomy intentionally remains unchanged."
+    },
+    {
+      "title": "Great Expectations",
+      "expected": "other",
+      "current": "other",
+      "reason": "Actual ambiguous saved title: no bibliographic metadata supplied."
+    },
+    {
+      "title": "WARMBLU 23",
+      "expected": "other",
+      "current": "other",
+      "reason": "Actual truncated saved title cannot identify a product."
+    },
+    {
+      "title": "Mule Deer Wildlife Paperback",
+      "expected": "books",
+      "current": "books",
+      "reason": "Animal word is not footwear."
+    }
+  ],
+  "adversarial": [
+    {
+      "kind": "historical saved listing",
+      "id": "woot-d98767ef-aedf-4334-8dd0-12dea9554fa9",
+      "title": "Mixpresso Single Serve Coffee Brewer, K-Cup Pods & Ground",
+      "expected": "appliances",
+      "reason": "Coffee brewer is a device; K-Cup pods describes compatibility."
+    },
+    {
+      "kind": "historical saved listing",
+      "id": "woot-8620b66e-c2c6-4d40-bd4f-7dd38bd982d5",
+      "title": "Hanes Women (M) Originals Ottoman Crop Top Fleece",
+      "expected": "clothing",
+      "reason": "Ottoman describes ribbed fabric in a Hanes crop top, not furniture."
+    },
+    {
+      "kind": "historical saved listing",
+      "id": "amazon-B0G2XY92D7",
+      "title": "Hardcover Spiral Notebook journal with Removable Dividers Tabs, 300 Pages 5 Subject Notebook College Ruled, 100GMS Notebooks for Work School Note taking,Lined Journal for Women,Pink Blue Marble",
+      "expected": "office",
+      "reason": "Hardcover spiral notebook is blank stationery, not a published book."
+    },
+    {
+      "kind": "historical saved listing",
+      "id": "amazon-B0GK8N2JY3",
+      "title": "AHGXG Dotted Journal Notebook, 160 Numbered Pages, A5 Size (5.7'' x 8.3'') | 120 GSM Thick Paper, Leather Hardcover, for Journaling, Planning, Tracking (Black)",
+      "expected": "office",
+      "reason": "Dotted journal with numbered blank pages is stationery."
+    },
+    {
+      "kind": "historical saved listing",
+      "id": "bestbuy-6593627",
+      "title": "Google - Pixel Watch Active Band - Large - Only Compatible with the 45mm Pixel Watch 3 and 4 - Obsidian",
+      "expected": "phones",
+      "reason": "Pixel Watch band must share the smartwatch accessory category."
+    },
+    {
+      "kind": "historical saved listing",
+      "id": "woot-192d2a93-7415-4cba-9f77-d81518678941",
+      "title": "Maui Aluminum Patio Coffee Table",
+      "expected": "garden",
+      "reason": "Explicit patio coffee table must keep its existing garden category."
+    },
+    {
+      "kind": "historical saved listing",
+      "id": "walmart-8191452448",
+      "title": "Minecraft Little & Big Boys EVA Clogs",
+      "expected": "kids",
+      "reason": "Boys clogs must retain existing audience priority just as Girls Running Shoes does."
+    },
+    {
+      "kind": "synthetic adversarial title",
+      "title": "Microsoft Surface Book 2 Laptop, Intel Core i7",
+      "expected": "computers",
+      "reason": "Book 2 is a laptop model, not a volume number."
+    },
+    {
+      "kind": "synthetic adversarial title",
+      "title": "Samsung Galaxy Book 4 Laptop",
+      "expected": "computers",
+      "reason": "Book 4 is a laptop model."
+    },
+    {
+      "kind": "synthetic adversarial title",
+      "title": "Raw Manuka Honey Hydrating Serum",
+      "expected": "beauty",
+      "reason": "Honey is a skincare ingredient."
+    },
+    {
+      "kind": "synthetic adversarial title",
+      "title": "Manuka Honey Face Moisturizer",
+      "expected": "beauty",
+      "reason": "Moisturizer is the primary product."
+    },
+    {
+      "kind": "synthetic adversarial title",
+      "title": "Protein Shake Blender with Travel Cup",
+      "expected": "appliances",
+      "reason": "Blender is the device; shake is its intended use."
+    },
+    {
+      "kind": "synthetic adversarial title",
+      "title": "PlayStation 5 Logo Cotton Shorts",
+      "expected": "clothing",
+      "reason": "Console platform names can decorate apparel."
+    },
+    {
+      "kind": "synthetic adversarial title",
+      "title": "Nintendo Switch School Backpack",
+      "expected": "luggage",
+      "reason": "Gaming branding does not change the physical backpack."
+    },
+    {
+      "kind": "synthetic adversarial title",
+      "title": "WiFi System Installation DVD",
+      "expected": "books",
+      "reason": "Instructional disc, not networking hardware."
+    },
+    {
+      "kind": "synthetic adversarial title",
+      "title": "Massage Chair Assembly DVD",
+      "expected": "books",
+      "reason": "Instructional disc, not furniture."
+    },
+    {
+      "kind": "synthetic adversarial title",
+      "title": "Apple Watch Band Printed T-Shirt",
+      "expected": "clothing",
+      "reason": "Themed shirt is not a wearable accessory."
+    }
+  ]
+}

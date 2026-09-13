@@ -184,7 +184,7 @@ Continue source recovery and verified local product/branch evidence first, then 
 
 Expanded the existing attributed GamerPower request to games, DLC/rewards and playable tests at its unchanged ten-minute interval. The inspected98-row response yields90 candidates after expired offers and platform promotions are excluded. Preserve eligibility instructions, distinguish offer types, reject malformed snapshots and stop using source-listed worth as a verified former selling price. Listing/tool projections preserve these distinctions. See GIVEAWAY_COVERAGE_AUDIT_V28.md and data/v28-* for validation and actual release evidence.
 
-Academy has a prepared offline parser; Macy's returned 403 and Gap returned a productless shell. None is an enabled new retailer connection. Walmart412 remains upstream of parsing. Continue reviewed exact-product/branch evidence, functioning missing sources, then connected accounts/alerts and campaign economics. The competitor report and full store roster remain COMPETITIVE_AUDIT_V25.md and COMPETITOR_STORES_20260913.md. The broader goal stays active.
+Academy has a prepared offline parser; Macy's returned 403 and Gap returned a productless shell. None is an enabled new retailer connection. Walmart 412 remains upstream of parsing. Continue reviewed exact-product/branch evidence, functioning missing sources, then connected accounts/alerts and campaign economics. The competitor report and full store roster remain COMPETITIVE_AUDIT_V25.md and COMPETITOR_STORES_20260913.md. The broader goal stays active.
 
 
 ## V29 price context and exact listing guidance
@@ -192,3 +192,12 @@ Academy has a prepared offline parser; Macy's returned 403 and Gap returned a pr
 Implemented explicit evidence-context filtering throughout the feed, URL state, pagination and WebMCP tools, plus exact ASIN/SKU/product identifiers with optional seller/variant/offer details. Independent review fixed malformed-identity crashes, record/link conflict reporting and obsolete seller copy confirmations. Mobile notes now scroll within the main panel and the close control remains accessible. Full suite 1,324 passing; final relevant UI/tool suite 25 passing; TypeScript/build pass. See PRICE_CONTEXT_AUDIT_V29.md and data/v29-* for evidence.
 
 Kohl's and DICK'S returned 403; Samsung supplied 21 unpriced product-link targets; Wayfair supplied 33 events and one inspected event with six priced displayed variants. These are research results, not enabled feeds or licensed feed grants. Continue verified local product/branch evidence, source recovery, approved missing retailer connections and connected accounts/alerts. The broader goal remains active.
+
+
+## V30 category discovery and activation audit
+
+Resolved 65 Other listings in a fixed 182-row production sample using explicit product kinds, with 75 new ambiguity/regression checks. All 1,399 tests, TypeScript and build pass. This improves category discovery of retained offers, not source coverage. Corrected Woot sports/computers fallbacks and detail comparison wording; see CATEGORY_AUDIT_V30.md and data/v30-*.
+
+Verified retailer-specific partner feed offerings: Jomashop through CJ and Under Armour US through Awin advertiser 15431 (advertised daily updates). No feed account entitlement or new source activation is claimed. UA has a 23-observation offline prototype with 12 passing tests. Walmart 412, Sam's Club 412, REI 520 and Newegg 403 were current failures at 14:29 UTC.
+
+Next concrete account work: readiness plus CAPTCHA UI/token lifecycle and bounded signup request handling. Account favorites are stored only after configuration and do not yet affect ranking; alerts have no subscriptions or delivery. Supabase tool access and actual runtime settings remain unverified. Do not add a service-role key merely for Auth; it would change catalog storage away from Sites D1. See Temp/pd-v30-account-audit/README.md. Continue the full active goal; no completion or blocked claim.
