@@ -8,7 +8,7 @@ export async function changed(){await putRecord("catalog:revision","system",{val
 export async function scan(lane:ScanLane="all") {
   if(lane!=="all"&&lane!=="fast"&&lane!=="heavy")throw new Error("Invalid scan lane");
   const owner=crypto.randomUUID(), settings=config();
-  const isFast=(id:string)=>fastSource(id,!!settings.KEEPA_API_KEY);
+  const isFast=(id:string)=>fastSource(id,!!settings.KEEPA_API_KEY,!!settings.BESTBUY_API_KEY);
   const providers=getProviders(settings).filter(p=>lane==="all"||(lane==="fast"?isFast(p.id):!isFast(p.id)));
   const results:ScanStatus[]=[];
   // Keep large HTML parse jobs from exhausting a 128 MB Worker. Independent lightweight APIs run concurrently.
@@ -22,15 +22,15 @@ export async function scan(lane:ScanLane="all") {
     try {
       old=await getRecord<ScanStatus>(`source:${p.id}`);
       if(old&&old.nextCheck>Date.now()){results.push(old);return;}
-      if(p.id==="bestbuy"&&!await consumeLimit(`source-budget:bestbuy:${new Date().toISOString().slice(0,10)}`,50000,86400000))throw new SourceError("Daily source allowance reached",86400000);
+      if(p.id==="bestbuy"&&settings.BESTBUY_API_KEY&&!await consumeLimit(`source-budget:bestbuy:${new Date().toISOString().slice(0,10)}`,50000,86400000))throw new SourceError("Daily source allowance reached",86400000);
       const resumeCursor=p.id==="bestbuy"&&(!old?.lastSuccess||Date.now()-Date.parse(old.lastSuccess)>3600000)?undefined:old?.cursor;
       const output=await p.run(resumeCursor);
       const batch=Array.isArray(output)?{deals:output}:output;
-      if(p.id==="bestbuy"){
+      if(p.id==="bestbuy"&&settings.BESTBUY_API_KEY){
         const watched=(await readWatchedDeals("bestbuy",Date.now()-300000)).map(d=>d.id.slice("bestbuy-".length));
         if(watched.length){
           if(!await consumeLimit(`source-budget:bestbuy:${new Date().toISOString().slice(0,10)}`,50000,86400000))throw new SourceError("Daily source allowance reached",86400000);
-          const refreshed=await bestbuyRefresh(config().BESTBUY_API_KEY!,watched);
+          const refreshed=await bestbuyRefresh(settings.BESTBUY_API_KEY,watched);
           batch.deals=[...new Map([...batch.deals,...refreshed.deals].map(d=>[d.id,d])).values()].filter(d=>!refreshed.withdraw.includes(d.id));
           batch.withdraw=[...(batch.withdraw||[]),...refreshed.withdraw].filter(id=>!refreshed.deals.some(d=>d.id===id));
         }
@@ -45,7 +45,7 @@ export async function scan(lane:ScanLane="all") {
       await putRecord(`source:${p.id}`,"source",status);await changed();results.push(status);
     } catch(error) {
       const failures=(old?.failures||0)+1;
-      const status:ScanStatus={...old,id:p.id,name:p.name,state:"error",count:old?.count||0,checkedAt:new Date().toISOString(),message:error instanceof Error?error.message:"Source unavailable",durationMs:Date.now()-started,nextCheck:Date.now()+Math.max(error instanceof SourceError?error.retryAfterMs:0,Math.min(30*60000,p.intervalMs*2**Math.min(failures,4))),failures};
+      const status:ScanStatus={...old,id:p.id,name:p.name,state:"error",count:old?.count||0,checkedAt:new Date().toISOString(),message:error instanceof Error?error.message:"Source unavailable",durationMs:Date.now()-started,nextCheck:Date.now()+Math.max(error instanceof SourceError?error.retryAfterMs:0,Math.min(30*60000,p.intervalMs*2**Math.min(failures,4))),failures,cursor:error instanceof SourceError&&error.nextCursor!==undefined?error.nextCursor:old?.cursor};
       await putRecord(`source:${p.id}`,"source",status);await changed();results.push(status);
     } finally {await release(`scanner:${p.id}`,owner);}
   };

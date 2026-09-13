@@ -1,6 +1,6 @@
 # Verification and known limits
 
-Audit completed September 13, 2026. Three independent agents reviewed source integrations, security and pricing, and interface behavior. The Site owner also tested the actual browser at desktop and 390-pixel mobile widths in both themes.
+Audit log for September 13, 2026; later sections supersede earlier counts and connection states. Three independent agents reviewed source integrations, security and pricing, and interface behavior. The Site owner also tested the actual browser at desktop and 390-pixel mobile widths in both themes.
 
 ## Verified
 
@@ -49,3 +49,13 @@ Live source availability can differ by hosting location. Registered sources awai
 90 automated checks pass, including 11 Amazon regressions and 36 scan-lane/Worker checks. TypeScript and production build pass. Twelve local HTTP checks pass with 4,126 active offers, including 293 Amazon offers at that observation. Browser QA confirmed searchable categories and collectible filtering at mobile width. The category drawer now has an opaque dark background.
 
 Independent audit fixes: category-specific failures no longer stall Amazon rotation; missing comparison metadata no longer withdraws an AVAILABLE product; explicit grid expiration overrides contradictory featured cards. Public category and pagination coverage is documented in AMAZON_COVERAGE.md. Source availability can differ in production; disconnected retailer/Auth/notification connections remain labeled accurately.
+
+## Best Buy public-source integration
+
+109 automated tests pass. The default test command now includes every checked-in test suite. A fresh ordinary request to the public Best Buy clearance page returned four genuine priced SKU records and four exact-SKU original image URLs with preview fallbacks. Tests retain the two observed price-card markup variants and cover malformed prices, reference labels, untrusted pagination, head/depth progress, adapter switching, shared backoff, failed-page recovery and API-keyless scanning.
+
+Independent review found and fixed an accidental API-watch dependency, heavy/fast lane assignment, deep-page failure stalls, insufficient retention for the advertised catalog depth and non-finite reference prices. Public observations expire after three hours; their lastChecked time changes only when actually observed. HTTP 403, 429 and verification challenges keep the shared backoff. An inaccessible or changed deep page records an error and restarts from the head after that backoff.
+
+Public pages are incomplete advertisements. Only a few of the advertised results are fully priced in returned HTML; placeholders do not prove prices or stock. Best Buy comparable value is not confirmed price history. Current price and local availability are confirmed at the retailer. The API adapter remains preferred when its key is configured. Hosted source status is the authority for production availability.
+
+The featured carousel is also published with continuous motion, seamless wrapping, exact hover pause and automatic resume after pointer browsing. Actual desktop/mobile-width checks verified arrow use, keyboard controls, loop continuity, manual horizontal scrolling, no page overflow and live movement after publication.

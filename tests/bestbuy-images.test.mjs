@@ -1,0 +1,17 @@
+import test from'node:test';import assert from'node:assert/strict';import{bestBuyPrimaryImages}from'../lib/bestbuy-images.js';
+import {load} from 'cheerio';
+const prefix='(window[Symbol.for("ApolloSSRDataTransport")] ??= []).push({"rehydrate":';
+const imageA='https://pisces.bbystatic.com/image2/BestBuy_US/images/products/asset-a.jpg',imageB='https://pisces.bbystatic.com/image2/BestBuy_US/images/products/asset-b.jpg';
+const product=(skuId,href=imageA)=>({__typename:'Product',skuId,primaryImage:{href}});
+const script=literal=>'<script>'+prefix+literal+',"events":[]})</script>';
+const html=data=>script(JSON.stringify({view:{data}}));
+const images=(body,ids=['123'])=>bestBuyPrimaryImages(load(body),ids);
+test('unpriced SKUs and unrelated image objects are ignored',()=>{const map=images(html([product('999'),{skuId:'123',primaryImage:{href:imageA}}]));assert.equal(map.size,0);});
+test('nested sibling product image cannot be assigned to a parent SKU',()=>{const map=images(html({__typename:'Product',skuId:'123',buyingOptions:[{product:product('999')}]}));assert.equal(map.size,0);});
+test('repeated identical fragments deduplicate; conflicting URLs fail closed per SKU',()=>{assert.equal(images(html([product('123'),product('123')])).get('123'),imageA);assert.equal(images(html([product('123'),product('123',imageB),product('123')])).size,0);});
+test('rejects untrusted origins, credentials, protocols and non-product paths',()=>{for(const url of ['http://pisces.bbystatic.com/image2/BestBuy_US/images/products/x.jpg','https://pisces.bbystatic.com.evil.test/image2/BestBuy_US/images/products/x.jpg','https://name:password@pisces.bbystatic.com/image2/BestBuy_US/images/products/x.jpg','https://pisces.bbystatic.com/image2/ads/x.jpg'])assert.equal(images(html(product('123',url))).size,0);});
+test('bare undefined is parsed without changing quoted undefined strings or escaped quotes',()=>{const url='https://pisces.bbystatic.com/image2/BestBuy_US/images/products/undefined.jpg';const literal=JSON.stringify({data:product('123',url),note:'quoted "undefined" and } braces',missing:'REPLACE'}).replace('"REPLACE"','undefined');assert.equal(images(script(literal)).get('123'),url);});
+test('executable expressions are never evaluated',()=>{globalThis.bestBuyImageExecuted=false;const literal='{"data":{"__typename":"Product","skuId":"123","primaryImage":{"href":(globalThis.bestBuyImageExecuted=true,"'+imageA+'")}}}';assert.equal(images(script(literal)).size,0);assert.equal(globalThis.bestBuyImageExecuted,false);delete globalThis.bestBuyImageExecuted;});
+test('truncated or malformed payloads return no upgraded images',()=>{assert.equal(images('<script>'+prefix+'{"data":').size,0);assert.equal(images(script('{"data":invalidIdentifier}')).size,0);});
+test('overlarge payload invalidates earlier partial results',()=>{const valid=html(product('123'));const oversized=html({padding:'x'.repeat(2_000_001)});assert.equal(images(valid+oversized).size,0);});
+test('only the caller-provided exact string SKU set is eligible',()=>{const raw=html([product('123'),product('1234'),product('0123')]);assert.deepEqual([...images(raw,['123']).keys()],['123']);assert.equal(images(raw,['bestbuy-123']).size,0);assert.equal(images(raw,[123]).size,0);});

@@ -5,6 +5,7 @@ export {request,normalize,validDeal,classify,SourceError,USER_AGENT} from "./ret
 import {discoverPromotions} from "./coupons";
 import {additionalProviders} from "./retailers";
 import {amazonPublic} from "./amazon-public";
+import {bestbuyPublic} from "./bestbuy-public";
 export {parseAmazon,amazonPublic} from "./amazon-public";
 export async function steam(): Promise<Deal[]> {
   const data = await (await request("https://store.steampowered.com/api/featuredcategories?cc=us&l=en")).json() as { specials: { items: any[] } };
@@ -72,7 +73,7 @@ export async function oldnavy() { return parseOldNavy(await (await request("http
 type BestBuyCursor={mark:string;watermark?:string;started:string};
 export async function bestbuy(key: string,cursor?:string): Promise<CollectionBatch> {
   let state:BestBuyCursor={mark:"*",started:new Date().toISOString()};
-  try{if(cursor)state=JSON.parse(cursor);}catch{}
+  try{if(cursor){const saved=JSON.parse(cursor);if(typeof saved.mark==="string"&&typeof saved.started==="string"&&Number.isFinite(Date.parse(saved.started))&&(!saved.watermark||Number.isFinite(Date.parse(saved.watermark))))state=saved;}}catch{}
   const filter=state.watermark?`itemUpdateDate>${state.watermark}&active=*`:"active=true";
   const endpoint=new URL(`https://api.bestbuy.com/v1/products(${filter})`);
   endpoint.search=new URLSearchParams({apiKey:key,format:"json",pageSize:"100",cursorMark:state.mark,show:"sku,name,salePrice,regularPrice,image,url,onlineAvailability,priceUpdateDate,condition,active"}).toString();
@@ -127,7 +128,7 @@ export function getProviders(config: Record<string,string|undefined> = {}): Prov
   { id:"oldnavy", name:"Old Navy", intervalMs:120000, run:oldnavy, configured:true },
   { id:"amazon", name:config.KEEPA_API_KEY?"Amazon · Keepa":"Amazon · All departments", intervalMs:config.KEEPA_API_KEY?60000:30000, ttlMs:config.KEEPA_API_KEY?12*3600000:2*3600000, run:cursor=>config.KEEPA_API_KEY?amazon(config.KEEPA_API_KEY,cursor):amazonPublic(cursor), configured:true },
   { id:"ulta", name:"Ulta Beauty", intervalMs:180000, run:ulta, configured:true },
-  { id:"bestbuy", name:"Best Buy", intervalMs:30000, run:cursor=>bestbuy(config.BESTBUY_API_KEY!,cursor), configured:!!config.BESTBUY_API_KEY, setup:"Connect a Best Buy API key" },
+  { id:"bestbuy", name:config.BESTBUY_API_KEY?"Best Buy · Catalog API":"Best Buy · Public clearance", intervalMs:config.BESTBUY_API_KEY?30000:60000, ttlMs:config.BESTBUY_API_KEY?3600000:10800000, run:cursor=>config.BESTBUY_API_KEY?bestbuy(config.BESTBUY_API_KEY,cursor):bestbuyPublic(cursor), configured:true },
   {id:"carters",name:"Carter’s",intervalMs:30000,run:async()=>[],configured:false,external:true,setup:"Browser collector connection required"},
 ]; }
 export const providers = getProviders().filter(p=>p.configured);

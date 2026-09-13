@@ -35,9 +35,10 @@ The smoke test requires the local server and a populated feed. If the Windows np
 
 | Source | Discovery | Connection |
 |---|---|---|
-| Amazon | Featured public offers | No key |
+| Amazon | Featured offers plus advertised department/category grids and pagination | No key |
 | Amazon with Keepa | Paged price-change discovery across Amazon, marketplace new, lightning, Warehouse, Like New and Prime offer types | KEEPA_API_KEY |
-| Best Buy | Cursor-based catalog discovery, change queries, and oldest-first watched-SKU refresh | BESTBUY_API_KEY |
+| Best Buy | Public clearance pages; only fully priced advertisements are usable | No key; current hosted availability appears in source status |
+| Best Buy Catalog API | Cursor-based catalog discovery, change queries, and oldest-first watched-SKU refresh | BESTBUY_API_KEY |
 | Newegg | Today's deals, promotions and clearance; published coupon codes | No key |
 | Nike | Selected sale, men's shoes and women's shoes listings, including observed regular-price products | No key |
 | Old Navy | Clearance listings, variant prices and published coupon conditions | No key |
@@ -45,13 +46,22 @@ The smoke test requires the local server and a populated feed. If the Windows np
 | Steam | Featured discounted games/bundles | No key |
 | CheapShark | Current top 60 discounted offers across its active stores | No key |
 | GamerPower | Active game giveaways | No key |
+| Woot | Sale catalog pagination across its advertised departments | No key |
+| Walmart | Clearance and savings listings | No key; hosted requests have returned HTTP 412 |
+| The Home Depot | Featured Daily Deals | No key; source-store prices |
+| IKEA | Offers, Family prices and Last Chance | No key |
+| Sam’s Club | Clearance and savings-center pagination | No key; hosted requests have returned HTTP 412 |
+| Costco | Warehouse and online savings advertisements | No key; membership required |
+| REI | Sale, clearance and outlet pagination | No key; hosted requests have returned HTTP 520 |
 | Carter's | Separate browser collector across clearance, deals and brand listings | Retailer currently returns HTTP 403 to automated collection here |
 
-Coverage is partial. The app does not claim every SKU, size, color, local store, personalized offer or hidden checkout price. The UI displays up to 2,500 current records. Source status shows actual responses and connection failures.
+Coverage is partial. The app does not claim every SKU, size, color, local store, personalized offer or hidden checkout price. All active collected records are available to the filters across 31 categories. Source status shows actual responses and connection failures. Lowe’s, Micro Center, Target, B&H and Adorama still require a usable retailer/feed connection.
 
 Discovery runs on source schedules rather than page views. Independent API calls run concurrently; large HTML pages are collected in sequence to control memory. Per-source leases prevent duplicate workers. Source retry signals and token budgets govern throughput. Best Buy's two query types share a daily allowance, and Keepa paging waits for enough tokens.
 
-Best Buy watched products are revalidated in batches of 100 after five minutes; records expire after one hour without confirmation. A long scanner outage restarts full discovery. Keepa's discovery API supplies observations that may be up to 12 hours old. Those timestamps are retained and displayed; candidate discovery is not a new checkout verification.
+Best Buy’s API watches are revalidated in batches of 100 after five minutes; API records expire after one hour without confirmation. The public fallback requests one page per run, follows validated next links and revisits the first page every third run. It targets a one-minute interval, subject to shared scanner capacity and upstream responses. Public observations expire after three hours without a new observation, allowing approximately 83 advertised pages to be traversed at nominal pacing. Missing placeholders never withdraw products or renew their timestamps. Broken depth pages restart discovery after backoff; throttling and verification responses retain shared backoff. Comparable Value is a retailer comparison, not verified price history. Exact-SKU original photos are used with the listed preview image as fallback.
+
+A long Best Buy scanner outage restarts full discovery. Keepa's discovery API supplies observations that may be up to 12 hours old. Those timestamps are retained and displayed; candidate discovery is not a new checkout verification.
 
 ## Coupon prices
 
@@ -63,9 +73,9 @@ Membership/cardholder conditions remain visible. Ambiguous minimum-spend offers,
 
 ## Continuous production scanning
 
-Host scripts/scanner.mjs on an always-on Node service with SCAN_BASE_URL and the matching server SCANNER_TOKEN. Run it with your platform's process supervision/restart support. POST /api/scan is authenticated and uses durable source leases, so multiple workers do not multiply upstream requests.
+The connected Cloudflare account runs price-deals-scanner on minute triggers, with separate fast/API and heavy/HTML loops. Calls are bounded within each cycle; shared durable source leases prevent duplicate requests. Public Amazon and Best Buy use the heavy lane; their keyed APIs use the fast lane. Production scheduled calls have been verified with HTTP 200. Access tokens are stored as secret bindings.
 
-The website has a cold-start fallback to collect when it receives visits, but that does not replace an unattended worker. Owner-private Sites access additionally requires a durable supported machine-access connection; a short-lived preview authentication token is not a 24/7 deployment strategy. The local scanner works while its process and computer stay running.
+scripts/scanner.mjs remains available for a separately hosted Node service using SCAN_BASE_URL and the matching server SCANNER_TOKEN. The website also has a cold-start fallback, but unattended scanning is handled by the scheduled Worker. Owner-private access tokens must remain valid; source status exposes collection failures. A local scanner runs only while its process and computer remain running.
 
 The Carter's worker uses Playwright in a separate browser context:
 
@@ -110,4 +120,4 @@ Accounts use server-side Supabase email OTP, encrypted challenges, HTTPOnly cook
 
 Alert validation requires a complete verified account; email must match that account, SMS requires a verified profile phone, and Discord URLs are strictly restricted. Delivery remains disconnected by the accepted base-setup scope. No messages or production accounts were created during testing.
 
-Validation: 65 automated tests and 12 local HTTP checks passed. The global 2,500-newest cutoff was removed, including an explicit regression case that retains an older Amazon offer after 2,501 newer Woot offers. Supabase catalog reads page through PostgREST ranges. The client currently downloads the active catalog; large future catalogs should move filtering/pagination to a query endpoint before substantial traffic.
+The default test command covers pricing, parser, database, source lanes, scheduled scanning and account protections. AUDIT.md records dated validation results. The former 2,500-newest cutoff was removed, including a regression case that retains an older Amazon offer after 2,501 newer Woot offers. Supabase catalog reads page through PostgREST ranges. The client currently downloads the active catalog; large future catalogs should move filtering/pagination to a query endpoint before substantial traffic.

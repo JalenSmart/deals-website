@@ -1,7 +1,7 @@
 import type {Deal} from "./catalog";
 import {readBoundedText} from "./security";
 import {outbound} from "./affiliate";
-export class SourceError extends Error { constructor(message:string,public retryAfterMs=0,public status?:number){super(message);} }
+export class SourceError extends Error { constructor(message:string,public retryAfterMs=0,public status?:number,public nextCursor?:string){super(message);} }
 export const USER_AGENT = "PriceDeals/1.0 (public deal discovery)";
 export async function request(url: string, init: RequestInit = {}) {
   const response = await fetch(url, { ...init, headers: { "User-Agent": USER_AGENT, Accept: "application/json,text/html;q=0.9,*/*;q=0.8", ...init.headers }, signal: AbortSignal.timeout(22000) });
