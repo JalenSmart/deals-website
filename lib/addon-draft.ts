@@ -17,7 +17,7 @@ export function addonItem(draft:AddonDraft,key:string,preset:AddonPreset|null):C
   const itemId=parsed?.ok?parsed.value.itemId:undefined;
   const sameProduct=preset&&title===preset.item.title&&itemId===preset.item.itemId;
   return {key,title,quantity:Number(draft.quantity),unitPriceCents:addonMoney(draft.price),priceVerified:false,...(itemId?{itemId}:{}),
-    ...(sameProduct&&preset.item.sellerId?{sellerId:preset.item.sellerId}:{}),...(sameProduct&&preset.item.variantId?{variantId:preset.item.variantId}:{}),...(sameProduct&&preset.item.listingOfferId?{listingOfferId:preset.item.listingOfferId}:{})};
+    ...(sameProduct&&preset.item.sellerId?{sellerId:preset.item.sellerId}:{}),...(sameProduct&&preset.item.variantId?{variantId:preset.item.variantId}:{}),...(sameProduct&&preset.item.listingOfferId?{listingOfferId:preset.item.listingOfferId}:{}),...(sameProduct&&preset.item.catalogListingId?{catalogListingId:preset.item.catalogListingId}:{})};
 }
 export type ExtraCosts={shipping:string;tax:string;fees:string};
 export const unknownExtraCosts:ExtraCosts={shipping:'',tax:'',fees:''};

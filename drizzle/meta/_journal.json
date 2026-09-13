@@ -15,6 +15,13 @@
       "when": 1789286963338,
       "tag": "0001_rich_wild_pack",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1789303554463,
+      "tag": "0002_wandering_lester",
+      "breakpoints": true
     }
   ]
 }

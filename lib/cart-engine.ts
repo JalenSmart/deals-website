@@ -1,12 +1,13 @@
-import {cartIdentityMatch} from './cart-identity';
+import {cartIdentityMatch,isCatalogListingId} from './cart-identity';
 export type Channel = 'shipping' | 'pickup' | 'delivery' | 'in_store';
 export type CartItem = {
   key: string; title: string; itemId?: string; quantity: number;
   unitPriceCents: number | null; priceVerified?: boolean;
-  sellerId?: string; variantId?: string; listingOfferId?: string;
+  sellerId?: string; variantId?: string; listingOfferId?: string; catalogListingId?: string;
 };
 export type CartOffer = {
   id: string; title: string;
+  origin?: 'manual' | 'source'; catalogListingId?: string; validUntil?: number;
   kind: 'amount' | 'percent' | 'future_cash';
   mechanism: 'seller_code' | 'paper_manufacturer' | 'manufacturer_cash' | 'other';
   scope: { kind: 'cart' } | { kind: 'items'; itemIds: string[] };
@@ -105,6 +106,7 @@ function validate(input: CartInput) {
     text(item.key, 'Item key required'); text(item.title, 'Item title required', 500);
     if (item.itemId !== undefined && (typeof item.itemId !== 'string' || !/^[1-9]\d{0,19}$/.test(item.itemId))) fail('Invalid numeric Walmart item ID');
     for (const field of ['sellerId','variantId','listingOfferId'] as const) if (item[field] !== undefined) text(item[field], `Invalid item ${field}`);
+    if (item.catalogListingId !== undefined && !isCatalogListingId(item.catalogListingId)) fail('Invalid catalog listing scope');
     integer(item.quantity, 1, 99, 'Quantity must be 1–99');
     money(item.unitPriceCents, 'Price must be integer cents or null', true);
     if (item.priceVerified !== undefined && typeof item.priceVerified !== 'boolean') fail('Invalid price verification');
@@ -127,6 +129,9 @@ function validate(input: CartInput) {
     }
     if (offer.mechanism === 'paper_manufacturer' && (offer.scope.kind !== 'items' || offer.kind !== 'amount' || (offer.minimumQuantity ?? 1) !== 1 || (offer.maximumEligibleQuantity ?? 1) !== 1)) fail('Paper engine supports one exact-item, fixed-value coupon redemption per offer only.');
     if (!CHANNELS.includes(offer.channel) && offer.channel !== 'any') fail('Invalid offer channel');
+    if (offer.catalogListingId !== undefined && !isCatalogListingId(offer.catalogListingId)) fail('Invalid catalog listing scope');
+    if (offer.origin !== undefined && !['manual','source'].includes(offer.origin)) fail('Invalid offer origin');
+    if (offer.validUntil !== undefined) integer(offer.validUntil, 1, 8_640_000_000_000_000, 'Invalid offer evidence deadline');
     if (typeof offer.verified !== 'boolean') fail('Offer verification required');
     for (const flag of [offer.requiresClip, offer.requiresAccountEligibility]) if (flag !== undefined && typeof flag !== 'boolean') fail('Invalid eligibility flag');
     if (offer.expiresAt !== null && (typeof offer.expiresAt !== 'string' || !Number.isFinite(Date.parse(offer.expiresAt)) || !/T.*(?:Z|[+-]\d\d:\d\d)$/.test(offer.expiresAt))) fail('Invalid offer expiry');
@@ -140,7 +145,7 @@ function validate(input: CartInput) {
   return now;
 }
 
-type Unit = { itemKey: string; itemId?: string; sellerId?: string; variantId?: string; listingOfferId?: string; cents: number; index: number };
+type Unit = { itemKey: string; itemId?: string; sellerId?: string; variantId?: string; listingOfferId?: string; catalogListingId?: string; cents: number; index: number };
 function eligibleUnits(offer: CartOffer, units: Unit[]) {
   return units.filter(unit => (offer.scope.kind === 'cart' || (!!unit.itemId && offer.scope.itemIds.includes(unit.itemId))) && cartIdentityMatch(unit, offer) === 'match');
 }
@@ -162,13 +167,15 @@ function assessment(offer: CartOffer, units: Unit[], input: CartInput, now: numb
   if (offer.channel !== 'any' && offer.channel !== input.shopper.channel) reasons.push('Offer uses a different fulfillment channel.');
   if (offer.mechanism === 'paper_manufacturer' && input.shopper.channel !== 'in_store') reasons.push('Paper manufacturer coupons are in-store only.');
   if (offer.expiresAt !== null && Date.parse(offer.expiresAt) <= now) reasons.push('Offer has expired.');
+  if (offer.validUntil !== undefined && offer.validUntil <= now) reasons.push('The saved offer evidence has expired.');
+  if (offer.origin !== 'manual' && identityCandidateLines.some(item => item.catalogListingId === undefined && offer.catalogListingId !== undefined || item.catalogListingId !== undefined && offer.catalogListingId === undefined)) missing.push('Confirm the exact saved catalog listing for this offer.');
   if (!matchingLines.length) reasons.push('No exact eligible items in the basket.');
   for (const [field,label] of [['sellerId','seller'],['variantId','variant'],['listingOfferId','listing offer']] as const) {
     if (offer[field] !== undefined && identityCandidateLines.some(item => item[field] === undefined)) missing.push(`Confirm the exact eligible ${label}.`);
   }
   if (matchingLines.length && !identityCandidateLines.length) {
-    const conflict = (['sellerId','variantId','listingOfferId'] as const).find(field => offer[field] !== undefined && matchingLines.every(item => item[field] !== undefined && item[field] !== offer[field]));
-    const label = conflict === 'sellerId' ? 'seller' : conflict === 'variantId' ? 'variant' : conflict === 'listingOfferId' ? 'listing offer' : 'seller, variant or listing offer';
+    const conflict = (['sellerId','variantId','listingOfferId','catalogListingId'] as const).find(field => offer[field] !== undefined && matchingLines.every(item => item[field] !== undefined && item[field] !== offer[field]));
+    const label = conflict === 'sellerId' ? 'seller' : conflict === 'variantId' ? 'variant' : conflict === 'listingOfferId' ? 'listing offer' : conflict === 'catalogListingId' ? 'saved catalog listing' : 'seller, variant or listing offer';
     reasons.push(`The basket ${label} does not match this offer.`);
   }
   if (incomplete) missing.push('Enter the eligible item prices.');
@@ -206,7 +213,7 @@ function certainty(payNow: number | null, pricesVerified: boolean, charges: Char
 
 export function evaluateCart(input: CartInput): CartResult {
   const now = validate(input), units: Unit[] = [];
-  for (const item of input.items) if (item.unitPriceCents !== null) for (let i = 0; i < item.quantity; i++) units.push({ itemKey: item.key, itemId: item.itemId, sellerId: item.sellerId, variantId: item.variantId, listingOfferId: item.listingOfferId, cents: item.unitPriceCents, index: units.length });
+  for (const item of input.items) if (item.unitPriceCents !== null) for (let i = 0; i < item.quantity; i++) units.push({ itemKey: item.key, itemId: item.itemId, sellerId: item.sellerId, variantId: item.variantId, listingOfferId: item.listingOfferId, catalogListingId: item.catalogListingId, cents: item.unitPriceCents, index: units.length });
   const knownSubtotalCents = units.reduce((sum, unit) => sum + unit.cents, 0);
   const subtotalCents = input.items.some(item => item.unitPriceCents === null) ? null : knownSubtotalCents;
   const assessments = input.offers.map(offer => assessment(offer, units, input, now));
@@ -291,7 +298,7 @@ export function compareAddon(baseline: CartInput, candidate: CartInput) {
   const additions = candidate.items.filter(item => !baseline.items.some(original => original.key === item.key));
   const unchanged = baseline.items.every(original => {
     const match = candidate.items.find(item => item.key === original.key);
-    return match && match.itemId === original.itemId && match.sellerId === original.sellerId && match.variantId === original.variantId && match.listingOfferId === original.listingOfferId && match.quantity === original.quantity && match.unitPriceCents === original.unitPriceCents;
+    return match && match.itemId === original.itemId && match.sellerId === original.sellerId && match.variantId === original.variantId && match.listingOfferId === original.listingOfferId && match.catalogListingId === original.catalogListingId && match.quantity === original.quantity && match.unitPriceCents === original.unitPriceCents;
   });
   const canonical = (value: unknown): string => {
     if (Array.isArray(value)) return `[${value.map(canonical).sort().join(',')}]`;

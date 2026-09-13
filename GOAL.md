@@ -173,3 +173,9 @@ The September 13 public audit expanded the competitor roster to 130 dropdown lab
 Implemented12-second detail fetch/body deadline, stale-work cancellation, explicit retry/error versus404 states, directory filter resets and clear failing-source labels. Continue the active goal after validation/publication.
 
 Priorities: (1) reviewed exact-product/branch evidence and Walmart/Lowe's/Target source recovery; (2) separate regular-price Walmart product catalog, preserving exact seller/variant/offer/area identity and expiry from existing scan responses; (3) configured accounts and verified alert delivery; (4) source investigation for Kohl's, Dick's Sporting Goods, Macy's, Wayfair, Academy and Samsung; (5) campaign/bundle/reward modeling, product identifier guidance and related/context browsing; (6) measured per-target revisit and alert stages. Do not claim near-total coverage or faster detection from row counts or UI refresh speed. Walmart parser/catalog design is prepared outside the Site but is not integrated. The broader goal remains active.
+
+## V26 Walmart product catalog and cart identity
+
+The separate observed-product catalog is now integrated: regular-price observations, D1 indexed search, exact listing detail, monotonic/out-of-stock handling, independent product/coupon expiry, private browser basket persistence and listing-scoped coupon calculations. See PRODUCT_CATALOG_AUDIT_V26.md. Full suite: 1,297 passing tests; final presentation/lifecycle checks: 51 passing plus TypeScript/build. Mobile widths 320/390 and desktop1280 were inspected against an isolated local D1 fixture. No additional retailer scan was added.
+
+Continue source recovery and verified local product/branch evidence first, then account/alert activation and the merchant gaps identified in COMPETITIVE_AUDIT_V25.md. Walmart's currently failing source remains a real coverage constraint; the product index is not full inventory. Do not mark this broader goal complete.

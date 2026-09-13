@@ -13,3 +13,26 @@ export const historyPoints=sqliteTable("price_history_points",{
   id:integer("id").primaryKey(),seriesKey:text("series_key").notNull(),dealId:text("deal_id").notNull(),
   observedAt:integer("observed_at").notNull(),recordedAt:integer("recorded_at").notNull(),priceCents:integer("price_cents").notNull(),
 },t=>[uniqueIndex("price_history_points_series_time").on(t.seriesKey,t.observedAt),index("price_history_points_listing").on(t.dealId,t.observedAt,t.id),index("price_history_points_retention").on(t.observedAt),check("price_history_point_price",sql`${t.priceCents} BETWEEN 0 AND 100000000`)]);
+export const products=sqliteTable('price_products',{
+  rowId:integer('row_id').primaryKey({autoIncrement:true}),
+  listingKey:text('listing_key').notNull().unique(),
+  source:text('source').notNull(),retailerId:text('retailer_id').notNull(),itemId:text('item_id').notNull(),
+  category:text('category').notNull(),title:text('title').notNull(),
+  identityJson:text('identity_json').notNull(),productJson:text('product_json'),
+  state:text('state').notNull(),conflicted:integer('conflicted').notNull().default(0),fingerprint:text('fingerprint').notNull(),
+  firstSeen:integer('first_seen').notNull(),observedAt:integer('observed_at').notNull(),
+  ingestedAt:integer('ingested_at').notNull(),expiresAt:integer('expires_at').notNull(),
+},t=>[
+  index('price_products_item').on(t.retailerId,t.itemId,t.rowId),
+  index('price_products_category').on(t.category,t.rowId),
+  index('price_products_retailer').on(t.retailerId,t.rowId),
+  index('price_products_observed').on(t.observedAt,t.rowId),
+  check('price_products_state',sql`${t.state} IN ('observed','out-of-stock')`),
+  check('price_products_conflicted',sql`${t.conflicted} IN (0,1)`),
+  check('price_products_key_length',sql`length(${t.listingKey}) BETWEEN 1 AND 160`),
+  check('price_products_title_length',sql`length(${t.title})<=1000`),
+  check('price_products_identity_json',sql`json_valid(${t.identityJson})`),
+  check('price_products_product_json',sql`${t.productJson} IS NULL OR json_valid(${t.productJson})`),
+  check('price_products_observed_order',sql`${t.observedAt}>=0 AND ${t.firstSeen}>=0 AND ${t.firstSeen}<=${t.observedAt}`),
+  check('price_products_lifetime',sql`${t.expiresAt}<=${t.observedAt}+3600000 AND ${t.expiresAt}<=${t.ingestedAt}+3600000`),
+]);

@@ -7,6 +7,7 @@ import {createRequire} from 'node:module';
 import vm from 'node:vm';
 const site=process.env.COUPON_TEST_SITE||fileURLToPath(new URL('../',import.meta.url));
 const productIdentity=await import(pathToFileURL(site+'/lib/product-identity.js').href);
+const cartIdentity=await import(pathToFileURL(site+'/lib/cart-identity.ts').href);
 const require=createRequire(site+'/package.json'),ts=require('typescript');
 const compiled={};for(const name of ['coupons','coupon-catalog','coupon-feed'])compiled[name]=ts.transpileModule(await readFile(name==='coupon-feed'&&(process.env.COUPON_FEED_MODULE)?process.env.COUPON_FEED_MODULE:`${site}/lib/${name}.ts`,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 const epoch=Date.parse('2026-09-13T18:00:01.000Z');
@@ -18,7 +19,7 @@ function isolate(s){
  setTimeout:(fn,ms)=>{const handle=setTimeout(()=>{s.activeTimers.delete(handle);fn();},ms);s.activeTimers.set(handle,ms);s.timerDelays.push(ms);return handle;},
  clearTimeout:handle=>{assert.notEqual(handle,undefined);if(s.activeTimers.has(handle)){s.clearedTimers.push(s.activeTimers.get(handle));s.activeTimers.delete(handle);}clearTimeout(handle);}};
  const run=(name,deps)=>{const exports={};vm.runInNewContext(compiled[name],{...globals,exports,require:key=>{if(key==='cloudflare:workers')return {waitUntil:()=>{}};if(!(key in deps))throw Error(key);return deps[key];}});return exports;};
- modules.coupons=run('coupons',{});modules.catalog=run('coupon-catalog',{'./coupons':modules.coupons,'./product-identity.js':productIdentity});
+ modules.coupons=run('coupons',{});modules.catalog=run('coupon-catalog',{'./coupons':modules.coupons,'./product-identity.js':productIdentity,'./cart-identity':cartIdentity});
  const storage={
   readDeals:async()=>{s.counts.read++;await s.beforeRead?.();if(s.readError)throw s.readError;return structuredClone(s.deals);},
   getRecord:async key=>{s.counts.get++;s.reads.push(key);const hook=await s.onGet?.(key);if(hook?.override)return hook.value;const record=s.records.get(key);return record&&record.expiresAt>s.clock?structuredClone(record.value):null;},

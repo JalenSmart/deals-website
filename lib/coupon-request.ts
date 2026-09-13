@@ -43,7 +43,8 @@ function validPage(value:unknown):value is CouponCatalogPage{
     &&row.scope==='deal'&&row.evidence==='needs-verification'&&['promotion','coupon-text','source-candidate'].includes(row.origin as string)
     &&['text','amount','percent'].includes(row.offerType as string)&&(row.value===null||typeof row.value==='number'&&Number.isFinite(row.value)&&row.value>0)
     &&(row.additionalSavingCents===null||integer(row.additionalSavingCents,0,100000000))&&(row.sourceLabel===null||text(row.sourceLabel,120))
-    &&(row.productIdentity===undefined||validProductIdentity(row.productIdentity)));
+    &&(row.productIdentity===undefined||validProductIdentity(row.productIdentity))
+    &&(row.catalogListingId===undefined||typeof row.catalogListingId==='string'&&/^wm1_[a-f0-9]{64}$/.test(row.catalogListingId)));
 }
 export async function readCouponPage(key:string,signal:AbortSignal,options:{fetcher?:typeof fetch;visible?:()=>boolean;onRetryAt?:(retryAt:number)=>void;notBefore?:()=>number}={}):Promise<CouponCatalogPage>{
   const fetcher=options.fetcher??fetch;

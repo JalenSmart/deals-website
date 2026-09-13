@@ -7,16 +7,35 @@ import type {Deal} from "./catalog";
 import {woot} from "./woot";
 import {fixedIkea,fixedCostco} from "./retail-validity.js";
 import {walmartDiscoveryRequest,walmartDiscoveryCursor} from './walmart-discovery.js';
+import {createProductObservation,PRODUCT_BATCH_LIMIT} from './product-domain';
 export {parseWalmart,parseHomeDepot,parseIkea,parseSams,parseCostcoWarehouse} from "./retail-parsers.js";
 function finish(row:any):Deal {
   return normalize({...row,category:row.category||classify(row.title),priceContext:row.priceContext||(["walmart","homedepot","samsclub"].includes(row.source)?"source-location":undefined),sourceLocation:row.sourceLocation?{postalCode:String(row.sourceLocation.postalCode||""),city:row.sourceLocation.city,state:row.sourceLocation.stateOrProvinceCode,storeId:String(row.sourceLocation.storeId||row.sourceLocation.pickupStore||"")}:row.sourceStoreId?{storeId:row.sourceStoreId}:undefined});
 }
 function cursorState(cursor?:string){try{return JSON.parse(cursor||"{}");}catch{return {};}}
+function walmartProductArea(raw:any):Deal['sourceLocation']{
+  if(raw==null)return undefined;
+  if(typeof raw!=='object'||Array.isArray(raw))throw new Error('Invalid Walmart source area');
+  const fields={postalCode:raw.postalCode,city:raw.city,state:raw.state??raw.stateOrProvinceCode,storeId:raw.storeId??raw.pickupStore};
+  const area:Record<string,string>={};
+  for(const [key,value] of Object.entries(fields)){
+    if(value===undefined||value===null||value==='')continue;
+    if(typeof value!=='string'&&!(key==='storeId'&&Number.isSafeInteger(value)&&Number(value)>0))throw new Error('Invalid Walmart source area');
+    area[key]=String(value);
+  }
+  return Object.keys(area).length?area:undefined;
+}
 export async function walmart(cursor?:string):Promise<CollectionBatch>{
   const plan=walmartDiscoveryRequest(cursor);const batch=parseWalmart(await(await request(plan.url)).text());
   if(plan.page>1&&Number(batch.page)!==plan.page)throw new SourceError('Walmart did not confirm the requested listing page',30000,undefined,walmartDiscoveryCursor(plan,batch));
   const deals=batch.deals.map(finish);
-  return {deals,withdraw:batch.withdraw,snapshot:false,cursor:walmartDiscoveryCursor(plan,batch),message:`Clearance, savings and Extra Savings · page ${batch.page||1} · ${batch.productCount} listings observed · source location shown on each offer`};
+  if(batch.products.length+batch.productUnavailable.length>PRODUCT_BATCH_LIMIT)throw new Error('Walmart product page exceeds the accepted batch size');
+  const now=Date.now(),observedAt=new Date(now).toISOString();
+  const productObservations=await Promise.all([
+    ...batch.products.map((row:any)=>{const {sourceLocation,...rest}=row,area=walmartProductArea(sourceLocation);return createProductObservation({state:'observed',product:normalize({...rest,category:classify(row.title),priceContext:'source-location',...(area?{sourceLocation:area}:{}),firstSeen:observedAt,lastChecked:observedAt})},{now});}),
+    ...batch.productUnavailable.map((row:any)=>{const {sourceLocation,...identity}=row,area=walmartProductArea(sourceLocation);return createProductObservation({state:'out-of-stock',identity:{...identity,...(area?{sourceLocation:area}:{})},observedAt},{now});})
+  ]);
+  return {deals,productObservations,withdraw:batch.withdraw,snapshot:false,cursor:walmartDiscoveryCursor(plan,batch),message:`Clearance, savings and Extra Savings · page ${batch.page||1} · ${batch.productCount} listings observed · source location shown on each offer`};
 }
 export async function homedepot():Promise<CollectionBatch>{const batch=parseHomeDepot(await(await request("https://www.homedepot.com/daily-deals")).text());return {deals:batch.deals.map(finish),snapshot:false,message:"Featured Daily Deals · source-store pricing; local stock unverified"};}
 export async function ikea(cursor?:string):Promise<CollectionBatch>{

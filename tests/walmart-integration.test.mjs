@@ -1,14 +1,18 @@
 import test from 'node:test';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {existsSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
-import vm from 'node:vm';
-import {parseWalmart} from '../lib/retail-parsers.js';
-import * as discovery from '../lib/walmart-discovery.js';
-const site=fileURLToPath(new URL('../',import.meta.url));
+const candidateRoot=fileURLToPath(new URL('../',import.meta.url));
+const site=existsSync(candidateRoot+'/lib/retailers.ts')?candidateRoot:'C:/Users/Jonat/OneDrive/Desktop/Deals Website';
+const lib=pathToFileURL(site+'/lib/').href;
+const {parseWalmart}=await import(lib+'retail-parsers.js');
+const discovery=await import(lib+'walmart-discovery.js');
+const core=await import(lib+'retailer-core.ts');
+const domain=await import(lib+'product-domain.ts');
 const require=createRequire(site+'/package.json'),ts=require('typescript');
-const archived=JSON.parse(await readFile(new URL('./fixtures/walmart-extra-savings.json',import.meta.url),'utf8'));
+const archived=JSON.parse(await readFile(site+'/tests/fixtures/walmart-extra-savings.json','utf8'));
 const product=changes=>({__typename:'Product',...structuredClone(archived.selected[0]),...changes});
 const html=(products=[product()],result={})=>{
  const initialData={pageMetadata:{location:{}},searchResult:{itemStacks:[{items:products}],paginationV2:{pageProperties:{page:1},maxPage:25},...result}};
@@ -84,9 +88,49 @@ test('Untrusted saved cursor never changes origin or exceeds page bound',()=>{
 test('Ignored or missing deep-page offset is rejected by the actual provider and advances retry scope',async()=>{
  class SourceError extends Error {constructor(message,retryAfterMs,status,nextCursor){super(message);Object.assign(this,{retryAfterMs,status,nextCursor});}}
  const exports={};let responsePage=1;
- const stubs={'cheerio':require('cheerio'),'./retailer-core':{request:async()=>new Response(html(undefined,{paginationV2:{pageProperties:{page:responsePage},maxPage:25}})),normalize:x=>x,classify:()=> 'other',SourceError},'./retail-parsers.js':{parseWalmart},'./woot':{},'./retail-validity.js':{},'./walmart-discovery.js':discovery};
- vm.runInNewContext(ts.transpileModule(await readFile(site+'/lib/retailers.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:key=>stubs[key],URL,URLSearchParams,Set,Map,Number,JSON,Date,Error});
+ const stubs={'cheerio':require('cheerio'),'./retailer-core':{request:async()=>new Response(html(undefined,{paginationV2:{pageProperties:{page:responsePage},maxPage:25}})),normalize:core.normalize,classify:core.classify,SourceError},'./retail-parsers.js':{parseWalmart},'./woot':{},'./retail-validity.js':{},'./walmart-discovery.js':discovery,'./product-domain':domain};
+ Function('require','exports',ts.transpileModule(await readFile(site+'/lib/retailers.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(key=>stubs[key],exports);
  const cursor=JSON.stringify({phase:4,pages:[2,2,2,2]});
  for(const page of [1,undefined]){responsePage=page;await assert.rejects(exports.walmart(cursor),error=>error instanceof SourceError&&error.retryAfterMs===30000&&JSON.parse(error.nextCursor).phase===5);}
  responsePage=2;const accepted=await exports.walmart(cursor);assert.equal(accepted.deals.length,1);assert.equal(JSON.parse(accepted.cursor).pages[0],3);
+});
+
+
+async function realProvider(bodyOrFailure){
+ const exports={},calls=[];
+ const stubs={'./retail-source-integrity.js':{},'./retailer-core':{...core,request:async url=>{calls.push(url);if(bodyOrFailure instanceof Error)throw bodyOrFailure;return new Response(bodyOrFailure);}},'./retail-parsers.js':{parseWalmart},'./woot':{},'./retail-validity.js':{},'./walmart-discovery.js':discovery,'./product-domain':domain};
+ Function('require','exports',ts.transpileModule(await readFile(site+'/lib/retailers.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText)(key=>{if(!(key in stubs))throw Error('Unmocked provider dependency '+key);return stubs[key];},exports);
+ return {run:exports.walmart,calls};
+}
+const areaHtml=(p,location)=>{const state=JSON.parse(html([p]).match(/>(.*)<\/script>/s)[1]);state.props.pageProps.initialData.pageMetadata.location=location;return '<script id="__NEXT_DATA__">'+JSON.stringify(state)+'</script>';};
+
+test('Actual provider captures a regular-price item from its only existing response without manufacturing a sale',async()=>{
+ const p=product();p.priceInfo.wasPrice='';p.promoDiscount=null;
+ const provider=await realProvider(html([p])),batch=await provider.run();
+ assert.equal(provider.calls.length,1);assert.equal(batch.deals.length,0);assert.equal(batch.productObservations.length,1);assert.equal(batch.snapshot,false);
+ const observation=batch.productObservations[0];assert.equal(observation.product.price,26.98);assert.equal(observation.product.originalPrice,null);assert.equal(observation.product.discount,null);assert.match(observation.listingKey,/^wm1_[a-f0-9]{64}$/);
+});
+test('Observed source area is normalized without retaining unrelated location data',async()=>{
+ const provider=await realProvider(areaHtml(product(),{postalCode:'34231',city:'Sarasota',stateOrProvinceCode:'FL',storeId:2459,pickupStore:'2459',deliveryStore:'2459',intent:'SHIPPING',addressLineOne:'',storeFrontIds:[]}));
+ const batch=await provider.run();assert.deepEqual(batch.productObservations[0].identity.sourceLocation,{postalCode:'34231',city:'Sarasota',state:'FL',storeId:'2459'});assert.equal(provider.calls.length,1);
+});
+test('Empty optional source-area fields do not reject an otherwise valid response',async()=>{
+ const provider=await realProvider(areaHtml(product(),{postalCode:'',city:null,stateOrProvinceCode:undefined,storeId:null}));
+ const batch=await provider.run();assert.equal(batch.productObservations.length,1);assert.equal(batch.productObservations[0].identity.sourceLocation,undefined);
+});
+test('Explicit unavailable product retains the same exact listing key without needing a current deal',async()=>{
+ const p=product(),first=await (await realProvider(html([p]))).run();
+ p.availabilityStatusV2={value:'OUT_OF_STOCK'};p.priceInfo.linePrice='';
+ const provider=await realProvider(html([p])),next=await provider.run();assert.equal(next.deals.length,0);assert.equal(next.productObservations.length,1);assert.equal(next.productObservations[0].state,'out-of-stock');assert.equal(next.productObservations[0].listingKey,first.productObservations[0].listingKey);assert.equal(provider.calls.length,1);
+});
+test('Conflicting same-item seller cards are conservatively suppressed, not aliased into one listing',async()=>{
+ const p=product(),other=product({sellerId:'DIFFERENT-SELLER',offerId:'DIFFERENT-OFFER'});
+ const provider=await realProvider(html([p,other])),batch=await provider.run();assert.equal(batch.productObservations.length,0);assert.equal(batch.deals.length,0);assert.deepEqual(batch.withdraw,[]);
+});
+test('An upstream backoff error is preserved without a second product request',async()=>{
+ const error=new core.SourceError('Source returned HTTP 412',90000,412),provider=await realProvider(error);
+ await assert.rejects(provider.run(),failure=>failure===error);assert.equal(provider.calls.length,1);
+});
+test('A malformed present source-area value fails rather than being converted into a different listing identity',async()=>{
+ const provider=await realProvider(areaHtml(product(),{postalCode:{unexpected:'34231'},storeId:'2459'}));await assert.rejects(provider.run(),/Invalid Walmart source area/);assert.equal(provider.calls.length,1);
 });

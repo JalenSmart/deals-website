@@ -39,6 +39,7 @@ export async function scan(lane:ScanLane="all") {
       }
       const deals=batch.deals.filter(validDeal);
       const successfulAt=new Date().toISOString();
+      if(batch.productObservations){const {writeProductObservations}=await import('./product-repository');await writeProductObservations(batch.productObservations);}
       await writeDeals(deals,p.ttlMs??(p.id==="bestbuy"?3600000:p.id==="amazon"&&config().KEEPA_API_KEY?12*3600000:Math.max(p.intervalMs*3,180000)));
       if(batch.withdraw?.length)await withdrawDeals(batch.withdraw);
       // Scope snapshots describe only this discovery feed. Removed cards are withdrawn; paged catalogs use explicit product observations.
@@ -58,7 +59,7 @@ export async function scan(lane:ScanLane="all") {
     (async()=>{const began=Date.now();for(let i=0;i<heavy.length;i++){if(Date.now()-began>20000){remainingNext=Math.min(remainingNext,...heavy.slice(i).map(x=>x.next));break;}await execute(heavy[i].p);}})()
   ]);
   await putRecord("scanner:heartbeat","system",{at:new Date().toISOString()});
-  if(lane!=="fast"&&await claim("cleanup",owner,3600000))await cleanup();
+  if(lane!=="fast"&&await claim("cleanup",owner,3600000)){await cleanup();const {cleanupProducts}=await import('./product-repository');await cleanupProducts();}
   const scheduled=results.filter(s=>providers.some(p=>p.id===s.id&&p.configured&&!p.external));
   return {sources:results.map(({scopeIds,cursor,...s})=>s),nextCheck:Math.max(Date.now(),Math.min(remainingNext,Date.now()+30000,...scheduled.map(s=>s.nextCheck)))};
 }

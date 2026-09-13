@@ -1,3 +1,4 @@
+import {isCatalogListingId} from './cart-identity';
 import {validProductIdentity} from './product-identity.js';
 import type { Deal } from './catalog';
 import { discoverPromotions } from './coupons';
@@ -22,6 +23,7 @@ export type NormalizedCouponCandidate = {
 };
 
 export type CouponCandidateRow = {
+  catalogListingId?:string; // Separate exact observed-listing scope; not a retailer offer ID.
   productIdentity?:Deal['productIdentity'];
   id: string;
   candidateId: string;
@@ -93,6 +95,7 @@ function validateNow(now: number): void {
 function validProjectedRow(row: CouponCandidateRow): boolean {
   return !!row && typeof row === 'object' && boundedText(row.id, 4_000) && identity(row.candidateId) && identity(row.dealId)
     && retailerId(row.source) && retailerId(row.retailerId) && boundedText(row.retailer, 100) && boundedText(row.title, 1_000)
+    && (row.catalogListingId === undefined || isCatalogListingId(row.catalogListingId))
     && (row.productIdentity === undefined || validProductIdentity(row.productIdentity))
     && retailerId(row.category) && boundedText(row.label, 500) && validCode(row.code)
     && Number.isFinite(row.price) && row.price >= 0 && row.price < 1_000_000 && typeof row.currency === 'string' && /^[A-Z]{3}$/.test(row.currency)

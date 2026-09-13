@@ -1,3 +1,4 @@
+import {isCatalogListingId} from './cart-identity';
 export const CART_SCHEMA = Object.freeze({
   version: 1, retailer: 'walmart', maxLines: 50, maxUnits: 500, maxQuantity: 99,
   maxUnitPriceCents: 100_000_000, maxTitleLength: 500, maxReferences: 8,
@@ -96,6 +97,7 @@ function line(value: unknown, index: number, options: NormalizeOptions, now: num
   if (itemId !== null && (typeof itemId !== 'string' || !itemPattern.test(itemId))) invalid('invalid_item_id', path + '.itemId', 'Enter a positive Walmart item number of up to 20 digits.');
   if (row.entrySource !== 'catalog' && row.entrySource !== 'manual') invalid('invalid_entry_source', path + '.entrySource', 'Choose catalog or manual entry.');
   const refs = array(row.referenceIds ?? [], CART_SCHEMA.maxReferences, path + '.referenceIds').map((id, i) => opaque(id, `${path}.referenceIds[${i}]`));
+  if (refs.some(id => id.startsWith('wm1_') && !isCatalogListingId(id)) || refs.filter(isCatalogListingId).length > 1) invalid('invalid_catalog_scope', path + '.referenceIds', 'Keep one valid saved Walmart listing reference per line.');
   if (new Set(refs).size !== refs.length) invalid('duplicate_reference', path + '.referenceIds', 'Reference IDs must be distinct.');
   if (options.knownReferenceIds && refs.some(id => !options.knownReferenceIds!.has(id))) invalid('unknown_reference', path + '.referenceIds', 'A referenced catalog item or offer is no longer available. Review it before importing.');
   return Object.freeze({key: opaque(row.key, path + '.key'), title: text(row.title, CART_SCHEMA.maxTitleLength, path + '.title'), itemId: itemId as string | null,
@@ -123,7 +125,7 @@ export function normalize(value: unknown, options: NormalizeOptions = {}): Resul
     const items: CartLine[] = [], identities = new Map<string, number>(), notices: CartIssue[] = [];
     for (const row of rows) {
       const completeIdentity = row.itemId !== null && row.sellerId !== null && row.variantId !== null && row.listingOfferId != null;
-      const identityKey = completeIdentity ? JSON.stringify([row.itemId, row.sellerId, row.variantId, row.listingOfferId]) : null;
+      const identityKey = completeIdentity ? JSON.stringify([row.itemId, row.sellerId, row.variantId, row.listingOfferId, catalogListingIdFromReferences(row.referenceIds) ?? null]) : null;
       const position = identityKey === null ? undefined : identities.get(identityKey);
       if (position === undefined) { if (identityKey !== null) identities.set(identityKey, items.length); items.push(row); continue; }
       const previous = items[position];
@@ -193,4 +195,10 @@ export function createStorageAdapter(storage: StoragePort | (() => StoragePort),
       catch { return Object.freeze({ok: false, persistenceAvailable: false, errors: Object.freeze([issue('storage_clear_failed', '', 'The saved cart could not be removed. Browser storage is unavailable.')])}); }
     },
   });
+}
+
+/** Price-only edits keep identity references; renaming already clears them. */
+export function catalogListingIdFromReferences(referenceIds: readonly string[]): string | undefined {
+  const scoped = referenceIds.filter(isCatalogListingId);
+  return scoped.length === 1 ? scoped[0] : undefined;
 }

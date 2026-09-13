@@ -60,7 +60,8 @@ function offerSide(offer:CartOffer,assessment:OfferAssessment,input:CartInput):A
   const limits=threshold(offer,input.items);
   const decisiveFailure=(offer.channel!=='any'&&offer.channel!==input.shopper.channel)
     ||(offer.mechanism==='paper_manufacturer'&&input.shopper.channel!=='in_store')
-    ||(offer.expiresAt!==null&&Date.parse(offer.expiresAt)<=Date.parse(input.now));
+    ||(offer.expiresAt!==null&&Date.parse(offer.expiresAt)<=Date.parse(input.now))
+    ||(offer.validUntil!==undefined&&offer.validUntil<=Date.parse(input.now));
   if(limits.hasUnknownIdentity&&!decisiveFailure){
     // The engine can say no known IDs qualify while an unidentified line could.
     // Keep that uncertainty out of both baseline and candidate amounts.

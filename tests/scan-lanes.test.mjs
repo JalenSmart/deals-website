@@ -3,13 +3,13 @@ import test from 'node:test';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {createRequire} from 'node:module';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {webcrypto} from 'node:crypto';
-import {collectorPublicStatus} from '../lib/public-collector.ts';
-import {publicImages} from '../lib/public-images.ts';
-const require=createRequire(process.env.PRICE_DEALS_TEST_DEPENDENCY_PACKAGE || new URL('../package.json',import.meta.url));
+const root=(process.env.PRICE_DEALS_SITE||process.cwd()).replace(/[\\/]$/,'')+'/';
+const {collectorPublicStatus}=await import(pathToFileURL(root+'lib/public-collector.ts'));
+const {publicImages}=await import(pathToFileURL(root+'lib/public-images.ts'));
+const require=createRequire(process.env.PRICE_DEALS_TEST_DEPENDENCY_PACKAGE || root+'package.json');
 const ts=require('typescript');
-const root=fileURLToPath(new URL('../',import.meta.url));
 function compile(file,imports={}){
  const module={exports:{}};
  const js=ts.transpileModule(fs.readFileSync(root+file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
@@ -20,11 +20,12 @@ const lanes=compile('lib/scan-lanes.ts'),security=compile('lib/security.ts');
 const plain=value=>JSON.parse(JSON.stringify(value));
 function deferred(){let resolve;const promise=new Promise(r=>resolve=r);return{promise,resolve};}
 function harness(providers,{keepa=false,bestbuy=true}={}){
- const records=new Map(),locks=new Map(),claims=[],releases=[],budgets=[],writes=[],cleanups=[];
- const storage={config:()=>({SCANNER_TOKEN:'local-test-scanner-token-long',...(keepa?{KEEPA_API_KEY:'test-keepa-not-real'}:{}),...(bestbuy?{BESTBUY_API_KEY:'test-bestbuy-not-real'}:{})}),getRecord:async k=>records.get(k),putRecord:async(k,type,v)=>records.set(k,v),claim:async(k,owner,ms)=>{claims.push(k);if(locks.has(k))return false;locks.set(k,owner);return true;},release:async(k,owner)=>{releases.push(k);if(locks.get(k)===owner)locks.delete(k);},consumeLimit:async(...args)=>{budgets.push(args);return true;},writeDeals:async d=>writes.push(d),withdrawDeals:async()=>{},readWatchedDeals:async()=>[],listRecords:async()=>[],readDeals:async()=>[],storageName:()=> 'test',cleanup:async()=>cleanups.push(true)};
+ const records=new Map(),locks=new Map(),claims=[],releases=[],budgets=[],writes=[],cleanups=[],productWrites=[],productCleanups=[],events=[];
+ const storage={config:()=>({SCANNER_TOKEN:'local-test-scanner-token-long',...(keepa?{KEEPA_API_KEY:'test-keepa-not-real'}:{}),...(bestbuy?{BESTBUY_API_KEY:'test-bestbuy-not-real'}:{})}),getRecord:async k=>records.get(k),putRecord:async(k,type,v)=>{events.push({kind:'record',key:k,value:plain(v)});return records.set(k,v);},claim:async(k,owner,ms)=>{claims.push(k);if(locks.has(k))return false;locks.set(k,owner);return true;},release:async(k,owner)=>{releases.push(k);if(locks.get(k)===owner)locks.delete(k);},consumeLimit:async(...args)=>{budgets.push(args);return true;},writeDeals:async d=>{events.push({kind:'deals'});writes.push(d);},withdrawDeals:async()=>{},readWatchedDeals:async()=>[],listRecords:async()=>[],readDeals:async()=>[],storageName:()=> 'test',cleanup:async()=>cleanups.push(true)};
+ const productRepository={writeProductObservations:async observations=>{events.push({kind:'products'});productWrites.push(observations);},cleanupProducts:async()=>productCleanups.push(true)};
  class SourceError extends Error{}
- const scanner=compile('lib/scanner.ts',{'./scan-lanes':lanes,'./public-collector':{collectorPublicStatus},'./public-images':{publicImages},'./providers':{getProviders:()=>providers,validDeal:()=>true,SourceError,bestbuyRefresh:async()=>({deals:[],withdraw:[]})},'./storage':storage});
- return{...scanner,storage,records,claims,releases,locks,budgets,writes,cleanups,SourceError};
+ const scanner=compile('lib/scanner.ts',{'./scan-lanes':lanes,'./public-collector':{collectorPublicStatus},'./public-images':{publicImages},'./providers':{getProviders:()=>providers,validDeal:()=>true,SourceError,bestbuyRefresh:async()=>({deals:[],withdraw:[]})},'./storage':storage,'./product-repository':productRepository});
+ return{...scanner,storage,records,claims,releases,locks,budgets,writes,cleanups,productWrites,productCleanups,productRepository,events,SourceError};
 }
 const provider=(id,run=async()=>[])=>({id,name:id,configured:true,intervalMs:30000,run});
 test('lane parser rejects unknown, empty and duplicate values; omission remains all',()=>{
@@ -44,4 +45,46 @@ test('route authorizes every lane before parsing or executing it',async()=>{
  for(const query of ['','?lane=fast','?lane=heavy','?lane=bad']){const r=await route.POST(new Request('https://example.test/api/scan'+query,{method:'POST'}));assert.equal(r.status,401);}assert.equal(calls.length,0);
  for(const query of ['?lane=bad','?lane=','?lane=fast&lane=heavy']){const r=await route.POST(new Request('https://example.test/api/scan'+query,{method:'POST',headers:{Authorization:'Bearer '+secret}}));assert.equal(r.status,400);}assert.equal(calls.length,0);
  for(const query of ['','?lane=all','?lane=fast','?lane=heavy']){const r=await route.POST(new Request('https://example.test/api/scan'+query,{method:'POST',headers:{Authorization:'Bearer '+secret}}));assert.equal(r.status,200);}assert.deepEqual(calls,['all','all','fast','heavy']);
+});
+
+test('product repository failure keeps the previous source cursor and marks the check non-live',async()=>{
+ const observation={version:1,listingKey:'synthetic-exact-listing',state:'observed'},received=[];
+ let scans=0,productWrites=0;
+ const p=provider('walmart',async cursor=>{scans++;received.push(cursor);return {deals:[{id:'walmart-1'}],productObservations:[observation],snapshot:false,cursor:'next-page'};});
+ const h=harness([p]),previousSuccess=new Date(Date.now()-1000).toISOString();
+ h.records.set('source:walmart',{id:'walmart',name:'Walmart',state:'live',count:7,lastSuccess:previousSuccess,cursor:'previous-page',nextCheck:0,failures:0});
+ h.productRepository.writeProductObservations=async observations=>{productWrites++;assert.deepEqual(plain(observations),[observation]);throw new Error('Product database unavailable');};
+ const result=await h.scan('heavy'),status=h.records.get('source:walmart');
+ assert.equal(status.state,'error');assert.equal(status.cursor,'previous-page');assert.equal(status.lastSuccess,previousSuccess);assert.equal(status.count,7);assert.equal(status.failures,1);
+ assert.equal(result.sources[0].state,'error');assert.equal(h.writes.length,0);assert.equal(scans,1);assert.equal(productWrites,1);assert.deepEqual(received,['previous-page']);
+ assert(!h.events.some(event=>event.key==='source:walmart'&&event.value.state==='live'));
+ assert(!h.locks.has('scanner:walmart'));
+ // Scheduled retry backoff also prevents immediately scanning upstream again.
+ await h.scan('heavy');assert.equal(scans,1);
+});
+
+test('successful product persistence precedes deal writes and source cursor progress with one upstream scan',async()=>{
+ const started=deferred(),committed=deferred(),observation={version:1,listingKey:'synthetic-exact-listing',state:'observed'};
+ let scans=0;
+ const p=provider('walmart',async cursor=>{scans++;assert.equal(cursor,'previous-page');return {deals:[{id:'walmart-1'}],productObservations:[observation],snapshot:false,cursor:'next-page'};});
+ const h=harness([p]);h.records.set('source:walmart',{id:'walmart',name:'Walmart',state:'live',count:1,lastSuccess:new Date(Date.now()-1000).toISOString(),cursor:'previous-page',nextCheck:0,failures:0});
+ h.productRepository.writeProductObservations=async observations=>{assert.deepEqual(plain(observations),[observation]);h.events.push({kind:'products-started'});started.resolve();await committed.promise;h.events.push({kind:'products-committed'});};
+ const scanning=h.scan('heavy');await started.promise;
+ assert.equal(h.records.get('source:walmart').cursor,'previous-page');assert.equal(h.writes.length,0);assert(h.locks.has('scanner:walmart'));
+ assert(!h.events.some(event=>event.key==='source:walmart'));
+ // A concurrent invocation observes the same lease and cannot duplicate upstream work.
+ await h.scan('heavy');assert.equal(scans,1);
+ committed.resolve();await scanning;
+ const status=h.records.get('source:walmart');assert.equal(status.state,'live');assert.equal(status.cursor,'next-page');assert.equal(scans,1);
+ const commitIndex=h.events.findIndex(event=>event.kind==='products-committed'),dealsIndex=h.events.findIndex(event=>event.kind==='deals'),statusIndex=h.events.findIndex(event=>event.key==='source:walmart'&&event.value.state==='live');
+ assert(commitIndex>=0&&dealsIndex>commitIndex&&statusIndex>dealsIndex);
+ assert.equal(h.writes.length,1);assert(!h.locks.has('scanner:walmart'));
+ await h.scan('heavy');assert.equal(scans,1);
+});
+
+test('scheduled cleanup includes products only on the cleanup-owning heavy or all lane',async()=>{
+ const h=harness([provider('bestbuy'),provider('walmart')]);
+ await h.scan('fast');assert.equal(h.productCleanups.length,0);
+ await h.scan('heavy');assert.equal(h.productCleanups.length,1);assert.equal(h.cleanups.length,1);
+ await h.scan('all');assert.equal(h.productCleanups.length,1);assert.equal(h.cleanups.length,1);
 });
