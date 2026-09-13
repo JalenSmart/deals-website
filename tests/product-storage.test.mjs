@@ -9,6 +9,10 @@ const {buildProductWrite,buildProductPage,finishProductPage,buildProductLookup,b
 const migration=process.env.PRICE_PRODUCTS_SCHEMA??readdirSync(site+'/drizzle').filter(name=>name.endsWith('.sql')).map(name=>site+'/drizzle/'+name).find(path=>/CREATE TABLE\s+["`]?price_products["`]?\s*\(/i.test(readFileSync(path,'utf8')));
 assert(migration,'Generated product migration is required (or PRICE_PRODUCTS_SCHEMA for prototype-only testing)');
 const schema=readFileSync(migration,'utf8');
+test('product migration uses LF for remote D1 compound-statement parsing',()=>{
+ assert(!schema.includes('\r'),'CRLF trigger migrations can fail remote D1 query parsing');
+ assert.match(readFileSync(site+'/.gitattributes','utf8'),/^drizzle\/\*\.sql text eol=lf$/m);
+});
 const now=Date.now(),iso=n=>new Date(n).toISOString();
 const fixture=(i=1,overrides={})=>{
  const identity={source:'walmart',retailerId:'walmart',id:'walmart-'+i,url:'https://www.walmart.com/ip/'+i,currency:'USD',condition:'new',productIdentity:{itemId:String(i)}};

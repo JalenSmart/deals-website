@@ -1,5 +1,9 @@
 # V26 — observed Walmart products and exact cart listings
 
+## Publication correction
+
+The first publication failed before the product table was created. Its new, unapplied 0002 migration contained 21 CRLF line endings, while applied 0000/0001 were LF-only. This matches Cloudflare's documented [remote D1 compound-statement parsing defect](https://github.com/cloudflare/workers-sdk/pull/15044), including successful local execution and failed remote migration application. Only 0002 is normalized to LF; existing migration bytes and metadata remain unchanged. A Git SQL line-ending rule and a regression check prevent recurrence. Deployment results remain in the local release evidence; this note alone does not claim publication succeeded.
+
 September 13, 2026. This follows the completed [competitor comparison](COMPETITIVE_AUDIT_V25.md) and [merchant roster](COMPETITOR_STORES_20260913.md). It addresses the gap between a discounted-deal feed and a useful shopping-list catalog. It does not establish complete Walmart inventory or regional availability.
 
 ## Implemented
