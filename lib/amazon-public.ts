@@ -36,7 +36,12 @@ function skipTarget(state:State,target:Target,message:string):CollectionBatch{
   target.failures=(target.failures||0)+1;target.retryAt=Date.now()+Math.min(3600000,600000*2**Math.min(target.failures-1,3));target.headAt=Date.now();target.depthAt=Date.now();target.next=null;state.tick++;
   return {deals:[],snapshot:false,cursor:JSON.stringify(state),message:message+"; continuing other published categories"};
 }
-function invalidIds(observed:any[]):Set<string>{return new Set(observed.filter(p=>(p.dealState&&p.dealState!=="AVAILABLE")||(p.endsAt&&Date.parse(p.endsAt)<=Date.now())).map(p=>p.id));}
+function invalidIds(observed:any[]):Set<string>{return new Set(observed.filter(p=>["EXPIRED","SOLD_OUT"].includes(p.dealState)||(p.endsAt&&Date.parse(p.endsAt)<=Date.now())).map(p=>p.id));}
+function consistentFeatured(featured:Deal[],observed:any[],conflicts:string[]):Deal[]{
+  const prices=new Map(observed.map(row=>[row.id,row.price]));
+  const blocked=new Set(conflicts);
+  return featured.filter(deal=>!blocked.has(deal.id)&&(!prices.has(deal.id)||prices.get(deal.id)===deal.price));
+}
 function mapGrid(row:any):Deal{
   const conditional=typeof row.conditionalPrice==="number"&&row.conditionalPrice>=0&&row.conditionalPrice<row.price;
   return normalize({...row,category:classify(row.title),reference:row.reference||"Amazon reference price",
@@ -44,7 +49,7 @@ function mapGrid(row:any):Deal{
 }
 export function parseAmazon(html:string):Deal[]{
   let featured:Deal[]=[];try{featured=parseFeatured(html);}catch{}
-  let grid:Deal[]=[],invalid=new Set<string>();try{const batch=parseAmazonGridPage(html);grid=batch.deals.map(mapGrid);invalid=invalidIds(batch.observed);}catch(error){if(!featured.length)throw error;}
+  let grid:Deal[]=[],invalid=new Set<string>();try{const batch=parseAmazonGridPage(html);grid=batch.deals.map(mapGrid);invalid=new Set([...invalidIds(batch.observed),...batch.withdraw]);featured=consistentFeatured(featured,batch.observed,batch.conflicts);}catch(error){if(!featured.length)throw error;}
   return [...new Map([...featured,...grid].map(d=>[d.id,d])).values()].filter(d=>!invalid.has(d.id)&&validDeal(d));
 }
 export async function amazonPublic(cursor?:string):Promise<CollectionBatch>{
@@ -79,7 +84,7 @@ export async function amazonPublic(cursor?:string):Promise<CollectionBatch>{
   if(choice.depth||!target.next){target.next=repeated?null:batch.cursor?.url||null;target.fingerprint=fingerprint??undefined;}
   state.tick++;
   let featured:Deal[]=[];if(target.key==="all"&&!choice.depth){try{featured=parseFeatured(html);}catch{}}
-  const invalid=invalidIds(batch.observed),grid=batch.deals.map(mapGrid),deals=[...new Map([...featured,...grid].map(d=>[d.id,d])).values()].filter(d=>!invalid.has(d.id)&&validDeal(d));
+  const invalid=new Set([...invalidIds(batch.observed),...batch.withdraw]),grid=batch.deals.map(mapGrid),deals=[...new Map([...consistentFeatured(featured,batch.observed,batch.conflicts),...grid].map(d=>[d.id,d])).values()].filter(d=>!invalid.has(d.id)&&validDeal(d));
   return {deals,withdraw:[...invalid],snapshot:false,cursor:JSON.stringify(state),
     message:`${target.label} · ${choice.depth?"paged discovery":"fresh listing"} · ${batch.observed.length} products observed · ${state.targets.length} published filters queued · checkout availability unverified`};
 }

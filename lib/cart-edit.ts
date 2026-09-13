@@ -6,6 +6,6 @@ export function applyCartEdit(item: CartLine, patch: CartEdit): CartLine {
   const renamed = title !== item.title;
   const repriced = patch.unitPriceCents !== item.unitPriceCents;
   return {...item,title,quantity:patch.quantity,unitPriceCents:patch.unitPriceCents,
-    ...(renamed ? {itemId:null,sellerId:null,variantId:null,listingOfferId:null,referenceIds:[]} : {}),
+    ...(renamed ? {itemId:null,sellerId:null,variantId:null,listingOfferId:null,referenceIds:[],priceConditions:undefined} : {}),
     ...(renamed || repriced ? {entrySource:'manual' as const,checkedAt:null} : {})};
 }

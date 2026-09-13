@@ -13,6 +13,7 @@ const identityPath=process.env.ADDON_IDENTITY_MODULE||resolve(dirname(modelPath)
 const require=createRequire(resolve(process.cwd(),'package.json'));
 const ts=require('typescript');
 const engine=await import(pathToFileURL(enginePath).href),identity=await import(pathToFileURL(identityPath).href);
+const conditions=await import(pathToFileURL(resolve(dirname(modelPath),'cart-price-conditions.ts')).href);
 const source=readFileSync(modelPath,'utf8');
 test('comparison performs exactly two actual evaluations without changing evidence or original basket',()=>{
  const calls=[],exports={};
@@ -20,6 +21,7 @@ test('comparison performs exactly two actual evaluations without changing eviden
  vm.runInNewContext(output,{exports,Date,Set,Number,TypeError,Error,require(name){
   if(name==='./cart-engine')return {...engine,evaluateCart(input){calls.push(input);return engine.evaluateCart(input);}};
   if(name==='./cart-identity')return identity;
+  if(name==='./cart-price-conditions')return conditions;
   throw new Error('Unexpected dependency '+name);
  }});
  const item=Object.freeze({key:'a',title:'Synthetic original',itemId:'123',unitPriceCents:1000,quantity:1,priceVerified:false});

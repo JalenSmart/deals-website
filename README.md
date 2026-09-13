@@ -155,3 +155,9 @@ A known account-configuration error now ends both startup requests immediately s
 The existing Steam request now consumes discounted new-release/top-seller/daily sections alongside Specials, with strict USD cents, duplicate-state and expiry validation. The captured response yields29 distinct offers instead of the prior10 Specials, without an additional request or a shorter five-minute schedule. This remains a featured selection, not all Steam sales.
 
 A final explicit-product fallback resolves253 of1,892 Other listings in the fixed9,007-row sample. Category lookup on retained deals benefits without renewing prices or timestamps. Current Walmart product-index rows remain unchanged until observed again. Cards now share section heights across adjacent columns so optional eligibility and coupons do not misalign prices/actions. See COVERAGE_LAYOUT_AUDIT_V33.md for evidence and limits.
+
+## V34 coupon timing and qualified prices
+
+Immediate coupon totals exclude later-order rewards, rebates and credits; current terms/codes remain separately visible and expired authoritative metadata cannot revive old raw coupon text. Walmart planning lines retain condition, membership and source-area qualifications across persistence and extra-item comparisons. Amazon and Home Depot parsers now withhold conflicting/ambiguous observations while preserving supported expiry and exact-item evidence. Request schedules are unchanged.
+
+All 1,919 regression checks, TypeScript, final build and the scoped mobile/desktop flows passed. See OFFER_INTEGRITY_AUDIT_V34.md for evidence and remaining limits, and SOURCE_ACCESS_V34.md for the documented Lowe's/Target/Walmart connection decisions. This pass adds no new live physical source or delivery service.

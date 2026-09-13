@@ -1,4 +1,6 @@
+import {priceConditionsFromProduct} from './cart-price-conditions';
 export type ObservedProduct = {
+  priceContext?:'source-location'|'warehouse-advertised'|'online-advertised';
   sourceLocation?:{postalCode?:string;city?:string;state?:string;storeId?:string};membershipRequired?:boolean;
   id:string;retailerId:'walmart';itemId:string;sellerId:string|null;sellerName:string|null;
   variantId:string|null;listingOfferId:string|null;title:string;productUrl:string;
@@ -36,6 +38,7 @@ export function validateProduct(value:unknown,now:number):ObservedProduct {
     ||row.validUntil<=time(row.checkedAt)||row.validUntil>time(row.checkedAt)+3600000||(row.sellerName!==null&&!text(row.sellerName,160))
     ||[row.sellerId,row.variantId,row.listingOfferId].some((id,index)=>id!==null&&!opaque(id,index===0?160:200)))
     throw new Error('This saved Walmart listing is invalid or expired.');
+  priceConditionsFromProduct(row);
   return row;
 }
 
@@ -51,7 +54,7 @@ export function prepareProductLine(selected:SelectedListing,detail:unknown,now:n
   if(row.availability==='out-of-stock')throw new Error('This saved listing is out of stock. Enter another item manually.');
   if(!opaque(key))throw new Error('Invalid local basket key.');
   return {key,title:row.title,itemId:row.itemId,sellerId:row.sellerId,variantId:row.variantId,listingOfferId:row.listingOfferId,
-    unitPriceCents:row.priceCents,quantity:1,entrySource:'catalog' as const,checkedAt:row.checkedAt,referenceIds:[row.id]};
+    unitPriceCents:row.priceCents,quantity:1,entrySource:'catalog' as const,checkedAt:row.checkedAt,referenceIds:[row.id],priceConditions:priceConditionsFromProduct(row)};
 }
 
 export type ScopedIdentity={itemId?:string;sellerId?:string;variantId?:string;listingOfferId?:string;catalogListingId?:string};

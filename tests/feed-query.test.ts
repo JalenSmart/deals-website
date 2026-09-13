@@ -148,7 +148,7 @@ test('known coupon expiration updates plan without resetting unrelated pages',()
 });
 test('expired explicit coupon text is not presented as a live conditional offer',()=>{
   const d=deal(1,{coupon:'Old code',promotions:[{id:'old',code:'OLD',label:'Old code',type:'amount',value:1,requirements:[],stackWith:[],expiresAt:iso(now+1000)}]});
-  const s=snapshot([d]);assert.equal(page(s).results[0].couponText,'Old code');assert.equal(page(s,{now:now+1000}).results[0].couponText,null);
+  const s=snapshot([d]);assert.equal(page(s).results[0].couponText,'Additional offer · review terms');assert.equal(page(s,{now:now+1000}).results[0].couponText,null);
 });
 test('full filtered personalization runs before pagination, with coupon-aware scoring',()=>{
   const input=Array.from({length:200},(_,i)=>deal(i,{category:i%2?'gaming':'electronics'}));let seen=0;

@@ -21,3 +21,5 @@
 .wcp-product-results h3{font-size:14px}.wcp-product-results strong{font-size:17px}.wcp-product-results p span,.wcp-product-results small{font-size:12px}.wcp-product-add[aria-busy=true] svg{animation:wcp-checking 1s linear infinite}@keyframes wcp-checking{to{transform:rotate(360deg)}}
 @media(max-width:540px){.wcp-product-results>li{grid-template-columns:minmax(0,1fr) 44px;align-items:start}.wcp-product-results>li>.wcp-product-art{display:none}.wcp-product-results .wcp-product-preview,.wcp-product-results .wcp-product-message{grid-column:1/-1}.wcp-saved-products>.wcp-support{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.wcp-product-add[aria-busy=true] svg{animation:none}}
+
+.wcp .wcp-price-conditions{display:grid;gap:5px;margin:10px 0;padding:0;list-style:none;font-size:12px;line-height:1.6;color:var(--cp-muted);overflow-wrap:anywhere}.wcp .wcp-price-conditions li{margin:0}.wcp .wcp-price-conditions li:first-child{color:var(--cp-ink)}

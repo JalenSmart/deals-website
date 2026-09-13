@@ -1,7 +1,9 @@
 import {isCatalogListingId} from './cart-identity';
+import {hasDeferredBenefit} from './coupons';
 import type {CartOffer} from './cart-engine';
 import type {CouponCandidateRow} from './coupon-catalog';
 export function cartOfferFromCandidate(row:CouponCandidateRow,now:number):CartOffer|null{
+  if(hasDeferredBenefit(row.label,row.requirements))return null;
   const itemId=row.dealId.match(/^walmart-([1-9]\d{0,19})$/)?.[1];
   if(!itemId||row.retailerId!=='walmart'||row.source!=='walmart'||row.currency!=='USD'||row.validUntil<=now||row.id.length>290||(row.productIdentity&&row.productIdentity.itemId!==itemId))return null;
   if(row.catalogListingId!==undefined&&!isCatalogListingId(row.catalogListingId))return null;

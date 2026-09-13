@@ -6,6 +6,7 @@ import type {CartItem,Channel} from '../lib/cart-engine';
 import type {AddonOfferComparison,SingleOfferEstimate} from '../lib/addon-estimates';
 import type {DiscoveredOffer} from './walmart-cart-planner';
 import {useAddonCalculator} from './use-addon-calculator';
+import PriceConditions from './cart-price-conditions';
 const blank:AddonDraft={title:'',price:'',quantity:'1',product:''};
 const dollars=(value:number|null)=>value===null?'Unknown':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(value/100);
 type Props={items:readonly CartItem[];offers:readonly DiscoveredOffer[];channel:Channel;now:number;basketBasis:string;preset:AddonPreset|null;onDraftChange:()=>void;onPreviewItem:(item:CartItem|null)=>void;onAdd:(item:CartItem,basis:string)=>void;onCopy:(id:string,code:string)=>void;copyStatus?:{offerId:string;message:string}};
@@ -39,6 +40,7 @@ export default function CartAddonPlanner(props:Props){
       <label className="wca-product">Walmart link or item ID <span>optional</span><input value={draft.product} maxLength={2048} onChange={event=>{props.onDraftChange();setDraft(current=>({...current,product:event.target.value}));setActivePreset(null);}} placeholder="Match product-specific coupons" autoComplete="off"/></label>
     </div>
     {activePreset&&<p className="wcp-support">Using a saved product observation. Editing its name removes the product match; checkout price and availability still need confirmation.</p>}
+    <PriceConditions value={item?.priceConditions}/>
     {!props.items.length?<p className="wcp-support">Add the items you already need to your basket first.</p>:atLimit?<p className="wcp-error" role="status">The extra item would exceed 50 lines or 500 units. Reduce its quantity or remove a basket line.</p>:null}
     {submitted&&error&&<p className="wcp-error" role="alert">{error}</p>}
     <div className="wca-actions"><button className="wcp-secondary-button" onClick={compare} disabled={calculation.calculating||!props.items.length||atLimit}><Calculator size={17}/>{calculation.calculating?'Comparing…':'Compare extra item'}</button><span>{props.offers.length} selected {props.offers.length===1?'coupon':'coupons'} · <a href="#wcp-manual-offers-title">Edit coupon estimates</a></span></div>

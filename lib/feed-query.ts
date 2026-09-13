@@ -1,5 +1,6 @@
 import {createSourceFreshness,type SourceFreshness} from './source-freshness';
 import {productSearchKeys,productSearchNeedle} from './product-search';
+import {additionalCouponTerms} from './coupons';
 export type Sort = 'best' | 'newest' | 'discount' | 'savings' | 'price' | 'price-desc' | 'ending-soon';
 export type Condition = 'new' | 'used' | 'open-box' | 'refurbished' | 'unknown';
 export type Promotion = {id:string;code:string|null;label:string;type:'percent'|'amount';value:number;requirements:string[];stackWith:string[];expiresAt?:string;applicationOrder?:number};
@@ -12,7 +13,7 @@ export type Deal = {
   giveawayType?:'game'|'loot'|'playtest';giveawayEndsText?:string;
   priceContext?:'source-location'|'warehouse-advertised'|'online-advertised';
   sourceLocation?:{postalCode?:string;city?:string;state?:string;storeId?:string};
-  promotions?:Promotion[];productIdentity?:{itemId:string;sellerId?:string;variantId?:string;offerId?:string};
+  promotions?:Promotion[];couponCandidates?:import('./catalog').Deal['couponCandidates'];productIdentity?:{itemId:string;sellerId?:string;variantId?:string;offerId?:string};
 };
 export type SourceStatus = {id:string;name:string;state:'live'|'error'|'needs-key'|'pending';count:number;checkedAt:string|null;lastSuccess?:string;message:string;durationMs?:number;freshness?:SourceFreshness};
 export type Catalog = {deals:readonly Deal[];sources:readonly SourceStatus[];updatedAt:string;scanning:boolean;storage?:string};
@@ -172,7 +173,10 @@ export function createFeedEngine({categoryIds,bestCouponPlan,storeIds=[]}:Depend
       const coupon=couponSummary(asOf);
       // Known expiry transitions are precomputed once, preserving the exact
       // bestCouponPlan semantics without retaining heavy promotion objects.
-      const promotionEnds=(deal.promotions||[]).map(p=>p.expiresAt?Date.parse(p.expiresAt):Infinity).filter(Number.isFinite);
+      const promotionEnds=(Array.isArray(deal.promotions)?deal.promotions:[]).map(p=>p?.expiresAt?Date.parse(p.expiresAt):Infinity).filter(Number.isFinite);
+      const candidateEnds=(Array.isArray(deal.couponCandidates)?deal.couponCandidates:[]).map(p=>p?.expiresAt?Date.parse(p.expiresAt):Infinity).filter(Number.isFinite);
+      const authoritative=deal.promotions!==undefined||deal.couponCandidates!==undefined;
+      const couponText=authoritative?(additionalCouponTerms(deal,asOf).length?'Additional offer · review terms':null):deal.coupon;
       const boundaries=[...new Set(promotionEnds.filter(at=>at>asOf&&at<expiresAt))].sort((a,b)=>a-b);
       const couponStages=Object.freeze([{from:asOf,coupon},...boundaries.map(from=>({from,coupon:couponSummary(from)}))].map(s=>Object.freeze(s)));
       const d:ListingDeal={id:deal.id,source:deal.source,retailer:deal.retailer,retailerId:deal.retailerId,title:deal.title,category:deal.category,
@@ -181,7 +185,7 @@ export function createFeedEngine({categoryIds,bestCouponPlan,storeIds=[]}:Depend
         ...(deal.priceChangedAt?{priceChangedAt:deal.priceChangedAt}:{}),...(deal.membershipRequired?{membershipRequired:true}:{}),...(deal.priceContext?{priceContext:deal.priceContext}:{}),
         ...(deal.source==='gamerpower'&&deal.giveawayType?{giveawayType:deal.giveawayType}:{}),...(deal.source==='gamerpower'&&deal.giveawayEndsText?{giveawayEndsText:deal.giveawayEndsText}:{})};
       const postalCode=/^\d{5}$/.test(deal.sourceLocation?.postalCode||'')?deal.sourceLocation!.postalCode!:null;
-      rows.push(Object.freeze({deal:Object.freeze(d),searchKeys:productSearchKeys(deal),coupon,couponStages,couponText:deal.coupon,couponTextUntil:Math.min(expiresAt,...promotionEnds),postalCode,validUntil:Math.min(expiresAt,end,storageEnd),index:rows.length}));
+      rows.push(Object.freeze({deal:Object.freeze(d),searchKeys:productSearchKeys(deal),coupon,couponStages,couponText,couponTextUntil:Math.min(expiresAt,...[...promotionEnds,...candidateEnds].filter(at=>at>asOf)),postalCode,validUntil:Math.min(expiresAt,end,storageEnd),index:rows.length}));
       counts.set(deal.category,(counts.get(deal.category)||0)+1);sources.set(deal.source,(sources.get(deal.source)||0)+1);
       if(postalCode)zips.set(postalCode,(zips.get(postalCode)||0)+1);
       const store=stores.get(deal.retailerId);if(store)store.count++;else stores.set(deal.retailerId,{id:deal.retailerId,name:deal.retailer,count:1});

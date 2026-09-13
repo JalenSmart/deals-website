@@ -1,3 +1,4 @@
+import {priceConditionNotes} from './cart-price-conditions';
 import {evaluateCart,type CartInput,type CartItem,type CartOffer,type CartResult,type OfferAssessment} from './cart-engine';
 import {cartIdentityMatch} from './cart-identity';
 
@@ -113,6 +114,7 @@ export function compareAddonEstimate(input:CartInput,addon:CartItem):AddonEstima
   const extraImmediateDiscountCents=known?after.discountCents!-before.discountCents!:null;
   const netMerchandiseBenefitCents=known?before.merchandiseAfterCents!-after.merchandiseAfterCents!:null;
   const requirements=[
+    ...candidate.items.flatMap(item=>priceConditionNotes(item.priceConditions)),
     'Conditional merchandise estimate using the supplied item prices and offer rules. Confirm acceptance at Walmart.',
     'Each basket uses one immediate offer or none, selected independently. Offers are not stacked; this is not a lowest-checkout-total claim.',
     ...(input.offers.some(offer=>offer.maximumEligibleQuantity!==undefined||offer.mechanism==='paper_manufacturer')?['Quantity-capped offers use the engine’s cheapest eligible units. Confirm which units the retailer discounts; this comparison does not optimize redemption choices.']:[]),

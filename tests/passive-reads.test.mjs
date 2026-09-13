@@ -25,7 +25,7 @@ function fixture(now) {
 function harness({empty=false,failed=false,scanning=false} = {}) {
   let now=START, revision='revision-a', scans=0, catalogs=0; const after=[], records=new Map();
   class Clock extends Date {constructor(...args){super(...(args.length?args:[now]));} static now(){return now;}}
-  const engine=compile('lib/feed-query.ts',{'./product-search':compile('lib/product-search.ts',{}),'./source-freshness':compile('lib/source-freshness.ts',{})}, {Date:Clock});
+  const engine=compile('lib/feed-query.ts',{'./coupons':compile('lib/coupons.ts',{}, {Date:Clock}),'./product-search':compile('lib/product-search.ts',{}),'./source-freshness':compile('lib/source-freshness.ts',{})}, {Date:Clock});
   const digest=async value=>createHash('sha256').update(value).digest('hex');
   const scanner={revision:async()=>revision,scan:async()=>{scans++;},catalog:async()=>{
     catalogs++; if(failed)throw Error('Storage unavailable');

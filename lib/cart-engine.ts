@@ -1,8 +1,9 @@
+import {normalizePriceConditions,priceConditionNotes,type CartPriceConditions} from './cart-price-conditions';
 import {cartIdentityMatch,isCatalogListingId} from './cart-identity';
 export type Channel = 'shipping' | 'pickup' | 'delivery' | 'in_store';
 export type CartItem = {
   key: string; title: string; itemId?: string; quantity: number;
-  unitPriceCents: number | null; priceVerified?: boolean;
+  unitPriceCents: number | null; priceVerified?: boolean; priceConditions?:CartPriceConditions;
   sellerId?: string; variantId?: string; listingOfferId?: string; catalogListingId?: string;
 };
 export type CartOffer = {
@@ -109,6 +110,7 @@ function validate(input: CartInput) {
     if (item.catalogListingId !== undefined && !isCatalogListingId(item.catalogListingId)) fail('Invalid catalog listing scope');
     integer(item.quantity, 1, 99, 'Quantity must be 1–99');
     money(item.unitPriceCents, 'Price must be integer cents or null', true);
+    normalizePriceConditions(item.priceConditions);
     if (item.priceVerified !== undefined && typeof item.priceVerified !== 'boolean') fail('Invalid price verification');
   }
   if (!unique(input.items.map(x => x.key))) fail('Duplicate item keys');
@@ -259,6 +261,7 @@ export function evaluateCart(input: CartInput): CartResult {
     bestVerifiedPlan: { appliedOfferIds: best.ids, immediateOfferIds: best.immediateIds, discountCents: best.discount, futureCashCents: best.cash, allocations: best.allocations, merchandiseAfterCents, payNowCents, charges: { ...afterCharges }, certainty: certainty(payNowCents, pricesVerified, afterCharges) },
     offerAssessments: assessments, combinationsExamined: examined,
     notes: [
+      ...new Set(input.items.flatMap(item=>priceConditionNotes(item.priceConditions))),
       'Calculated from supplied facts; this is not a live Walmart checkout or a guaranteed price.',
       'Selection maximizes merchandise discounts, then future Cash, among supported combinations; it does not prove a globally lowest checkout total.',
       'Percent discounts round down once per offer on remaining eligible merchandise. Minimums use original eligible merchandise; verify these rules before marking an offer verified.',
@@ -298,7 +301,7 @@ export function compareAddon(baseline: CartInput, candidate: CartInput) {
   const additions = candidate.items.filter(item => !baseline.items.some(original => original.key === item.key));
   const unchanged = baseline.items.every(original => {
     const match = candidate.items.find(item => item.key === original.key);
-    return match && match.itemId === original.itemId && match.sellerId === original.sellerId && match.variantId === original.variantId && match.listingOfferId === original.listingOfferId && match.catalogListingId === original.catalogListingId && match.quantity === original.quantity && match.unitPriceCents === original.unitPriceCents;
+    return match && match.itemId === original.itemId && match.sellerId === original.sellerId && match.variantId === original.variantId && match.listingOfferId === original.listingOfferId && match.catalogListingId === original.catalogListingId && match.quantity === original.quantity && match.unitPriceCents === original.unitPriceCents && JSON.stringify(normalizePriceConditions(match.priceConditions)??null)===JSON.stringify(normalizePriceConditions(original.priceConditions)??null);
   });
   const canonical = (value: unknown): string => {
     if (Array.isArray(value)) return `[${value.map(canonical).sort().join(',')}]`;

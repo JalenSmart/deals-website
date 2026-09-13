@@ -1,3 +1,4 @@
+import {normalizePriceConditions,type CartPriceConditions} from './cart-price-conditions';
 import {isCatalogListingId} from './cart-identity';
 export const CART_SCHEMA = Object.freeze({
   version: 1, retailer: 'walmart', maxLines: 50, maxUnits: 500, maxQuantity: 99,
@@ -10,7 +11,7 @@ export type CartLine = Readonly<{
   key: string; title: string; itemId: string | null; sellerId: string | null;
   variantId: string | null; listingOfferId?: string | null; unitPriceCents: number | null; quantity: number;
   entrySource: 'catalog' | 'manual'; checkedAt: string | null;
-  referenceIds: readonly string[];
+  referenceIds: readonly string[]; priceConditions?:CartPriceConditions;
 }>;
 export type CartState = Readonly<{version: 1; retailer: 'walmart'; items: readonly CartLine[]}>;
 export type CartIssue = Readonly<{code: string; path: string; message: string}>;
@@ -89,7 +90,7 @@ function checked(value: unknown, now: number, path: string): string | null {
   if (canonical !== (value.includes('.') ? value : value.replace('Z', '.000Z'))) invalid('invalid_time', path, 'The check time is not a real calendar date.');
   return canonical;
 }
-const fields = ['key', 'title', 'itemId', 'sellerId', 'variantId', 'listingOfferId', 'unitPriceCents', 'quantity', 'entrySource', 'checkedAt', 'referenceIds'] as const;
+const fields = ['key', 'title', 'itemId', 'sellerId', 'variantId', 'listingOfferId', 'unitPriceCents', 'quantity', 'entrySource', 'checkedAt', 'referenceIds', 'priceConditions'] as const;
 function line(value: unknown, index: number, options: NormalizeOptions, now: number): CartLine {
   const path = `items[${index}]`;
   const row = plain(value, fields, ['key', 'title', 'unitPriceCents', 'quantity', 'entrySource'], path);
@@ -100,11 +101,12 @@ function line(value: unknown, index: number, options: NormalizeOptions, now: num
   if (refs.some(id => id.startsWith('wm1_') && !isCatalogListingId(id)) || refs.filter(isCatalogListingId).length > 1) invalid('invalid_catalog_scope', path + '.referenceIds', 'Keep one valid saved Walmart listing reference per line.');
   if (new Set(refs).size !== refs.length) invalid('duplicate_reference', path + '.referenceIds', 'Reference IDs must be distinct.');
   if (options.knownReferenceIds && refs.some(id => !options.knownReferenceIds!.has(id))) invalid('unknown_reference', path + '.referenceIds', 'A referenced catalog item or offer is no longer available. Review it before importing.');
+  let priceConditions:CartPriceConditions|undefined;try{priceConditions=normalizePriceConditions(row.priceConditions);}catch{invalid('invalid_price_conditions',path+'.priceConditions','Review the saved membership, condition and source-area details.');}
   return Object.freeze({key: opaque(row.key, path + '.key'), title: text(row.title, CART_SCHEMA.maxTitleLength, path + '.title'), itemId: itemId as string | null,
     sellerId: identity(row.sellerId, path + '.sellerId'), variantId: identity(row.variantId, path + '.variantId', 200), listingOfferId: identity(row.listingOfferId, path + '.listingOfferId', 200),
     unitPriceCents: row.unitPriceCents === null ? null : integer(row.unitPriceCents, 0, CART_SCHEMA.maxUnitPriceCents, path + '.unitPriceCents'),
     quantity: integer(row.quantity, 1, CART_SCHEMA.maxQuantity, path + '.quantity'), entrySource: row.entrySource,
-    checkedAt: checked(row.checkedAt, now, path + '.checkedAt'), referenceIds: Object.freeze(refs),
+    checkedAt: checked(row.checkedAt, now, path + '.checkedAt'), referenceIds: Object.freeze(refs),...(priceConditions?{priceConditions}:{}),
   });
 }
 
@@ -129,8 +131,8 @@ export function normalize(value: unknown, options: NormalizeOptions = {}): Resul
       const position = identityKey === null ? undefined : identities.get(identityKey);
       if (position === undefined) { if (identityKey !== null) identities.set(identityKey, items.length); items.push(row); continue; }
       const previous = items[position];
-      if (previous.title !== row.title || previous.unitPriceCents !== row.unitPriceCents || previous.entrySource !== row.entrySource || previous.checkedAt !== row.checkedAt)
-        invalid('conflicting_duplicate', 'items', 'The same product, seller, variant and listing offer has conflicting price or entry details. Review those lines before combining.');
+      if (previous.title !== row.title || previous.unitPriceCents !== row.unitPriceCents || previous.entrySource !== row.entrySource || previous.checkedAt !== row.checkedAt || JSON.stringify(previous.priceConditions??null)!==JSON.stringify(row.priceConditions??null))
+        invalid('conflicting_duplicate', 'items', 'The same product, seller, variant and listing offer has conflicting price, eligibility or entry details. Review those lines before combining.');
       const quantity = previous.quantity + row.quantity;
       if (quantity > CART_SCHEMA.maxQuantity) invalid('merged_quantity_limit', 'items', 'Combined quantity for an exact item exceeds 99.');
       const refs = [...new Set([...previous.referenceIds, ...row.referenceIds])];

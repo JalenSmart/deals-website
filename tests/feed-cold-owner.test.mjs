@@ -14,7 +14,7 @@ const feedCode=compile(feedSource),loadCode=file=>compile(readFileSync(site+'/li
 const engine={},coupons={},search={},freshness={};
 vm.runInNewContext(loadCode('product-search.ts'),{exports:search,URL});
 vm.runInNewContext(loadCode('source-freshness.ts'),{exports:freshness,Date,TypeError});
-vm.runInNewContext(loadCode('feed-query.ts'),{exports:engine,require:key=>{if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected engine import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
+vm.runInNewContext(loadCode('feed-query.ts'),{exports:engine,require:key=>{if(key==='./coupons')return coupons;if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected engine import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
 vm.runInNewContext(loadCode('coupons.ts'),{exports:coupons,Date});
 const epoch=Date.parse('2026-09-13T12:00:00Z');
 const query=value=>new URLSearchParams(value);

@@ -6,8 +6,24 @@ export type Promotion = {
 export type CouponPlan = {price:number;savings:number;promotions:Promotion[];requirements:string[]};
 const cents=(n:number)=>Math.round(n*100);
 
+export function hasDeferredBenefit(...values:unknown[]):boolean{
+  const text=values.flatMap(value=>Array.isArray(value)?value:[value]).filter((value):value is string=>typeof value==='string').join(' ').normalize('NFKC').replace(/[\u2010-\u2015]/g,'-');
+  return /\b(?:next|future|subsequent|later)\s+(?:(?:qualifying|eligible|online|in[ -]?store|paid|walmart)\s+){0,3}(?:purchases?|orders?|transactions?)\b|\b(?:mail[ -]?in\s+)?rebates?\b|\bcash[ -]*back\b|\bwalmart\s+cash\b|\b(?:statement|store)\s+credit\b|\b(?:earn|earned|get|receive|credited)\b[^.!?]{0,100}\b(?:rewards?|points|gift\s*card)\b/i.test(text);
+}
+
+export function additionalCouponTerms(deal:Pick<Deal,'coupon'|'promotions'|'couponCandidates'>,now=Date.now()):{id:string|null;code:string|null;label:string;requirements:string[]}[]{
+  const validText=(value:unknown):value is string=>typeof value==='string'&&value.trim().length>0&&value.length<=500&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value);
+  const current=(entry:{expiresAt?:string})=>entry.expiresAt===undefined||typeof entry.expiresAt==='string'&&Date.parse(entry.expiresAt)>now;
+  const lists=[deal.promotions,deal.couponCandidates];
+  if(lists.some(list=>list!==undefined&&(!Array.isArray(list)||list.length>10)))return [];
+  if(lists.every(list=>list===undefined))return validText(deal.coupon)?[{id:null,code:null,label:deal.coupon,requirements:[]}]:[];
+  const entries=[...(deal.promotions||[]).map(p=>p&&({...p,label:p.label})),...(deal.couponCandidates||[]).map(p=>p&&({...p,label:p.title}))];
+  return entries.filter(p=>p&&validText(p.label)&&Array.isArray(p.requirements)&&p.requirements.length<=10&&p.requirements.every(validText)&&current(p)).map(p=>({id:typeof p.id==='string'?p.id:null,code:typeof p.code==='string'&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(p.code)?p.code:null,label:p.label,requirements:p.requirements}));
+}
+
 export function discoverPromotions(source:string,text:string|null):Promotion[]{
   if(!text)return [];
+  if(hasDeferredBenefit(text))return [];
   if(!["newegg","oldnavy"].includes(source)||/no code|without (a )?code|minimum|orders?\s*(over|of|\$)|spend|maximum|up to|buy\s+\d|expires?|ends?\s|\$\d+\s*\+/i.test(text))return [];
   const code=text.match(/(?:promo\s+)?code\s*:?\s*([A-Z0-9][A-Z0-9_-]{1,30})\b/i)?.[1];
   if(!code)return [];
@@ -23,8 +39,9 @@ export function discoverPromotions(source:string,text:string|null):Promotion[]{
   return [{id:`${source}-${code}`,code,label:text,type:percent?"percent":"amount",value,requirements,stackWith:[]}];
 }
 
-export function bestCouponPlan(deal:Pick<Deal,"price"|"source"|"coupon"|"promotions">,now=Date.now()):CouponPlan|null{
-  const offers=(deal.promotions||discoverPromotions(deal.source,deal.coupon)).filter(p=>["percent","amount"].includes(p.type)&&Number.isFinite(p.value)&&p.value>0&&(p.type!=="percent"||p.value<100)&&(!p.expiresAt||Date.parse(p.expiresAt)>now)).slice(0,10).sort((a,b)=>(a.applicationOrder??0)-(b.applicationOrder??0));
+export function bestCouponPlan(deal:Pick<Deal,"price"|"source"|"coupon"|"promotions"|"couponCandidates">,now=Date.now()):CouponPlan|null{
+  const supplied=deal.promotions!==undefined?(Array.isArray(deal.promotions)?deal.promotions:[]):deal.couponCandidates!==undefined?[]:discoverPromotions(deal.source,deal.coupon);
+  const offers=supplied.filter(p=>p&&typeof p.label==='string'&&Array.isArray(p.requirements)&&Array.isArray(p.stackWith)&&!hasDeferredBenefit(p.label,p.requirements)&&["percent","amount"].includes(p.type)&&Number.isFinite(p.value)&&p.value>0&&(p.type!=="percent"||p.value<100)&&(p.expiresAt===undefined||typeof p.expiresAt==='string'&&Date.parse(p.expiresAt)>now)).slice(0,10).sort((a,b)=>(a.applicationOrder??0)-(b.applicationOrder??0));
   let best:CouponPlan|null=null;
   function explore(selected:Promotion[],remaining:Promotion[],price:number){
     if(selected.length&&(!best||price<best.price))best={price,savings:(cents(deal.price)-cents(price))/100,promotions:selected,requirements:[...new Set(selected.flatMap(p=>p.requirements))]};
