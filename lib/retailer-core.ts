@@ -14,7 +14,7 @@ export function normalize(partial: Partial<Deal> & Pick<Deal, "id" | "source" | 
   const price = Math.round(Number(partial.price) * 100) / 100;
   const original = Number(partial.originalPrice);
   const originalPrice = Number.isFinite(original) && original > price ? Math.round(original * 100) / 100 : null;
-  return { category: "gaming", image: "", currency: "USD", condition: "new", availability: "in-stock", firstSeen: now, lastChecked: now, availableAt: null, endsAt: null, coupon: null, note: null, reference: "Store's reference price", ...partial, price, originalPrice, discount: originalPrice ? Math.round((1 - price / originalPrice) * 100) : null };
+  return { category: "gaming", image: "", currency: "USD", condition: "new", availability: "unknown", firstSeen: now, lastChecked: now, availableAt: null, endsAt: null, coupon: null, note: null, reference: "Store's reference price", ...partial, price, originalPrice, discount: originalPrice ? Math.round((1 - price / originalPrice) * 100) : null };
 }
 export function validDeal(d: Deal) { try { return d.title.length > 2 && d.title.length<=1000 && Number.isFinite(d.price) && d.price >= 0 && d.price<1000000 && !!outbound(d,undefined) && d.availability !== "out-of-stock" && (!d.endsAt||Date.parse(d.endsAt)>Date.now()) && Number.isFinite(Date.parse(d.lastChecked)); } catch { return false; } }
 export function classify(title:string,fallback:Deal["category"]="other"):Deal["category"] {

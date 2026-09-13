@@ -123,3 +123,13 @@ Accounts use server-side Supabase email OTP, encrypted challenges, HTTPOnly cook
 Alert validation requires a complete verified account; email must match that account, SMS requires a verified profile phone, and Discord URLs are strictly restricted. Delivery remains disconnected by the accepted base-setup scope. No messages or production accounts were created during testing.
 
 The default test command covers pricing, parser, database, source lanes, scheduled scanning and account protections. AUDIT.md records dated validation results. The former 2,500-newest cutoff was removed, including a regression case that retains an older Amazon offer after 2,501 newer Woot offers. Supabase catalog reads page through PostgREST ranges. The client currently downloads the active catalog; large future catalogs should move filtering/pagination to a query endpoint before substantial traffic.
+
+## September 13 comparison-driven improvements
+
+Hidden Clearances is being compared against our actual source coverage, condition-specific offers, local-stock evidence, mobile UX, alerts, and refresh behavior. See COMPETITIVE_AUDIT.md for the dated comparison once completed; GOAL.md keeps the prioritized follow-up scope.
+
+The latest interface adds privacy-preserving share links (`/?deal=ID`), native Share and Copy controls, an unavailable-offer view with no purchase link, and client-side removal of known expired/out-of-stock offers even if a refresh fails. Cards show the individual observation age and flag saved prices while their source is not live. Global freshness is labelled as the latest source update; source attempts and successful checks are distinct. Source-area details show supplied location fields without implying local stock. Unspecified availability defaults to unknown.
+
+Best Buy's coordinated external collector first published four real products to production at 2026-09-13 04:42:20 UTC and completed subsequent pages successfully. Its active Windows process uses the protected local configuration and shared source leases/cooldowns. The computer must remain awake. The regular Cloudflare scanner continues the other sources. Default public product images remain suppressed until reuse rights are established; original category artwork is used instead.
+
+Validation: 176 automated checks, TypeScript, mobile direct-link/Copy/close/inactive-offer checks, 44-pixel share controls, no observed page overflow at 360/390 pixels, and no browser console errors in the checked flows. Shared links do not include search, location, or account parameters. They still respect the site's existing owner-private audience; separate public sharing approval is required to change that audience.

@@ -61,3 +61,20 @@ No Amazon/Best Buy API keys, Supabase configuration, SMS/email credentials, or r
 ## Competitive audit added September 13
 
 Audit Hidden Clearances across https://www.hiddenclearances.com/deals/in-store and related public pages. Compare store coverage, local stock/aisle evidence, discovery and refresh claims, filters, deal detail, coupons, alerts, community contributions, trust signals and mobile usability against actual Price Deals capabilities. Separate observable behavior and published claims from undisclosed ingestion speed. Prioritize useful gaps with measured validation and implement suitable additions without copying their content, images or branding.
+
+## Comparison priorities and verified progress
+
+- Public Hidden Clearances audit added: examine all available navigation, retailer pages, representative online/in-store details, guide, webhook form, native app claims, login and legal disclosures. Account-only inventory and undisclosed backend behavior remain unverified.
+- Immediate fixes implemented: direct deal links and sharing, unavailable-deal state, local removal of known expired offers, individual checked times, saved-price indicators, accurate source/freshness/availability/location labels. Best Buy's external collector is verified live in production (first four products at 04:42:20 UTC).
+- Prioritize the two confirmed missing Amazon Like New examples (ASUS B0F732KMQQ and Logitech B07PFB72NL), using exact seller/condition/variant evidence. Expand Lowe's and Target connections; distinguish a store-directory entry from a working source.
+- Add moderated local clearance reports with store/ZIP, shelf price, aisle/bay when supplied, observation time, evidence and expired/wrong-price reporting. Build verified per-store inventory feeds separately; mapped store locations alone do not establish stock.
+- Future cart/alert additions: saved-item target prices, stock transitions, quiet hours, category/store/distance rules, shelf-tag/barcode lookup, and genuine price history. Preserve preview-only alert delivery until explicitly connected.
+- Benchmark source observation to database commit to feed display to alert delivery separately. Record p50/p95, age distribution, HTTP failures/backoff and measured source coverage. Competitor claims of minute updates or thousands of stores are not independently measured latency/coverage.
+
+## Prepared work for the next implementation pass
+
+Walmart cart calculation prototype: C:/Users/Jonat/AppData/Local/Temp/pd-walmart-cart-engine/cart-engine.ts and its README/tests. Independent audit fixed seller eligibility with unknown prices; 38 tests and strict TypeScript pass. It is not yet integrated into the Site. Use integer cents, bounded exhaustive stacking, immediate discounts separate from future Cash, and add-ons only when they reduce the comparable net cost.
+
+Signed-in preference ranker: C:/Users/Jonat/AppData/Local/Temp/pd-personalization/personalization.mjs and INTEGRATION.md. Database prototype: C:/Users/Jonat/AppData/Local/Temp/pd-personalization-db/preferences-prototype.sql, README.md, verify-preferences.mjs; 213 PGlite checks pass. Defaults are enabled/learning enabled, with verified own-account enforcement and epoch/revision stale-write protection. Root must create the real migration through the Supabase CLI before integrating it. No remote preference schema has been applied.
+
+Target/Lowe's source investigation: C:/Users/Jonat/AppData/Local/Temp/pd-target-lowes-research/README.md. Public Target clearance response had no priced products; Lowe's returned 403. Official partner-feed documentation exists, including Lowe's store-specific price/stock/promotion data; actual credentials, schemas and approved scope remain unavailable. Preserve accurate source status.

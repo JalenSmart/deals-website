@@ -25,3 +25,7 @@ The owner chose continued broad deal-data collection after being informed of acc
 - [FTC guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking): commission disclosures should be clear and close to links. Feed and detail views now include plain disclosures.
 
 These findings are not legal clearance or a guarantee against complaints. Further review should cover each source's license, affiliate agreement, privacy/account processing and location handling before broader commercial launch.
+
+## Verified production activation
+
+Version 8 was published with the collector assignment and dedicated secret on September 13, 2026. The external Windows collector published four real Best Buy products at 04:42:20 UTC and completed multiple subsequent pages. The production catalog returned those exact SKUs and source state live. No saved fixture was posted to production. All public product-image fields were empty under the default image policy. A subsequent launcher fix compares process start times as UTC ticks so PowerShell JSON date conversion cannot accidentally start a duplicate process; its already-running guard was verified.

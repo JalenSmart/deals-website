@@ -17,7 +17,7 @@ export type Deal = {
   sourceLocation?:{postalCode?:string;city?:string;state?:string;storeId?:string};
   promotions?: import("./coupons").Promotion[];
 };
-export type SourceStatus = { id: string; name: string; state: "live" | "error" | "needs-key" | "pending"; count: number; checkedAt: string | null; message: string; durationMs?: number; };
+export type SourceStatus = { id: string; name: string; state: "live" | "error" | "needs-key" | "pending"; count: number; checkedAt: string | null; lastSuccess?:string; message: string; durationMs?: number; };
 export type Catalog = { deals: Deal[]; sources: SourceStatus[]; updatedAt: string; storage: string; scanning: boolean; };
 export const categories: { id: Category | "all"; name: string }[] = [
   { id:"all",name:"All deals" },

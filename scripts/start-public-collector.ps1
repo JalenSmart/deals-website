@@ -6,7 +6,7 @@ $collectorPidFile = Join-Path $collectorData 'public-collector-process.json'
 if (Test-Path -LiteralPath $collectorPidFile) {
   $collectorSaved = Get-Content -LiteralPath $collectorPidFile -Raw | ConvertFrom-Json
   $collectorExisting = Get-Process -Id $collectorSaved.processId -ErrorAction SilentlyContinue
-  if ($collectorExisting -and $collectorExisting.StartTime.ToUniversalTime().ToString('o') -eq $collectorSaved.startedAt) {
+  if ($collectorExisting -and $collectorExisting.StartTime.ToUniversalTime().Ticks -eq ([datetime]$collectorSaved.startedAt).ToUniversalTime().Ticks) {
     Write-Output 'Public collector is already running.'
     exit 0
   }
