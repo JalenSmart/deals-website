@@ -1,6 +1,8 @@
 import {createSourceFreshness,type SourceFreshness} from './source-freshness';
 import {productSearchKeys,productSearchNeedle} from './product-search';
 import {additionalCouponTerms} from './coupons';
+import {extractShoppingFacets} from './shopping-facets';
+import {shoppingFilterKeys,canonicalShoppingFilters,shoppingFiltersFromParams,hasShoppingFilters,type ShoppingFilters} from './shopping-filters';
 export type Sort = 'best' | 'newest' | 'discount' | 'savings' | 'price' | 'price-desc' | 'ending-soon';
 export type Condition = 'new' | 'used' | 'open-box' | 'refurbished' | 'unknown';
 export type Promotion = {id:string;code:string|null;label:string;type:'percent'|'amount';value:number;requirements:string[];stackWith:string[];expiresAt?:string;applicationOrder?:number};
@@ -19,7 +21,7 @@ export type SourceStatus = {id:string;name:string;state:'live'|'error'|'needs-ke
 export type Catalog = {deals:readonly Deal[];sources:readonly SourceStatus[];updatedAt:string;scanning:boolean;storage?:string};
 export type CouponPlan = {price:number;savings:number;requirements:string[];promotions:Promotion[]};
 export type PriceContextFilter='all'|'online-advertised'|'warehouse-advertised'|'source-location'|'unspecified';
-export type FeedQuery = {query:string;category:string;retailer:string;condition:Condition|'all';maxPrice:number|null;minDiscount:number;sort:Sort;includeCoupons:boolean;sourceZip:string|null;priceContext?:PriceContextFilter;preferredStores?:readonly string[]};
+export type FeedQuery = {query:string;category:string;retailer:string;condition:Condition|'all';maxPrice:number|null;minDiscount:number;sort:Sort;includeCoupons:boolean;sourceZip:string|null;priceContext?:PriceContextFilter;preferredStores?:readonly string[]} & ShoppingFilters;
 export type CouponSummary = {price:number;savings:number;requiresEligibility:true;requirements:readonly string[]};
 export type ListingDeal = Pick<Deal,'id'|'source'|'retailer'|'retailerId'|'title'|'category'|'price'|'originalPrice'|'currency'|'discount'|'image'|'condition'|'availability'|'firstSeen'|'lastChecked'|'endsAt'|'priceChangedAt'|'membershipRequired'|'priceContext'|'giveawayType'|'giveawayEndsText'> & {imageFallbacks?:readonly string[]};
 export type ListingRow = ListingDeal & {
@@ -34,7 +36,7 @@ export type FeedSummary = {
   sources:readonly SourceStatus[];updatedAt:string;scanning:boolean;
 };
 type CouponStage = {from:number;coupon:Readonly<CouponSummary>|null};
-type PreparedRow = {deal:Readonly<ListingDeal>;searchKeys?:readonly string[];coupon:Readonly<CouponSummary>|null;couponStages:readonly CouponStage[];couponText:string|null;couponTextUntil:number;postalCode:string|null;validUntil:number;index:number};
+type PreparedRow = {deal:Readonly<ListingDeal>;shopping?:ShoppingFilters;searchKeys?:readonly string[];coupon:Readonly<CouponSummary>|null;couponStages:readonly CouponStage[];couponText:string|null;couponTextUntil:number;postalCode:string|null;validUntil:number;index:number};
 export type PreparedCatalog = {
   revision:string;asOf:number;expiresAt:number;rows:readonly PreparedRow[];summary:Readonly<FeedSummary>;
 };
@@ -67,7 +69,7 @@ export function canonicalPreferredStores(value:unknown,allowedStores?:ReadonlySe
   if(!Array.isArray(value)||value.length>30||value.some(id=>typeof id!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(id)||allowedStores&&!allowedStores.has(id)))return fail('Invalid preferred stores');
   return Object.freeze([...new Set(value as string[])].sort());
 }
-export function preferenceEligible(query:Pick<FeedQuery,'query'|'category'|'retailer'|'sort'>){return query.sort==='best'&&query.query===''&&query.category==='all'&&query.retailer==='all';}
+export function preferenceEligible(query:Pick<FeedQuery,'query'|'category'|'retailer'|'sort'> & ShoppingFilters){return query.sort==='best'&&query.query===''&&query.category==='all'&&query.retailer==='all'&&!hasShoppingFilters(query);}
 function rankPreferredStores(rows:readonly ScoredRow[],preferred:ReadonlySet<string>):ScoredRow[]{
   const weighted=rows.map((row,index)=>({row,index,score:row.score+(preferred.has(row.row.deal.retailerId)?18:0)})).sort((a,b)=>b.score-a.score||a.index-b.index);
   const discovery=rows.filter(row=>!preferred.has(row.row.deal.retailerId)),seen=new Set<string>(),ranked:ScoredRow[]=[];let main=0,outside=0;
@@ -120,7 +122,7 @@ export function createFeedEngine({categoryIds,bestCouponPlan,storeIds=[]}:Depend
   const categories=new Set(categoryIds);
   const preferredStoreIds=new Set(storeIds);
   function normalizeQuery(value:unknown={}):FeedQuery{
-    if(!record(value)||Object.keys(value).some(key=>!['query','category','retailer','condition','maxPrice','minDiscount','sort','includeCoupons','sourceZip','priceContext','preferredStores'].includes(key)))return fail('Invalid feed filters');
+    if(!record(value)||Object.keys(value).some(key=>!['query','category','retailer','condition','maxPrice','minDiscount','sort','includeCoupons','sourceZip','priceContext','preferredStores',...shoppingFilterKeys].includes(key)))return fail('Invalid feed filters');
     const query=value.query??'',category=value.category??'all',retailer=value.retailer??'all',condition=value.condition??'all',maxPrice=value.maxPrice??null,minDiscount=value.minDiscount??0,sort=value.sort??'best',includeCoupons=value.includeCoupons??true,sourceZip=value.sourceZip??null;
     if(sourceZip!==null&&(typeof sourceZip!=='string'||!/^\d{5}$/.test(sourceZip)))return fail('Source ZIP must contain five digits');
     const priceContext=value.priceContext??'all';
@@ -133,11 +135,12 @@ export function createFeedEngine({categoryIds,bestCouponPlan,storeIds=[]}:Depend
     if(!finite(minDiscount)||minDiscount<0||minDiscount>100)return fail('Invalid minimum discount');
     if(typeof sort!=='string'||!sorts.has(sort)||typeof includeCoupons!=='boolean')return fail('Invalid sort or coupon toggle');
     // Search stays literal, matching current includes() behavior: no trim, regex or token rewriting.
+    const shopping=canonicalShoppingFilters(value);
     const preferredStores=canonicalPreferredStores(value.preferredStores,preferredStoreIds);
-    return {query,category,retailer,condition:condition as FeedQuery['condition'],maxPrice,minDiscount,sort:sort as Sort,includeCoupons,sourceZip,...(priceContext==='all'?{}:{priceContext:priceContext as PriceContextFilter}),...(preferredStores.length&&preferenceEligible({query,category,retailer,sort:sort as Sort})?{preferredStores}:{})};
+    return {query,category,retailer,condition:condition as FeedQuery['condition'],maxPrice,minDiscount,sort:sort as Sort,includeCoupons,sourceZip,...shopping,...(priceContext==='all'?{}:{priceContext:priceContext as PriceContextFilter}),...(preferredStores.length&&preferenceEligible({query,category,retailer,sort:sort as Sort,...shopping})?{preferredStores}:{})};
   }
   function queryFromParams(params:URLSearchParams):{query:FeedQuery;limit:number;cursor:string|null}{
-    const allowed=new Set(['q','category','retailer','condition','maxPrice','minDiscount','sort','includeCoupons','sourceZip','priceContext','preferredStores','limit','cursor']);
+    const allowed=new Set(['q','category','retailer','condition','maxPrice','minDiscount','sort','includeCoupons','sourceZip','priceContext','preferredStores','limit','cursor',...shoppingFilterKeys]);
     for(const key of params.keys())if(!allowed.has(key)||params.getAll(key).length!==1)fail('Unknown or repeated feed parameter');
     const numberParam=(key:string,fallback:number|null)=>{const v=params.get(key);if(v===null||v==='')return fallback;if(!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(v))return fail('Invalid numeric filter');return Number(v);};
     const coupons=params.get('includeCoupons');if(coupons!==null&&!['true','false'].includes(coupons))fail('Invalid coupon toggle');
@@ -145,7 +148,7 @@ export function createFeedEngine({categoryIds,bestCouponPlan,storeIds=[]}:Depend
     const cursor=params.get('cursor');if(cursor!==null)decodeCursor(cursor);
     const preferred=params.get('preferredStores');
     if(preferred!==null&&(preferred.length>1949||preferred===''))fail('Invalid preferred stores');
-    return {query:normalizeQuery({query:params.get('q')??'',category:params.get('category')??'all',retailer:params.get('retailer')??'all',condition:params.get('condition')??'all',maxPrice:numberParam('maxPrice',null),minDiscount:numberParam('minDiscount',0),sort:params.get('sort')??'best',includeCoupons:coupons!=='false',sourceZip:params.get('sourceZip'),priceContext:params.get('priceContext')??'all',...(preferred===null?{}:{preferredStores:preferred.split(',')})}),limit:limit as number,cursor};
+    return {query:normalizeQuery({...shoppingFiltersFromParams(params),query:params.get('q')??'',category:params.get('category')??'all',retailer:params.get('retailer')??'all',condition:params.get('condition')??'all',maxPrice:numberParam('maxPrice',null),minDiscount:numberParam('minDiscount',0),sort:params.get('sort')??'best',includeCoupons:coupons!=='false',sourceZip:params.get('sourceZip'),priceContext:params.get('priceContext')??'all',...(preferred===null?{}:{preferredStores:preferred.split(',')})}),limit:limit as number,cursor};
   }
 
   /**
@@ -186,7 +189,10 @@ export function createFeedEngine({categoryIds,bestCouponPlan,storeIds=[]}:Depend
         ...(deal.priceChangedAt?{priceChangedAt:deal.priceChangedAt}:{}),...(deal.membershipRequired?{membershipRequired:true}:{}),...(deal.priceContext?{priceContext:deal.priceContext}:{}),
         ...(deal.source==='gamerpower'&&deal.giveawayType?{giveawayType:deal.giveawayType}:{}),...(deal.source==='gamerpower'&&deal.giveawayEndsText?{giveawayEndsText:deal.giveawayEndsText}:{})};
       const postalCode=/^\d{5}$/.test(deal.sourceLocation?.postalCode||'')?deal.sourceLocation!.postalCode!:null;
-      rows.push(Object.freeze({deal:Object.freeze(d),searchKeys:productSearchKeys(deal),coupon,couponStages,couponText,couponTextUntil:Math.min(expiresAt,...[...promotionEnds,...candidateEnds].filter(at=>at>asOf)),postalCode,validUntil:Math.min(expiresAt,end,storageEnd),index:rows.length}));
+      const facets=extractShoppingFacets(deal);
+      const shopping:ShoppingFilters={};
+      for(const key of shoppingFilterKeys){const ids=facets[key].map(value=>value.id);if(ids.length)shopping[key]=Object.freeze(ids);}
+      rows.push(Object.freeze({deal:Object.freeze(d),shopping:Object.freeze(shopping),searchKeys:productSearchKeys(deal),coupon,couponStages,couponText,couponTextUntil:Math.min(expiresAt,...[...promotionEnds,...candidateEnds].filter(at=>at>asOf)),postalCode,validUntil:Math.min(expiresAt,end,storageEnd),index:rows.length}));
       counts.set(deal.category,(counts.get(deal.category)||0)+1);sources.set(deal.source,(sources.get(deal.source)||0)+1);
       if(postalCode)zips.set(postalCode,(zips.get(postalCode)||0)+1);
       const store=stores.get(deal.retailerId);if(store)store.count++;else stores.set(deal.retailerId,{id:deal.retailerId,name:deal.retailer,count:1});
@@ -204,6 +210,7 @@ export function createFeedEngine({categoryIds,bestCouponPlan,storeIds=[]}:Depend
     const rows:ScoredRow[]=[];
     for(const row of prepared.rows){
       const d=row.deal;
+      if(shoppingFilterKeys.some(key=>query[key]?.length&&!query[key]!.some(id=>row.shopping?.[key]?.includes(id))))continue;
       if(query.priceContext&&query.priceContext!=='all'&&(d.priceContext??'unspecified')!==query.priceContext)continue;
       if(query.sourceZip!==null&&row.postalCode!==query.sourceZip||query.category!=='all'&&d.category!==query.category||query.retailer!=='all'&&d.retailerId!==query.retailer||query.condition!=='all'&&d.condition!==query.condition||(!`${d.title} ${d.retailer}`.toLowerCase().includes(needle)&&!productNeedle.some(key=>row.searchKeys?.includes(key))))continue;
       const scored=pricedRow(row,query,prepared.asOf,prepared.asOf);if(!priceMatches(scored,query))continue;rows.push(scored);

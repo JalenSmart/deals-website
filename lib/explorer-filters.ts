@@ -1,7 +1,8 @@
 import {filterCategoryIds,type Category} from './catalog';
 import type {FeedQuery} from './feed-query';
+import {shoppingFiltersFromParams,writeShoppingFilters,type ShoppingFilters} from './shopping-filters';
 
-export type ExplorerFilters={query:string;category:Category|'all';retailer:string;condition:FeedQuery['condition'];sort:FeedQuery['sort'];maxPrice:string;minDiscount:number;includeCoupons:boolean;sourceZip:string;priceContext:NonNullable<FeedQuery['priceContext']>};
+export type ExplorerFilters={query:string;category:Category|'all';retailer:string;condition:FeedQuery['condition'];sort:FeedQuery['sort'];maxPrice:string;minDiscount:number;includeCoupons:boolean;sourceZip:string;priceContext:NonNullable<FeedQuery['priceContext']>} & ShoppingFilters;
 export const defaultExplorerFilters:ExplorerFilters={query:'',category:'all',retailer:'all',condition:'all',sort:'best',maxPrice:'',minDiscount:0,includeCoupons:true,sourceZip:'',priceContext:'all'};
 const sorts=['best','newest','discount','savings','price','price-desc','ending-soon'];
 const conditions=['all','new','used','open-box','refurbished','unknown'];
@@ -24,12 +25,13 @@ export function readExplorerFilters(search:string):ExplorerFilters {
   if(price!==null&&maximumPrice(price)!==null)result.maxPrice=String(maximumPrice(price));
   if(discount!==null&&/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(discount)&&Number(discount)<=100)result.minDiscount=Number(discount);
   if(single('includeCoupons')==='false')result.includeCoupons=false;
-  return result;
+  return {...result,...shoppingFiltersFromParams(params,false)};
 }
 export function writeExplorerFilters(url:URL,filters:ExplorerFilters):URL {
   const result=new URL(url.href),values={q:filters.query,category:filters.category==='all'?'':filters.category,retailer:filters.retailer==='all'?'':filters.retailer,condition:filters.condition==='all'?'':filters.condition,sort:filters.sort==='best'?'':filters.sort,maxPrice:maximumPrice(filters.maxPrice)===null?'':String(maximumPrice(filters.maxPrice)),minDiscount:filters.minDiscount?String(filters.minDiscount):'',includeCoupons:filters.includeCoupons?'':'false',sourceZip:/^\d{5}$/.test(filters.sourceZip)?filters.sourceZip:''};
   for(const [key,value] of Object.entries(values))value?result.searchParams.set(key,value):result.searchParams.delete(key);
   if(filters.priceContext&&filters.priceContext!=='all')result.searchParams.set('priceContext',filters.priceContext);else result.searchParams.delete('priceContext');
+  writeShoppingFilters(result.searchParams,filters);
   return result;
 }
 export function filterShareUrl(origin:string,filters:ExplorerFilters):string {

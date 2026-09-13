@@ -10,7 +10,8 @@ function compile(source,stubs={}){
   const exports={};vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,
     {exports,require:key=>{assert.ok(Object.hasOwn(stubs,key),key);return stubs[key];},Date,Error,TypeError,RangeError,Promise,Map,Set,URL,URLSearchParams,AbortController,Response,Request,TextDecoder,setTimeout,clearTimeout,console});return exports;
 }
-const {FeedCoordinator,readFeedState}=compile(readFileSync(`${site}/lib/feed-coordinator.ts`,'utf8'),{'./feed-query':await import('../lib/feed-query.ts')});
+const shoppingFacets=await import('../lib/shopping-facets.ts'),shoppingFilters=await import('../lib/shopping-filters.ts');
+const {FeedCoordinator,readFeedState}=compile(readFileSync(`${site}/lib/feed-coordinator.ts`,'utf8'),{'./feed-query':await import('../lib/feed-query.ts'),'./shopping-filters':shoppingFilters});
 const {projectDealToolResults}=compile(readFileSync(new URL('../lib/deal-tool-results.ts',import.meta.url),'utf8'));
 const START=Date.parse('2026-09-13T08:00:00Z');
 const query={query:'TURBRO',category:'all',retailer:'all',condition:'all',maxPrice:null,minDiscount:0,sort:'best',includeCoupons:true};
@@ -89,7 +90,7 @@ test('registered hook tools use the latest actions ref rather than permanently c
   const hooks={useRef:initial=>{const i=index++;if(!refs[i])refs[i]={current:initial};return refs[i];},useEffect:effect=>{if(first)effects.push(effect);}};
   const source=readFileSync(`${site}/app/use-deal-tools.ts`,'utf8');
   const exports={};
-  const stubs={react:hooks,'react-dom':{flushSync:callback=>{flushes++;callback();}},zod:require('zod'),'../lib/catalog':{filterCategoryIds:['all','electronics']}};
+  const stubs={react:hooks,'react-dom':{flushSync:callback=>{flushes++;callback();}},zod:require('zod'),'../lib/catalog':{filterCategoryIds:['all','electronics']},'../lib/shopping-facets':shoppingFacets,'../lib/shopping-filters':shoppingFilters};
   vm.runInNewContext(ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,{exports,require:key=>stubs[key],AbortController,Promise,document:{modelContext:{registerTool:(tool,options)=>registrations.push({tool,options})}}});
   let current={value:'mounted'},applied;
   function render(){index=0;const captured=current;exports.useDealTools(filters=>{applied=filters;current={value:'new-query'};render();},()=>captured);if(first){first=false;effects.forEach(effect=>effect());}}

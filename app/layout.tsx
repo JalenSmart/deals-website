@@ -16,6 +16,7 @@ import "./source-freshness.css";
 import "./offer-details.css";
 import "./card-layout.css";
 import "./product-photos.css";
+import "./shopping-filters.css";
 
 export const metadata: Metadata = {
   title: "Price Deals — Find your next great deal",

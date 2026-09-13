@@ -1,5 +1,6 @@
 import type {FeedQuery, ListingRow, PageResult} from './feed-query';
 import {canonicalPreferredStores,preferenceEligible} from './feed-query';
+import {writeShoppingFilters} from './shopping-filters';
 
 export type FeedPage = Extract<PageResult, {ok:true}>;
 export type FeedState = {
@@ -22,6 +23,7 @@ export function feedQueryParams(query:FeedQuery, pageSize=24):URLSearchParams {
   if(query.sourceZip)params.set('sourceZip',query.sourceZip);
   if(query.priceContext&&query.priceContext!=='all')params.set('priceContext',query.priceContext);
   if(query.maxPrice!==null)params.set('maxPrice',String(query.maxPrice));
+  writeShoppingFilters(params,query);
   const preferredStores=canonicalPreferredStores(query.preferredStores);
   if(preferredStores.length&&preferenceEligible(query))params.set('preferredStores',preferredStores.join(','));
   return params;

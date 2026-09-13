@@ -4,6 +4,8 @@ import vm from 'node:vm';
 import {createRequire} from 'node:module';
 export const site=process.env.PRICE_DEALS_SITE||process.cwd();
 const require=createRequire(path.join(site,'package.json')),ts=require('typescript');
+const shoppingFacets=await import('../lib/shopping-facets.ts'),shoppingFilters=await import('../lib/shopping-filters.ts');
+const sharedModules={'./shopping-facets':shoppingFacets,'../lib/shopping-facets':shoppingFacets,'./shopping-filters':shoppingFilters,'../lib/shopping-filters':shoppingFilters};
 export const jsx=(type,props,key)=>({type,props:props||{},key});
 export const jsxRuntime={jsx,jsxs:jsx,Fragment:'Fragment'};
 export function compile(relative,dependencies={},globals={}){
@@ -13,6 +15,7 @@ export function compile(relative,dependencies={},globals={}){
   vm.runInNewContext(code,{exports,require:key=>{
     if(key==='react/jsx-runtime')return jsxRuntime;
     if(Object.hasOwn(dependencies,key))return dependencies[key];
+    if(Object.hasOwn(sharedModules,key))return sharedModules[key];
     throw Error(`Unstubbed import ${relative}: ${key}`);
   },URL,URLSearchParams,AbortController,Error,Date,console,...globals},{filename:relative});
   return exports;

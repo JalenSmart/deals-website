@@ -1,3 +1,5 @@
+import * as shoppingFacets from '../lib/shopping-facets.ts';
+import * as shoppingFilters from '../lib/shopping-filters.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -13,7 +15,7 @@ const code=compile(process.env.FEED_MODULE||site+'/lib/feed.ts');
 const engine={},coupons={},search={};
 vm.runInNewContext(compile(site+'/lib/product-search.ts'),{exports:search,URL});
 const freshness={};vm.runInNewContext(compile(site+'/lib/source-freshness.ts'),{exports:freshness,Date,TypeError});
-vm.runInNewContext(compile(site+'/lib/feed-query.ts'),{exports:engine,require:key=>{if(key==='cloudflare:workers')return {waitUntil:()=>{}};if(key==='./coupons')return coupons;if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
+vm.runInNewContext(compile(site+'/lib/feed-query.ts'),{exports:engine,require:key=>{if(key==='./shopping-facets')return shoppingFacets;if(key==='./shopping-filters')return shoppingFilters;if(key==='cloudflare:workers')return {waitUntil:()=>{}};if(key==='./coupons')return coupons;if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
 vm.runInNewContext(compile(site+'/lib/coupons.ts'),{exports:coupons,Date});
 const start=Date.parse('2026-09-13T12:00:00Z');
 const gate=()=>{let resolve;return {promise:new Promise(done=>resolve=done),resolve:value=>resolve(value)};};
@@ -36,7 +38,7 @@ function harness(){
   './feed-codec':{encodeSnapshot:async value=>{encodes++;await hooks.encode?.();return value;},decodeSnapshot:async value=>{decodes++;await hooks.decode?.();return value;}},
  };vm.runInNewContext(code,{exports,require:key=>{if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,
   setTimeout:(fn,ms)=>{const timer=setTimeout(()=>{activeTimers.delete(timer);fn();},ms);activeTimers.add(timer);return timer;},clearTimeout:timer=>{assert.notEqual(timer,undefined);activeTimers.delete(timer);clearTimeout(timer);}});return exports;}
- return {instance,records,locks,events,hooks,rows,activeTimers,advance:ms=>now+=ms,setRevision:value=>rev=value,get builds(){return builds;},get decodes(){return decodes;},get prepares(){return prepares;},get encodes(){return encodes;},lock:()=>`feed-v4:build:${rev}:${Math.floor(now/10000)}`};
+ return {instance,records,locks,events,hooks,rows,activeTimers,advance:ms=>now+=ms,setRevision:value=>rev=value,get builds(){return builds;},get decodes(){return decodes;},get prepares(){return prepares;},get encodes(){return encodes;},lock:()=>`feed-v5:build:${rev}:${Math.floor(now/10000)}`};
 }
 for(const publishAfter of [1450,2100])test(`Cold peer accepts publication after ${publishAfter} ms plus 180 ms decode without a second build`,async()=>{
  const h=harness(),began=gate(),a=h.instance(),b=h.instance();h.hooks.catalog=async()=>{began.resolve();await pause(publishAfter);};h.hooks.decode=()=>pause(180);

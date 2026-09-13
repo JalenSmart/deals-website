@@ -112,6 +112,8 @@ export type CollectionBatch={deals:Deal[];productObservations?:import('./product
 export type Provider = { id: string; name: string; intervalMs: number; ttlMs?:number; run: (cursor?:string) => Promise<Deal[]|CollectionBatch>; configured: boolean; setup?: string; external?:boolean; };
 export function getProviders(config: Record<string,string|undefined> = {}): Provider[] { const result:Provider[]=[
   ...additionalProviders(),
+  {id:'ebay',name:'eBay',configured:config.EBAY_FEATURED_ACCESS_CONFIRMED==='true',intervalMs:600000,ttlMs:1800000,
+    setup:'Featured deals importer ready; eBay data access is not connected',run:async()=> (await import('./ebay-collector')).ebayFeaturedSales()},
   { id: "steam", name: "Steam", intervalMs:300000, run: steam, configured:true },
   { id: "cheapshark", name: "CheapShark stores", intervalMs:CHEAPSHARK.intervalMs, ttlMs:CHEAPSHARK.ttlMs, run: cheapshark, configured:true },
   { id: "gamerpower", name: "GamerPower", intervalMs:600000, run: gamerpower, configured:true },

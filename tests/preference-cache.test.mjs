@@ -33,5 +33,16 @@ test('actual feed shares only public prepared catalog and binds preferred choice
  const next=await f.feed({preferredStores:'nike',limit:'7',cursor:nike.nextCursor});assert.equal(next.ok,true);assert.equal(next.snapshot.id,nike.snapshot.id);assert.equal(new Set([...nike.results,...next.results].map(row=>row.id)).size,14);
  const canonicalA=await f.feed({preferredStores:'nike,amazon',limit:'7'}),canonicalB=await f.feed({preferredStores:'amazon,nike,nike',limit:'7'});assert.equal(canonicalA.snapshot.id,canonicalB.snapshot.id);assert.deepEqual(canonicalA.results,canonicalB.results);
  assert.equal(f.builds,1);assert.equal(f.records.size,2);
- for(const [key,record]of f.records){assert.match(key,/^feed-v4:/);assert.doesNotMatch(key,/nike|amazon|preferredStores/);if(record.kind==='feed-snapshot'){const decoded=await codec.decodeSnapshot(record.value);assert.equal(decoded.rows.length,60);assert.equal(decoded.query,undefined);assert.equal(decoded.preferredStores,undefined);assert.doesNotMatch(JSON.stringify(decoded),/"preferredStores"|"favoriteStores"|"email"|"phone"|"account"/);}}
+ for(const [key,record]of f.records){assert.match(key,/^feed-v5:/);assert.doesNotMatch(key,/nike|amazon|preferredStores/);if(record.kind==='feed-snapshot'){const decoded=await codec.decodeSnapshot(record.value);assert.equal(decoded.rows.length,60);assert.equal(decoded.query,undefined);assert.equal(decoded.preferredStores,undefined);assert.doesNotMatch(JSON.stringify(decoded),/"preferredStores"|"favoriteStores"|"email"|"phone"|"account"/);}}
+});
+
+test('actual feed binds all shopping groups to query cursors and reuses the prepared catalog',async()=>{
+ const f=instance(),plain=await f.feed({limit:'7'});
+ assert.ok(plain.nextCursor);
+ for(const selection of [{productType:'shirts'},{ageRange:'2-4y'},{clothingSize:'l'},{audience:'men'}]){
+  const result=await f.feed({...selection,limit:'7'});assert.equal(result.ok,true);assert.equal(result.totalMatching,0);assert.equal(result.personalized,false);
+  assert.notEqual(result.snapshot.id,plain.snapshot.id);
+  const wrong=await f.feed({...selection,limit:'7',cursor:plain.nextCursor});assert.equal(wrong.ok,false);assert.equal(wrong.code,'RESET_REQUIRED');
+ }
+ assert.equal(f.builds,1);
 });

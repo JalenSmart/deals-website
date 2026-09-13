@@ -22,7 +22,7 @@ function explorer(start='https://example.test/',detail={deal:null,history:null,l
     'react':h.react,'lucide-react':icons,'./offer-qualifiers':qualifierModule,'./use-explorer-filters':filterHook,'../lib/explorer-filters':filterModule,'../lib/catalog':catalog,'../lib/stores':stores,
     '../lib/deal-links':links,'../lib/deal-freshness':freshness,'../lib/product-search':{productLinkKey:()=>null},
     './use-saved-finds':{useSavedFinds:()=>({state:{items:[]}})},'./use-paged-feed':{usePagedFeed:(query,enabled)=>{feedQueries.push({query,enabled});return feed;}},
-    './use-deal-detail':{useDealDetail:()=>detail},'./use-deal-tools':{useDealTools(){}},'../lib/deal-tool-results':{projectDealToolResults(){}},'../lib/images':{imageCandidates:()=>[]},'./product-photo':{ProductPhoto:'ProductPhoto'},
+    './use-deal-detail':{useDealDetail:()=>detail},'./use-deal-tools':{useDealTools(){}},'../lib/deal-tool-results':{projectDealToolResults(){}},'../lib/images':{imageCandidates:()=>[]},'./product-photo':{ProductPhoto:'ProductPhoto'},'./shopping-filter-panel':{ShoppingFilterPanel:'ShoppingFilterPanel',ProductShoppingDetails:'ProductShoppingDetails'},
   };
   for(const name of['account-setup','nearby-stores','store-directory','alert-setup','modal','spotlight-carousel','coupon-breakdown','deal-share','price-history','site-info-links','filter-share','source-freshness','saved-finds','offer-identity'])dependencies['./'+name]={default:name==='store-directory'?'StoreDirectory':name==='modal'?'Modal':name,SaveFindButton:'SaveFindButton'};
   const component=compile('app/deal-explorer.tsx',dependencies,globals);
@@ -34,9 +34,9 @@ test('The actual StoreDirectory distinguishes failed collection, empty live, pen
   const h=directory({summary,onSelect(){},onClose(){}});
   assert.match(textOf(rowFor(h.view,'Amazon')),/Collection temporarily unavailable/);
   assert.match(textOf(rowFor(h.view,'Walmart')),/No current offers right now/);
-  assert.match(textOf(rowFor(h.view,'Best Buy')),/First collection pending/);
-  assert.match(textOf(rowFor(h.view,'Newegg')),/Feed connection pending/);
-  assert.match(textOf(rowFor(h.view,'Target')),/Feed connection pending/);
+  assert.match(textOf(rowFor(h.view,'Best Buy')),/Waiting for the first successful check/);
+  assert.match(textOf(rowFor(h.view,'Newegg')),/Deal feed connection needed/);
+  assert.match(textOf(rowFor(h.view,'Target')),/Store link only/);
   assert.equal(find(rowFor(h.view,'Amazon'),node=>node.type==='button'),undefined);h.unmount();
 });
 test('Retained offers remain browsable with an explicit failed-latest-check label',()=>{
