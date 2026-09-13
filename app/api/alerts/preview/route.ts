@@ -29,6 +29,6 @@ export const POST=accountApi.protectedAction(async ({request,user,profile}: {req
       return reply({error:"Enter a valid destination and at least one supported category."},400);
     if(p.channel==="email"&&destination!==user.email)return reply({error:"Use your verified account email for alerts."},400);
     if(p.channel==="sms"&&(!profile.phoneVerified||destination!==profile.phone))return reply({error:"Verify your account phone number before enabling SMS alerts. SMS verification is not connected yet."},400);
-    return reply({ready:false,message:`Preferences look good: ${p.categories.length} ${p.categories.length===1?"category":"categories"}, ${p.minDiscount}% minimum discount, via ${p.channel==="sms"?"SMS":p.channel}. Delivery is not connected yet. No contact details were saved.`});
+    return reply({ready:false,message:`Preferences look good: ${p.categories.length} ${p.categories.length===1?"category":"categories"}, ${p.minDiscount}% minimum discount, via ${p.channel==="sms"?"SMS":p.channel}. Delivery is not connected yet. No new alert destination was saved. Existing account details are separate.`});
   } catch(error) { return reply({error:error instanceof BodyError?error.message:"Check your destination, categories and consent."},error instanceof BodyError?error.status:400); }
 });

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./fonts.css";
+import "./info.css";
 import "./deals.css";
 import "./theme.css";
 import "./community.css";

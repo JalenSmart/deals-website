@@ -13,6 +13,16 @@ export function primaryProductCategory(title: string): ProductCategory | null {
 
   if (/\b(?:dog|cat|pet)\s+(?:grooming|blankets?|beds?|bed covers?|food|litter|treats?)\b/i.test(head)) return "pets";
 
+  // Vacuum insulation describes a vessel, not a cleaning appliance. Require a
+  // drinkware noun and reject competing products/accessories before falling back.
+  const drinkwareHead = title.split(/\s+(?:for|with|compatible|supports?|includes?)\b/i, 1)[0];
+  const drinkwareSubject = drinkwareHead.split(/[,|;]/, 1)[0];
+  const drinkware = (/\b(?:mugs?|(?:water|sports?|beverage)\s+bottles?|(?:travel|coffee|tea|drinking)\s+cups?|(?:travel|straw|glass|steel|insulated|thermal)\s+tumblers?|(?:vacuum[\s-]+insulated|insulated|thermal)\s+(?:\w+[\s-]+){0,4}(?:flasks?|bottles?|cups?|glass(?:es)?|tumblers?)|(?:vacuum|insulated)\s+thermos(?:es)?)\b/i.test(drinkwareSubject)
+    || /^\s*vacuum\s*[,|]\s*insulated\s+(?:glass(?:es)?|mugs?|cups?|bottles?|flasks?|tumblers?)\b/i.test(drinkwareHead))
+    && !/\b(?:baby|infant|newborn|toddler|kids|children|sippy|feeding)\b/i.test(title)
+    && !/\b(?:replacement|spare|accessor(?:y|ies)|lids?|caps?|covers?|sleeves?|boots?|brush(?:es)?|holders?|organizers?|racks?|carriers?|straps?|decals?|stickers?|wraps?|molds?|moulds?|templates?|transfers?|blenders?|mixers?|pumps?|filters?|dispensers?|purifiers?|coolers?|chillers?|frothers?|heaters?|warmers?|warming|heated|self[\s-]+heating|electric|machines?|press|cleaners?|detergent|solution|drink\s+mix|syrup|shots?|rock|rotary|polish(?:ing|er)?|compost|windows?|doors?|panes?|glazing|panels?|vials?|laboratory|food\s+jars?|lunch\s+(?:box|bag))\b/i.test(drinkwareHead);
+  if (drinkware) return "home";
+
   // A comma must not turn an accessory/alternate product into a device. Keep
   // "with replacement filter" eligible, but abstain on "..., Replacement Filter".
   const separateAccessory = /(?:^|[,|;])\s*(?:(?:replacement|spare|compatible|universal|hepa)\s+){1,3}(?:filters?|bags?|brush(?:es)?|batter(?:y|ies)|chargers?|adapters?|cables?|mounts?|covers?|kits?|parts?|remotes?)\b/i.test(title)

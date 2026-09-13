@@ -5,8 +5,10 @@ import {createRequire} from 'node:module';
 import {webcrypto,createHash,randomUUID} from 'node:crypto';
 import {setTimeout as pause} from 'node:timers/promises';
 import vm from 'node:vm';
-const require=createRequire(new URL('../package.json',import.meta.url)),ts=require('typescript');
-const text=readFileSync(new URL('../lib/feed.ts',import.meta.url),'utf8');
+import {fileURLToPath} from 'node:url';
+const site=process.env.FEED_TEST_SITE||fileURLToPath(new URL('../',import.meta.url));
+const require=createRequire(site+'/package.json'),ts=require('typescript');
+const text=readFileSync(process.env.FEED_MODULE||site+'/lib/feed.ts','utf8');
 const compiled=ts.transpileModule(text,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
 const start=Date.parse('2026-09-13T07:00:00Z');
 const gate=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
@@ -60,9 +62,9 @@ test('failed local flight is removed and the next request can build again',async
 test('shared pointer timeout is bounded and never releases a foreign owner or starts duplicate work',async()=>{
   const h=harness(),a=h.instance();h.locks.set(`feed-v1:build:rev-a:${Math.floor(start/10000)}`,'other');
   const began=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);
-  const duration=performance.now()-began;assert.ok(duration>=1000&&duration<2000,duration);
+  const duration=performance.now()-began;assert.ok(duration>=2000&&duration<3500,duration);
   assert.equal(h.builds,0);assert.equal(h.events.filter(x=>x[0]==='claim').length,1);assert.equal(h.events.filter(x=>x[0]==='release').length,0);
-  assert.ok(h.events.filter(x=>x[0]==='read').length<=7);
+  assert.ok(h.events.filter(x=>x[0]==='read').length<=10);
 });
 
 test('expired or different-revision pointer is never returned while waiting',async()=>{
@@ -100,7 +102,7 @@ test('shared wait deadline also bounds a stalled pointer read and late completio
   const h=harness(),a=h.instance(),stalled=gate(),key=`feed-v1:latest:rev-a:${Math.floor(start/10000)}`;
   h.locks.set(key.replace(':latest:',':build:'),'other');let reads=0;
   h.onRead(async k=>{if(k===key&&++reads===2){await stalled.promise;return {override:true,value:null};}return null;});
-  const began=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);assert.ok(performance.now()-began<2000);
+  const began=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);assert.ok(performance.now()-began<3500);
   const before=h.events.length;stalled.resolve();await pause(20);assert.equal(h.events.length,before);assert.equal(h.builds,0);
   h.onRead(null);const published=h.publish();assert.equal((await a.feed(query())).id.split('.')[0],published);
 });
@@ -148,9 +150,9 @@ test('a decode already underway is discarded before validation when its result a
 test('deadline clears and settles a pending inter-attempt delay without another read',async()=>{
   const h=harness(),a=h.instance(),key=`feed-v1:latest:rev-a:${Math.floor(start/10000)}`;let reads=0;
   h.locks.set(key.replace(':latest:',':build:'),'other');
-  h.onRead(async k=>{if(k===key&&++reads===3)await pause(100);return null;});
+  h.onRead(async k=>{if(k===key&&++reads===3)await pause(500);return null;});
   await assert.rejects(a.feed(query()),a.FeedBusy);
-  assert.equal(h.activeTimers.size,0);assert.ok(h.clearedTimers.includes(640));
+  assert.equal(h.activeTimers.size,0);assert.ok(h.clearedTimers.includes(400));
   const before=h.events.length;await pause(125);assert.equal(h.events.length,before);
 });
 
@@ -192,7 +194,7 @@ test('future or expired prior snapshot is not a usable contention fallback',asyn
 test('stalled prior-pointer read is bounded by existing shared deadline; late result cannot decode',async()=>{
  const h=harness(),id=h.publish(),a=h.instance(),stalled=gate();h.advance(10000);h.locks.set('feed-v1:build:rev-a:'+Math.floor((start+10000)/10000),'foreign');
  const oldKey='feed-v1:latest:rev-a:'+Math.floor(start/10000);h.onRead(async key=>{if(key===oldKey)await stalled.promise;return null;});
- const began=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);assert(performance.now()-began<2000);const before=h.events.length;
+ const began=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);assert(performance.now()-began<3500);const before=h.events.length;
  stalled.resolve();await pause(20);assert.equal(h.events.length,before);assert.equal(h.decodes,0);assert.equal(h.activeTimers.size,0);
 });
 

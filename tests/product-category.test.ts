@@ -12,7 +12,7 @@ test('reported Amazon area rug stays home despite plush, kids and pet marketing 
 // Null means the narrow primary-product override abstains. It does not prove
 // that the existing general classifier/fallback knows the correct category.
 const holdouts = [
-  ['Vacuum Insulated Travel Mug',null,'Vacuum describes insulation, not a cleaning appliance.'],
+  ['Vacuum Insulated Travel Mug','home','The explicit mug identifies home drinkware before the vacuum fallback.'],
   ['Vacuum Tube Guitar Amplifier',null,'An audio/music product, not a cleaning appliance.'],
   ['Vacuum Brake Bleeder Kit',null,'Automotive service equipment, not a cleaning appliance.'],
   ['Blanket Flower Seeds',null,'Garden seeds; blanket is part of the plant name.'],
@@ -24,7 +24,7 @@ const holdouts = [
   ['Rug, Outdoor Patio',null,'An explicit outdoor rug should retain its existing garden fallback.'],
   ['Vacuum, Leaf Blower Combo',null,'Outdoor cleanup equipment; qualifier after comma still matters.'],
   ['Pine Bedding for Rabbits',null,'Animal bedding, not bed linen.'],
-  ['Olympia Tools Vacuum Insulated Glass',null,'Actual saved-corpus title: insulated drinkware already mislabelled as an appliance.'],
+  ['Olympia Tools Vacuum Insulated Glass','home','Actual saved-corpus drinkware title must not fall through to appliances.'],
   ['Mr. Sandman Weighted Blanket for Adults, Queen Size 20 lbs','home','Bedding despite an audience/size qualifier.'],
   ['Mickey Mouse Fleece Blanket','home','Character theme does not make it a computer mouse.'],
   ['Faux Rabbit Fur Throw Blanket','home','Rabbit describes faux material, not pet bedding.'],
@@ -48,7 +48,7 @@ const holdouts = [
   ['Rug | Outdoor Patio',null,'Pipe-separated outdoor qualifier.'],
   ['Vacuum | Leaf Blower Combo',null,'Pipe-separated outdoor equipment qualifier.'],
   ['Blanket, Wearable Hoodie',null,'Explicit wearable garment after a comma.'],
-  ['Vacuum, Insulated Glass',null,'Explicit insulated drinkware after a comma.'],
+  ['Vacuum, Insulated Glass','home','Explicit insulated drinkware after a comma.'],
   ['65 Inch Smart TV, Replacement Remote Control',null,'Remote accessory after a comma.'],
   ['Robot Vacuum, Docking Station',null,'Separate docking-station listing.'],
   ['Blanket, Storage Bag',null,'Storage accessory rather than a finished blanket.'],

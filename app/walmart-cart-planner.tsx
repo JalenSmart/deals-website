@@ -5,6 +5,7 @@ import {ArrowLeft,ArrowUpRight,Calculator,Check,ChevronDown,Clock3,Copy,Minus,Pa
 import type {CartItem,CartOffer,CartResult,Channel,OfferAssessment} from '../lib/cart-engine';
 import {parseWalmartProduct} from '../lib/cart-state';
 import CartImport from './cart-import';
+import SiteInfoLinks from './site-info-links';
 import type {ImportDelimiter} from '../lib/shopping-list-import';
 import ManualCouponForm,{type ManualOfferDraft} from './manual-coupon-form';
 export type {ManualOfferDraft} from './manual-coupon-form';
@@ -79,7 +80,7 @@ export default function WalmartCartPlanner(props:PlannerProps) {
       {!props.offersLoading&&!props.offersError&&!sourceOffers.length&&<div className="wcp-empty-offers"><span className="wcp-empty-icon"><Tag size={25}/></span><div><h3>No current coupon matches for these items.</h3><p>Your basket still works for price planning. Add your own coupon estimate above to see its standalone conditional amount.</p></div></div>}
       <div className="wcp-offer-grid">{sourceOffers.map(offer=><CouponDiscoveryCard key={offer.id} offer={offer} now={props.now} selected={props.selectedOfferIds.includes(offer.id)} selectionFull={props.selectedOfferIds.length>=10} assessment={assessments.get(offer.id)} applied={currentResult?.bestVerifiedPlan.appliedOfferIds.includes(offer.id)??false} conditionalSubtotalCents={currentResult?.knownSubtotalCents} hasUnknownPrices={currentResult?.subtotalCents===null} copyMessage={props.copyStatus?.offerId===offer.id?props.copyStatus.message:undefined} onToggle={()=>props.onToggleOffer(offer.id)} onCopy={()=>props.onCopyCode(offer.id,offer.code!)}/>)}</div>
     </section>
-    {props.library}<footer className="wcp-footer"><ShoppingBasket size={16}/><p>Planning estimates use the prices and offer rules supplied. Final acceptance, taxes, shipping, and fees are confirmed at Walmart checkout.</p></footer>
+    {props.library}<footer className="wcp-footer"><ShoppingBasket size={16}/><p>Planning estimates use the prices and offer rules supplied. Final acceptance, taxes, shipping, and fees are confirmed at Walmart checkout.</p></footer><SiteInfoLinks/>
   </main>;
 }
 

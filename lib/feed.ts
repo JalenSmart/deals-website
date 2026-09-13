@@ -8,7 +8,7 @@ import {encodeSnapshot,decodeSnapshot,type EncodedSnapshot} from "./feed-codec";
 
 // Version both the stored representation and cursor ordering when either changes.
 const FORMAT="feed-v1";
-const SHARED_WAIT_MS=1200;
+const SHARED_WAIT_MS=2500;
 const MAX_LOCAL_FLIGHTS=4;
 const MAX_CONTENTION_AGE_MS=15000;
 const engine=createFeedEngine({categoryIds,bestCouponPlan});
@@ -64,9 +64,9 @@ async function waitForPointer(key:string,rev:string):Promise<Retained|null>{
     settleDelay=finish;delayTimer=setTimeout(finish,ms);
   });
   const attempts=(async()=>{
-    // One immediate read closes the claim/read race; four spaced reads share
-    // the remaining budget without repeatedly attempting another build lease.
-    for(const delay of [0,80,160,320,640]){
+    // One immediate read closes the claim/read race. Capped delays leave time
+    // to read and decode a late publication without claiming another lease.
+    for(const delay of [0,80,160,320,400,400,400,400]){
       if(delay)await delayFor(delay);
       if(ended)return null;
       const value=await readPointer(key,rev,()=>ended);
@@ -91,16 +91,20 @@ async function loadLatest(rev:string,version:string):Promise<Retained>{
   const pointerKey=`${FORMAT}:latest:${version}`;
   const previous=await readPointer(pointerKey,rev);
   if(previous){recent={version,value:previous};return previous;}
-  const owner=crypto.randomUUID(),lock=`${FORMAT}:build:${version}`;
+  const owner=crypto.randomUUID(),lock=`${FORMAT}:build:${version}`,claimedAt=Date.now();
   if(!await claim(lock,owner,20000)){
     const shared=await waitForPointer(pointerKey,rev);
     if(!shared)throw busy();
     recent={version,value:shared};return shared;
   }
+  const leaseCurrent=()=>{if(Date.now()>=claimedAt+20000)throw busy();};
   try{
+    leaseCurrent();
     const completed=await readPointer(pointerKey,rev);
+    leaseCurrent();
     if(completed){recent={version,value:completed};return completed;}
     const data=await catalog(),asOf=Date.now();
+    leaseCurrent();
     const storageExpiresAt=new Map(data.deals.map(d=>{
       if(!Number.isSafeInteger(d.validUntil))throw new Error("Catalog storage expiry metadata is unavailable");
       return [d.id,d.validUntil!] as const;
@@ -110,8 +114,11 @@ async function loadLatest(rev:string,version:string):Promise<Retained>{
     catch{throw new Error("The catalog snapshot could not be prepared");}
     const id=crypto.randomUUID();
     const encoded=await encodeSnapshot(prepared);
+    leaseCurrent();
     await putRecord(snapshotKey(id),"feed-snapshot",encoded,prepared.expiresAt);
+    leaseCurrent();
     await putRecord(pointerKey,"feed-pointer",{id,expiresAt:prepared.expiresAt},prepared.expiresAt);
+    leaseCurrent();
     const value={id,prepared};recent={version,value};
     return value;
   }finally{await release(lock,owner);}
