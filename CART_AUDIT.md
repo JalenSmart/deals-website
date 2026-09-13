@@ -43,3 +43,9 @@ Coupon projection preserves validated item/seller/variant/listing-offer identity
 Selected source snapshots reconcile synchronously before calculation and persist new accepted values across pages. A newer amount/identity cannot revert to an older retained one; complete accepted empty results remove absent selections, while partial pages preserve unseen selections until their original deadline. No reconciliation extends that deadline.
 
 Browser validation used synthetic local lists: 360px light and 320px dark previews, centered buttons at least 44px tall, no horizontal page overflow, exact $15.93 known subtotal with a separately unknown-price line, atomic invalid-ID rejection, cancel and persisted six-unit/three-line basket after reload. Full-catalog access, retailer account-cart import, automatic add-on recommendations and checkout-verified coupons remain unconnected.
+
+## V21 addition — extra-item comparison
+
+The shopper can now preview an item before adding it, compare both baskets using their independently best estimated single immediate coupon, and include separate shipping/tax/fee estimates. A $20 + $5 example with a supplied $10-off-$25 coupon correctly gives a conditional $15 item total; adding $8 shipping instead shows a $23 total, $3 more than the original. An unknown-price example remains unknown. All results are conditional; automatic catalog-wide add-on recommendations and confirmed checkout savings remain unavailable.
+
+Actual-model, worker and controller audits pass. Preview source requests preserve shared endpoint cooldowns and original source deadlines; explicit Add rechecks the current cart. Completed results and entered costs are invalidated by edits/new comparisons. Full details and 1,026-test validation are in ADDON_AUDIT_V21.md.

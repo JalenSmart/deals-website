@@ -143,3 +143,9 @@ The live V18 coupon path passed simultaneous requests, but a feed waiter still r
 - Next priorities: Walmart add-on cost comparison; structured reviewed local/editorial observations; working Lowe’s/Target and condition-specific source connections; persisted verified alerts once services are available. Keep any needed account/provider connection explicit.
 - Add per-target successful revisit age, queue/commit/feed timing and a reviewed comparable-offer coverage panel before claiming scan superiority or near-total coverage.
 - Detailed current comparison: COMPETITIVE_AUDIT_V20.md and COMPETITOR_SPEED_AUDIT.md. Goal remains active; accounts, notifications, local stock and universal coverage remain incomplete.
+
+## V21 Walmart extra-item comparison
+
+Implemented conditional single-item comparison with independent before/after coupon choice, full addition cost, optional scenario-specific shipping/tax/fees, exact preview-product matching and explicit current-basket Add. Unknown evidence remains unknown; future rewards are separate. Independent reviews fixed false baseline savings, preview races, retention/deadline gaps and stale worker results. All 1,026 tests and typecheck/build pass; 320/360px dark and 1440px light browser checks pass. Details: ADDON_AUDIT_V21.md.
+
+Automatic full-catalog candidate discovery, local SKU/store evidence, connected missing feeds, account preferences and real alerts remain active requirements. This is progress toward the overnight goal, not completion or measured universal coverage.

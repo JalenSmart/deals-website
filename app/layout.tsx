@@ -11,6 +11,7 @@ import "./walmart-cart-planner.css";
 import "./coupon-library.css";
 import "./price-history.css";
 import "./search-controls.css";
+import "./cart-addon-planner.css";
 
 export const metadata: Metadata = {
   title: "Price Deals — Find your next great deal",

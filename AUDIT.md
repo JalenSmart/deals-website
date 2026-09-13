@@ -124,3 +124,9 @@ V19 validation: 907 tests pass with no skips; TypeScript and production build pa
 ## V20 — competitor comparison, exact product search and reusable filters
 
 936 tests, typecheck and build pass. Root integrated independent tests for opaque identifier collisions, contradictory product URLs, retailer scoping, actual gzip search metadata roundtrip, filter hydration/popstate/history preservation, clean share URLs and numeric bounds. Main search parses supported product links locally; shared/retained pages never request the pasted URL. Source budgets and external collectors are unchanged. The cache representation is feed-v2. Browser verification and release evidence are recorded in data/v20-* files.
+
+## V21 — conditional Walmart add-on comparison
+
+Added single immediate-offer comparisons for a manual or saved-product preview; counts the original basket's existing discount and the full extra-item cost. Optional charges cannot treat blank as zero, and all six inputs reset when the comparison changes. Future Cash and unknown eligibility never become immediate savings. No retailer scans occur during calculation.
+
+Independent actual-module tests found and fixed unknown baseline identity overstating benefit, preview pagination loss, duplicate coupon IDs, out-of-order preview requests, clear/reset mismatches and completed worker results reviving after edits or failed recalculation. Root fixed sticky-summary overlap and mobile price/quantity alignment. All 1,026 tests pass without skips, typecheck/build pass, and 320/360px dark plus 1440px light browser checks show no horizontal overflow or browser errors. Synthetic local fixtures were cleared. See ADDON_AUDIT_V21.md for examples, evidence and limitations; publication evidence follows in data/v21-*.
