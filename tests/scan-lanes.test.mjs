@@ -5,6 +5,8 @@ import vm from 'node:vm';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {webcrypto} from 'node:crypto';
+import {collectorPublicStatus} from '../lib/public-collector.ts';
+import {publicImages} from '../lib/public-images.ts';
 const require=createRequire(process.env.PRICE_DEALS_TEST_DEPENDENCY_PACKAGE || new URL('../package.json',import.meta.url));
 const ts=require('typescript');
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -21,7 +23,7 @@ function harness(providers,{keepa=false,bestbuy=true}={}){
  const records=new Map(),locks=new Map(),claims=[],releases=[],budgets=[],writes=[],cleanups=[];
  const storage={config:()=>({SCANNER_TOKEN:'local-test-scanner-token-long',...(keepa?{KEEPA_API_KEY:'test-keepa-not-real'}:{}),...(bestbuy?{BESTBUY_API_KEY:'test-bestbuy-not-real'}:{})}),getRecord:async k=>records.get(k),putRecord:async(k,type,v)=>records.set(k,v),claim:async(k,owner,ms)=>{claims.push(k);if(locks.has(k))return false;locks.set(k,owner);return true;},release:async(k,owner)=>{releases.push(k);if(locks.get(k)===owner)locks.delete(k);},consumeLimit:async(...args)=>{budgets.push(args);return true;},writeDeals:async d=>writes.push(d),withdrawDeals:async()=>{},readWatchedDeals:async()=>[],listRecords:async()=>[],readDeals:async()=>[],storageName:()=> 'test',cleanup:async()=>cleanups.push(true)};
  class SourceError extends Error{}
- const scanner=compile('lib/scanner.ts',{'./scan-lanes':lanes,'./providers':{getProviders:()=>providers,validDeal:()=>true,SourceError,bestbuyRefresh:async()=>({deals:[],withdraw:[]})},'./storage':storage});
+ const scanner=compile('lib/scanner.ts',{'./scan-lanes':lanes,'./public-collector':{collectorPublicStatus},'./public-images':{publicImages},'./providers':{getProviders:()=>providers,validDeal:()=>true,SourceError,bestbuyRefresh:async()=>({deals:[],withdraw:[]})},'./storage':storage});
  return{...scanner,storage,records,claims,releases,locks,budgets,writes,cleanups,SourceError};
 }
 const provider=(id,run=async()=>[])=>({id,name:id,configured:true,intervalMs:30000,run});

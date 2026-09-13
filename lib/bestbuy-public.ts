@@ -43,6 +43,11 @@ export function parseBestBuyPublic(html:string,currentUrl=BEST_BUY_CLEARANCE){
   return {deals:[...deals.values()],next,priced};
 }
 type PublicCursor={kind:"public-v1";next:string|null;turn:number};
+export function validBestBuyPublicCursor(value:string):string|null{
+  try{const saved=JSON.parse(value);if(!saved||Object.keys(saved).sort().join(",")!=="kind,next,turn"||saved.kind!=="public-v1"||![0,1,2].includes(saved.turn)||!(saved.next===null||typeof saved.next==="string"&&pageUrl(saved.next)))return null;
+    return JSON.stringify({kind:"public-v1",next:saved.next===null?null:pageUrl(saved.next)!.href,turn:saved.turn});
+  }catch{return null;}
+}
 export async function bestbuyPublic(cursor?:string):Promise<CollectionBatch>{
   let state:PublicCursor={kind:"public-v1",next:null,turn:0};
   try{const saved=JSON.parse(cursor||"{}");if(saved.kind==="public-v1")state={kind:"public-v1",next:pageUrl(saved.next)?.href||null,turn:Number.isSafeInteger(saved.turn)&&saved.turn>=0?saved.turn%3:0};}catch{}

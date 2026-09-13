@@ -1,0 +1,32 @@
+$ErrorActionPreference = 'Stop'
+$collectorRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$collectorData = Join-Path $collectorRoot 'data'
+$collectorConfig = Join-Path $collectorData 'public-collector-config.dpapi'
+$collectorPidFile = Join-Path $collectorData 'public-collector-process.json'
+if (Test-Path -LiteralPath $collectorPidFile) {
+  $collectorSaved = Get-Content -LiteralPath $collectorPidFile -Raw | ConvertFrom-Json
+  $collectorExisting = Get-Process -Id $collectorSaved.processId -ErrorAction SilentlyContinue
+  if ($collectorExisting -and $collectorExisting.StartTime.ToUniversalTime().ToString('o') -eq $collectorSaved.startedAt) {
+    Write-Output 'Public collector is already running.'
+    exit 0
+  }
+}
+try {
+  $collectorEncrypted = Get-Content -LiteralPath $collectorConfig -Raw | ConvertTo-SecureString
+  $collectorBstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($collectorEncrypted)
+  try { $collectorSettings = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($collectorBstr) | ConvertFrom-Json }
+  finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($collectorBstr) }
+  foreach ($collectorKey in @('SCAN_BASE_URL','PUBLIC_COLLECTOR_TOKEN','SITES_API_TOKEN')) {
+    [Environment]::SetEnvironmentVariable($collectorKey, [string]$collectorSettings.$collectorKey, 'Process')
+  }
+  $collectorNode = (Get-Command node.exe).Source
+  $collectorProcess = Start-Process -FilePath $collectorNode -ArgumentList @('--import','tsx','scripts/public-collector.mjs') -WorkingDirectory $collectorRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $collectorData 'public-collector.log') -RedirectStandardError (Join-Path $collectorData 'public-collector.error.log')
+  @{processId=$collectorProcess.Id;startedAt=$collectorProcess.StartTime.ToUniversalTime().ToString('o')} | ConvertTo-Json | Set-Content -LiteralPath $collectorPidFile
+  Write-Output ('Public collector started: process ' + $collectorProcess.Id)
+} catch {
+  Write-Output 'Public collector could not start. Check the protected local configuration.'
+  exit 1
+} finally {
+  foreach ($collectorKey in @('SCAN_BASE_URL','PUBLIC_COLLECTOR_TOKEN','SITES_API_TOKEN')) { [Environment]::SetEnvironmentVariable($collectorKey,$null,'Process') }
+  $collectorSettings=$null
+}

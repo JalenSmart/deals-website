@@ -12,10 +12,11 @@
     "start": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js dev --config dist/server/wrangler.json --local --persist-to .wrangler/state --ip 127.0.0.1 --inspector-port 0",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
-    "test": "node --import tsx --test tests/core.test.ts tests/sqlite.test.ts tests/expansion.test.ts tests/amazon.test.ts tests/bestbuy-public.test.ts tests/bestbuy-images.test.mjs tests/scan-lanes.test.mjs tests/scheduled-scanner.test.mjs tests/account.test.mjs",
+    "test": "node --import tsx --test tests/core.test.ts tests/sqlite.test.ts tests/expansion.test.ts tests/amazon.test.ts tests/bestbuy-public.test.ts tests/bestbuy-images.test.mjs tests/scan-lanes.test.mjs tests/scheduled-scanner.test.mjs tests/account.test.mjs tests/public-collector.test.ts tests/public-collector-atomic.test.mjs tests/public-collector-client.test.mjs",
     "test:smoke": "node tests/local-smoke.mjs",
     "scan": "node --env-file=.dev.vars scripts/scanner.mjs",
     "scan:browser": "node --env-file=.dev.vars scripts/browser-collector.mjs",
+    "scan:public": "node --import tsx --env-file=.env.collector.local scripts/public-collector.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

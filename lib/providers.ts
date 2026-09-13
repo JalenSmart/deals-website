@@ -6,6 +6,7 @@ import {discoverPromotions} from "./coupons";
 import {additionalProviders} from "./retailers";
 import {amazonPublic} from "./amazon-public";
 import {bestbuyPublic} from "./bestbuy-public";
+import {externallyCollected} from "./public-collector";
 export {parseAmazon,amazonPublic} from "./amazon-public";
 export async function steam(): Promise<Deal[]> {
   const data = await (await request("https://store.steampowered.com/api/featuredcategories?cc=us&l=en")).json() as { specials: { items: any[] } };
@@ -118,7 +119,7 @@ export function parseUlta(html:string):Deal[]{
 export async function ulta(){return parseUlta(await(await request("https://www.ulta.com/promotion/sale")).text());}
 export type CollectionBatch={deals:Deal[];withdraw?:string[];snapshot?:boolean;cursor?:string;message?:string;intervalMs?:number};
 export type Provider = { id: string; name: string; intervalMs: number; ttlMs?:number; run: (cursor?:string) => Promise<Deal[]|CollectionBatch>; configured: boolean; setup?: string; external?:boolean; };
-export function getProviders(config: Record<string,string|undefined> = {}): Provider[] { return [
+export function getProviders(config: Record<string,string|undefined> = {}): Provider[] { const result:Provider[]=[
   ...additionalProviders(),
   { id: "steam", name: "Steam", intervalMs:300000, run: steam, configured:true },
   { id: "cheapshark", name: "CheapShark stores", intervalMs:600000, run: cheapshark, configured:true },
@@ -130,7 +131,7 @@ export function getProviders(config: Record<string,string|undefined> = {}): Prov
   { id:"ulta", name:"Ulta Beauty", intervalMs:180000, run:ulta, configured:true },
   { id:"bestbuy", name:config.BESTBUY_API_KEY?"Best Buy · Catalog API":"Best Buy · Public clearance", intervalMs:config.BESTBUY_API_KEY?30000:60000, ttlMs:config.BESTBUY_API_KEY?3600000:10800000, run:cursor=>config.BESTBUY_API_KEY?bestbuy(config.BESTBUY_API_KEY,cursor):bestbuyPublic(cursor), configured:true },
   {id:"carters",name:"Carter’s",intervalMs:30000,run:async()=>[],configured:false,external:true,setup:"Browser collector connection required"},
-]; }
+];return result.map(p=>({...p,external:p.external||externallyCollected(p.id,config)})); }
 export const providers = getProviders().filter(p=>p.configured);
 export async function collectAll() {
   const settled = await Promise.all(providers.map(async p => {

@@ -1,0 +1,27 @@
+# Coordinated public collector
+
+Best Buy public clearance is the first supported external source. `EXTERNAL_COLLECTOR_SOURCES=bestbuy` transfers that source to the external collector; a configured Best Buy API key keeps API collection hosted. This expands deployment options, not request allowance. No proxy/location rotation or duplicate source workers are used.
+
+`/api/public-collector` requires its own `PUBLIC_COLLECTOR_TOKEN`. A claimant acquires `scanner:bestbuy`, honors shared next-check/backoff, and receives a 90-second one-use lease and bounded public cursor. Each run requests one source page, revisiting the head every third iteration while advancing depth. Server timing sets a 60-second minimum interval and a 3-hour observation TTL. Source 403/429 pauses for at least 30 minutes; longer Retry-After values prevail.
+
+The server validates the entire batch before writing: exact source/SKU/store destinations, bounded fields, fresh post-claim observations, permitted pagination, no snapshot deletions. Deals, source status, revision, private receipt and lock release commit atomically. Database-time fencing rejects expired/replaced jobs and late failure writes. Lost publish acknowledgements may be retried with identical bytes; the client never follows an uncertain publish with a failure write.
+
+Run `npm run scan:public` with private `.env.collector.local` values `SCAN_BASE_URL`, `PUBLIC_COLLECTOR_TOKEN`, and for this private Site, `SITES_API_TOKEN`. Never commit them. The Windows launcher `scripts/start-public-collector.ps1` instead reads current-Windows-account DPAPI-encrypted `data/public-collector-config.dpapi` prepared by the operator. It starts hidden Node, records PID/start time, and writes token-free logs to ignored `data/`. The PC must remain awake and Site access must remain valid. No boot task or hosting purchase is performed. Stop only the recorded, verified process identity.
+
+`IMAGE_SOURCE_PERMISSIONS` defaults empty. Public responses strip product images and fallbacks unless a source's reuse rights are established and it is explicitly listed. Category artwork is original UI iconography, not a product representation or store logo.
+
+Supabase migration `20260913041058_public_collector_completion.sql` adds matching service-role-only guarded initialization/completion RPCs. It was CLI-created and validated with 149 PGlite checks against the existing base migration. It has not been applied remotely; active hosting uses D1.
+
+Validation: 172 normal tests, including 17 atomic SQLite and 38 client transport cases. Eleven local HTTP assertions exercise real D1 claim/publication/replay with saved markup. Fixtures were submitted only locally. Independent review found no blocker in the scoped D1 path. Production ingestion requires a separate real observation check after deployment.
+
+## Commercial-access findings
+
+The owner chose continued broad deal-data collection after being informed of access uncertainty. This does not establish retailer permission. Walmart's general terms restrict systematic collection without written consent. Its default affiliate terms also prohibit price tracking/alerts and require approval for browser extensions. Default affiliate enrollment alone does not approve this tracker; agreements must match actual data, image and product use.
+
+- [Walmart general terms](https://www.walmart.com/help/article/walmart-com-terms-of-use/3b75080af40340d6bbd596f116fae5a0/)
+- [Walmart affiliate terms](https://affiliates.walmart.com/terms)
+- [Best Buy general terms](https://www.bestbuy.com/site/help-topics/terms-and-conditions/pcmcat204400050067.c?id=pcmcat204400050067)
+- [Best Buy API terms and branding](https://developer.bestbuy.com/legal): separate data license and prescribed branding. Plain names may identify stores; the live API requires supplied attribution/logo under those terms or a waiver.
+- [FTC guidance](https://www.ftc.gov/business-guidance/resources/ftcs-endorsement-guides-what-people-are-asking): commission disclosures should be clear and close to links. Feed and detail views now include plain disclosures.
+
+These findings are not legal clearance or a guarantee against complaints. Further review should cover each source's license, affiliate agreement, privacy/account processing and location handling before broader commercial launch.

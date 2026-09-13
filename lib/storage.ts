@@ -1,6 +1,9 @@
 import { env } from "cloudflare:workers";
 import {retailCategory} from "./retailer-core";
 import type { Deal } from "./catalog";
+import {buildPublicCollectorCompletion,publicCollectorCompletionWon,DB_NOW_SQL} from "./public-collector-atomic.mjs";
+import {publicLeaseKey,type PublicLease} from "./public-collector";
+import type {ScanStatus} from "./scanner";
 export function config(): Record<string,string|undefined> { return { ...process.env, ...env } as unknown as Record<string,string|undefined>; }
 function db() { const binding = (env as unknown as {DB?: D1Database}).DB; if (!binding) throw new Error("Persistent storage is not connected"); return binding; }
 function supabase() { const c=config(); return c.SUPABASE_URL && c.SUPABASE_SERVICE_ROLE_KEY ? {url:c.SUPABASE_URL.replace(/\/$/,""), key:c.SUPABASE_SERVICE_ROLE_KEY} : null; }
@@ -45,6 +48,23 @@ export async function claim(name:string,owner:string,ttl=60000):Promise<boolean>
 export async function release(name:string,owner:string) {
   if(supabase()){await rpc("pd_release",{p_name:name,p_owner:owner});return;}
   await db().prepare("DELETE FROM price_locks WHERE name=? AND owner=?").bind(name,owner).run();
+}
+export async function beginPublicCollector(active:PublicLease,expiresAt:number):Promise<boolean>{
+  if(supabase())return rpc<boolean>("pd_begin_public_collector",{p_source:active.source,p_lease:active.lease,p_value:JSON.stringify(active),p_expires:expiresAt});
+  const result=await db().prepare(`INSERT INTO price_records(key,kind,value,updated_at,expires_at)
+SELECT ?,'private',?,${DB_NOW_SQL},MIN(?,l.until) FROM price_locks l
+WHERE l.name=? AND l.owner=? AND l.until>${DB_NOW_SQL} AND ?>${DB_NOW_SQL}
+ON CONFLICT(key) DO UPDATE SET kind=excluded.kind,value=excluded.value,updated_at=excluded.updated_at,expires_at=excluded.expires_at`).bind(publicLeaseKey(active.source),JSON.stringify(active),expiresAt,`scanner:${active.source}`,active.lease,expiresAt).run();
+  return result.meta.changes===1;
+}
+export async function completePublicCollector(input:{source:string;lease:string;now:number;ttlMs:number;deals:Deal[];withdrawIds:string[];status:ScanStatus;revision:string}):Promise<boolean>{
+  const {statements,completionIndex}=buildPublicCollectorCompletion(input);
+  if(supabase()){
+    const rows=input.deals.map(d=>({id:d.id,data:JSON.stringify(d),first_seen:d.firstSeen,last_seen:new Date(input.now).toISOString(),expires_at:Math.min(input.now+input.ttlMs,Date.parse(d.lastChecked)+input.ttlMs,d.endsAt?Date.parse(d.endsAt):Infinity)}));
+    return rpc<boolean>("pd_complete_public_collector",{p_source:input.source,p_lease:input.lease,p_rows:rows,p_withdraw_ids:input.withdrawIds,p_status:input.status,p_revision:input.revision});
+  }
+  const results=await db().batch(statements.map(({sql,params})=>db().prepare(sql).bind(...params)));
+  return publicCollectorCompletionWon(results,completionIndex);
 }
 export async function consumeLimit(key:string,max:number,windowMs:number):Promise<boolean> {
   const now=Date.now();

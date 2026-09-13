@@ -1,5 +1,7 @@
 # Price Deals
 
+September 13 update: a separate Best Buy public collector now shares the hosted source lease, cursor and cooldown, with atomic publication and replay protection. Product photos and fallbacks are hidden by default until reuse rights are established; original category artwork is used instead. Mobile navigation, touch targets, card typography and image-free highlights were audited and improved. [Collector setup, validation and access findings](PUBLIC_COLLECTOR.md). Account personalization, a Walmart planning cart and a structured coupon catalog are the next active requirements in GOAL.md.
+
 A dark-first deal explorer with real product ingestion, coupon estimates, price-aware filters, durable discovery times, store/category navigation, and alert setup. Light mode, keyboard-accessible dialogs, reduced-motion support and mobile layouts are included.
 
 ## Run locally

@@ -2,6 +2,8 @@ import { fastSource, type ScanLane } from "./scan-lanes";
 import { getProviders, validDeal, SourceError, bestbuyRefresh } from "./providers";
 import { claim, release, config, getRecord, putRecord, writeDeals, listRecords, readDeals, storageName, cleanup, withdrawDeals, consumeLimit, readWatchedDeals } from "./storage";
 import type { Catalog, SourceStatus } from "./catalog";
+import {collectorPublicStatus} from "./public-collector";
+import {publicImages} from "./public-images";
 export type ScanStatus = SourceStatus & {nextCheck:number; failures:number; lastSuccess?:string; cursor?:string; scopeIds?:string[];};
 export async function revision(){return (await getRecord<{value:string}>("catalog:revision"))?.value||"initial";}
 export async function changed(){await putRecord("catalog:revision","system",{value:crypto.randomUUID()});}
@@ -61,11 +63,14 @@ export async function scan(lane:ScanLane="all") {
   return {sources:results.map(({scopeIds,cursor,...s})=>s),nextCheck:Math.max(Date.now(),Math.min(remainingNext,Date.now()+30000,...scheduled.map(s=>s.nextCheck)))};
 }
 export async function catalog():Promise<Catalog> {
-  const [deals,sources,heartbeat]=await Promise.all([readDeals(),listRecords<ScanStatus>("source"),getRecord<{at:string}>("scanner:heartbeat")]);
-  const ordered=getProviders(config()).map(p=>{
+  const [storedDeals,sources,heartbeat]=await Promise.all([readDeals(),listRecords<ScanStatus>("source"),getRecord<{at:string}>("scanner:heartbeat")]);
+  const settings=config(),imagesAllowed=new Set((settings.IMAGE_SOURCE_PERMISSIONS||"").split(",").map(s=>s.trim()));
+  const deals=storedDeals.map(d=>publicImages(d,imagesAllowed));
+  const ordered=getProviders(settings).map(p=>{
     const s=sources.find(s=>s.id===p.id);
+    if(!p.configured&&!p.external)return {id:p.id,name:p.name,state:"needs-key",count:0,checkedAt:null,message:p.setup||"Connection required"} as SourceStatus;
     if(!s)return {id:p.id,name:p.name,state:p.configured?"pending":"needs-key",count:0,checkedAt:null,message:p.configured?"Waiting for first scan":p.setup||"Connection required"} as SourceStatus;
-    const {scopeIds,cursor,...publicStatus}=s;return {...publicStatus,name:p.name,count:deals.filter(d=>d.source===p.id).length};
+    const {scopeIds,cursor,...publicStatus}=s;return collectorPublicStatus({...publicStatus,name:p.name,count:deals.filter(d=>d.source===p.id).length},!!p.external,Date.now());
   });
   const checked=sources.map(s=>s.lastSuccess|| (s.state==="live"?s.checkedAt:null)).filter(Boolean).sort();
   return {deals,sources:ordered,updatedAt:checked.at(-1)||"",storage:storageName(),scanning:!!heartbeat&&Date.now()-Date.parse(heartbeat.at)<120000};

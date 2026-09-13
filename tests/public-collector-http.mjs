@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {parseBestBuyPublic} from '../lib/bestbuy-public.ts';
+const base='http://localhost:5173';
+const post=(body,token=process.env.PUBLIC_COLLECTOR_TOKEN)=>fetch(base+'/api/public-collector',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:typeof body==='string'?body:JSON.stringify(body)});
+assert.equal((await post({action:'claim',source:'bestbuy'},'bad')).status,401);
+assert.equal((await post('{broken')).status,400);
+assert.equal((await post({action:'claim',source:'amazon'})).status,400);
+const claimed=await (await post({action:'claim',source:'bestbuy'})).json();assert.equal(claimed.claimed,true);assert.equal(claimed.mode,'public-v1');
+assert.equal((await (await post({action:'claim',source:'bestbuy'})).json()).claimed,false);
+const {deals,next}=parseBestBuyPublic(readFileSync(new URL('./fixtures/bestbuy-clearance.html',import.meta.url),'utf8'));
+const payload={action:'publish',source:'bestbuy',lease:claimed.lease,batch:{deals,snapshot:false,cursor:JSON.stringify({kind:'public-v1',next,turn:1})}};
+assert.equal((await post({...payload,batch:{...payload.batch,snapshot:true}})).status,400);
+const result=await post(payload);assert.equal(result.status,200);assert.equal((await result.json()).ok,true);
+const replay=await (await post(payload)).json();assert.equal(replay.alreadyCompleted,true);
+assert.equal((await post({action:'fail',source:'bestbuy',lease:claimed.lease,error:{message:'late',retryAfterMs:0}})).status,409);
+const waiting=await (await post({action:'claim',source:'bestbuy'})).json();assert.equal(waiting.claimed,false);assert(waiting.nextCheck>Date.now());
+console.log(JSON.stringify({checks:11,publishedFixtureRows:deals.length,environment:'local only',result:'passed'}));
