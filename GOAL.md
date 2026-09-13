@@ -19,6 +19,8 @@ Build in C:\Users\Jonat\OneDrive\Desktop\Deals Website.
 
 ## Current state
 
+Worth a closer look: up to 24 varied picks, chronological browsing, automatic rightward navigation every five seconds, hover pause, explicit play/pause, previous/next controls, native horizontal touch scrolling, reduced-motion support and persistent keyboard pause. Preserve browsing position across refreshed data and pause while a dialog is open.
+
 September 13 expansion: all advertised Amazon categories and paginated grids; 31 UI categories with searchable navigation and Other; independent fast/heavy scanner lanes sharing source budgets. Record restock tracking separately from discount discovery: permanent watched SKUs, explicit stock transitions, and measured detection/delivery latency are required for future Pokémon-style restock alerts. No geographic rotation to evade a retailer's shared allowance. Technical findings and current limits are in AMAZON_COVERAGE.md.
 
 Latest expansion: add Walmart, Lowe's, Home Depot, IKEA, Sam's Club, Micro Center and other verified major retailers; maintain explicit connection and location/membership conditions. Improve image quality with verified larger original assets, fallback chains and uncropped gaming artwork. Evaluate the requested Higgsfield integration; installation returned an authenticated Runway connection, so Higgsfield itself remains unconfirmed.

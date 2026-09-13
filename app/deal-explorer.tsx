@@ -7,6 +7,7 @@ import NearbyStores,{type Area} from "./nearby-stores";
 import StoreDirectory from "./store-directory";
 import AlertSetup from "./alert-setup";
 import Modal from "./modal";
+import SpotlightCarousel from "./spotlight-carousel";
 import CouponBreakdown from "./coupon-breakdown";
 import {useDealTools} from "./use-deal-tools";
 import {imageCandidates} from "../lib/images";
@@ -85,7 +86,13 @@ export default function DealExplorer() {
     (!minDiscount || (priced.get(d.id)!.discount ?? 0) >= minDiscount) &&
     `${d.title} ${d.retailer}`.toLowerCase().includes(query.toLowerCase())
   ).sort((a, b) => sort === "newest" ? Date.parse(b.priceChangedAt || b.firstSeen) - Date.parse(a.priceChangedAt || a.firstSeen) : sort === "discount" ? (priced.get(b.id)!.discount ?? -1) - (priced.get(a.id)!.discount ?? -1) : sort === "price" ? priced.get(a.id)!.price - priced.get(b.id)!.price : sort === "savings" ? saving(priced.get(b.id)!) - saving(priced.get(a.id)!) : rank(priced.get(b.id)!) - rank(priced.get(a.id)!)), [catalog, category, retailer, condition, maxPrice, minDiscount, query, sort, priced]);
-  const highlights = useMemo(() => [...results].filter(d => d.price > 0 && d.originalPrice && d.image).sort((a,b) => saving(b) - saving(a)).slice(0, 3), [results]);
+  const highlights = useMemo(() => {
+    const candidates=[...results].filter(d=>d.price>0&&d.originalPrice&&d.image).sort((a,b)=>saving(b)-saving(a));
+    const counts=new Map<string,number>(),picks:Deal[]=[];
+    for(const deal of candidates){const count=counts.get(deal.category)||0;if(count>=2)continue;picks.push(deal);counts.set(deal.category,count+1);if(picks.length===24)break;}
+    if(picks.length<24){const ids=new Set(picks.map(d=>d.id));for(const deal of candidates){if(!ids.has(deal.id))picks.push(deal);if(picks.length===24)break;}}
+    return picks.sort((a,b)=>Date.parse(a.priceChangedAt||a.firstSeen)-Date.parse(b.priceChangedAt||b.firstSeen)||a.id.localeCompare(b.id));
+  }, [results]);
   const activeSources = catalog.sources.filter(s => s.state === "live").length;
   const showHighlights = category === "all" && !query && retailer === "all" && sort === "best";
   const categoryName = categories.find(c => c.id === category)?.name || "All deals";
@@ -129,9 +136,7 @@ export default function DealExplorer() {
         {error && <div className="notice error" role="alert">{error}<button onClick={() => refresh()}>Try again</button></div>}
         {loading && <div className="loading-panel" role="status"><RefreshCw className="spin" size={23}/><div><strong>Finding the good stuff</strong><p>Checking the latest prices across your stores…</p></div></div>}
 
-        {!loading && showHighlights && highlights.length > 0 && <section className="spotlight-section" aria-label="Biggest savings"><div className="section-heading"><h2><Flame size={20}/> Worth a closer look</h2><span>Big savings, picked from the feed</span></div><div className="spotlight-grid">
-          {highlights.map((d, i) => <button key={d.id} className={`spotlight spotlight-${i}`} onClick={() => setSelected(d)}><div className="spotlight-copy"><span className="spotlight-label">{i === 0 ? <><Zap size={14} fill="currentColor"/> BIGGEST SAVING</> : <>{d.retailer}<ArrowUpRight size={14}/></>}</span><h3>{d.title}</h3><div className="spotlight-price"><strong>{money(d.price)}</strong><del>{money(d.originalPrice!)}</del></div><span className="spotlight-saving">Save {money(saving(d))} <ArrowRight size={15}/></span></div><div className="spotlight-image"><ProductImage deal={d}/></div>{d.discount !== null && <span className="spotlight-discount">−{d.discount}%</span>}</button>)}
-        </div></section>}
+        {!loading && showHighlights && highlights.length > 0 && <SpotlightCarousel deals={highlights} onSelect={setSelected} renderImage={d=><ProductImage deal={d}/>} blocked={!!selected||sourcesOpen||storesOpen||areaOpen||accountOpen||alertsOpen||sidebarOpen}/>}
 
         <section className="deal-feed" aria-label="Deal results" aria-busy={loading}>
           <div className="feed-heading"><div className="feed-tabs"><button aria-pressed={sort !== "newest"} className={sort !== "newest" ? "selected" : ""} onClick={() => setSort("best")}><TrendingDown size={18}/>{category === "all" ? "The deal feed" : categoryName}</button><button aria-pressed={sort === "newest"} className={sort === "newest" ? "selected" : ""} onClick={() => setSort("newest")}><Sparkles size={17}/>Just landed</button></div><span className="feed-updated"><RefreshCw size={12}/> {catalog.updatedAt ? `Prices checked ${relative(catalog.updatedAt, now).toLowerCase()}` : "Waiting for prices"}</span></div>
