@@ -67,6 +67,22 @@ test('poll and repeated load-more coalesce while one load operation owns the cha
   next.resolve(response(page('a',['b'],24,null)));await more;assert.equal(feed.getState().loadedPages,2);
 });
 
+test('a load-more click during refresh is queued once and consumes the new snapshot cursor',async()=>{
+  const update=deferred<Response>(),{feed,calls}=setup([response(page('a',['a'],0,'old-next')),update.promise,response(page('b',['b2'],24,null))]);
+  await feed.setQuery(query);const poll=feed.refresh(),more=feed.loadMore();
+  assert.notEqual(more,poll);assert.equal(feed.loadMore(),more);assert.equal(feed.getState().loadingMore,true);
+  update.resolve(response(page('b',['b1'],0,'new-next')));await more;
+  assert.equal(calls.length,3);assert.equal(new URL(calls[2].url,'https://example.test').searchParams.get('cursor'),'new-next');
+  assert.deepEqual(feed.getState().results.map(d=>d.id),['b1','b2']);assert.equal(feed.getState().loadedPages,2);
+});
+
+test('changing filters cancels a queued load-more intent belonging to the old query',async()=>{
+  const update=deferred<Response>(),{feed,calls}=setup([response(page('a',['a'],0,'old-next')),update.promise,response(page('c',['c'],0,'c-next'))]);
+  await feed.setQuery(query);void feed.refresh();const more=feed.loadMore();
+  await feed.setQuery({...query,query:'new'});update.resolve(response(page('b',['b'],0,'b-next')));await more;
+  assert.equal(calls.length,3);assert.deepEqual(feed.getState().results.map(d=>d.id),['c']);assert.equal(feed.getState().loadedPages,1);
+});
+
 test('refresh rebuilds all previously loaded pages in a buffer and swaps atomically',async()=>{
   const last=deferred<Response>(),{feed}=setup([response(page('a',['a1'],0,'a2')),response(page('a',['a2'],24)),response(page('b',['b1'],0,'b2')),last.promise]);
   await feed.setQuery(query);await feed.loadMore();const prior=feed.getState().data;

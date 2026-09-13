@@ -14,7 +14,7 @@ The competitive comparison in COMPETITIVE_AUDIT.md identified navigation, freshn
 
 ## Verification
 
-278 automated tests passed; strict TypeScript and production build passed. New tests cover 10,000-row query parity, full traversal under revision changes, stale response races, bounded resets, coupon transitions, malformed cursors, compressed-size/decompression limits and a reproduced concurrent rebuild race.
+280 automated tests passed; strict TypeScript and production build passed. New tests cover 10,000-row query parity, full traversal under revision changes, stale response races, bounded resets, coupon transitions, malformed cursors, compressed-size/decompression limits and a reproduced concurrent rebuild race.
 
 Real local data measurements (UTF-8 JSON body bytes, before HTTP compression):
 
@@ -33,6 +33,12 @@ D1 remains active. The CLI-created Supabase migration 20260913051101_feed_storag
 
 The codec passed nine additional local workerd checks. Encoded snapshots are limited to 1.8 MB and decoded JSON to 24 MB; oversized catalogs fail explicitly instead of silently dropping offers. Further growth requires partitioned preparation or direct indexed search. This release reduces delivery payloads; it does not establish any percentage of all retail deals found, independently verified local stock, or competitor discovery speed.
 
+## Production verification and follow-up
+
+Version 10 deployed successfully at 05:34:15 UTC. At 05:34:56 UTC the production API returned 8,020 current offers: the legacy response was 7,255,652 UTF-8 bytes and the initial paged response was 37,209 bytes, a 99.49% reduction before HTTP compression. Continuation returned 24 rows from the same snapshot with no duplicate first-page IDs; off-page exact lookup returned the matching Amazon item. Best Buy reported 103 current offers and last success at 05:34:06 UTC. Public product-image fields remained empty as configured.
+
+The live browser confirmed global counts and exact shared details, and caught a manual load-more click overlapping automatic refresh. The follow-up queues one click after the active refresh and uses the resulting snapshot cursor, cancels that intent on filter changes, and keeps the button available during background refresh. Two regression tests cover the overlap and query-change cases. A single browser click then loaded 48 distinct cards locally.
+
 ## Remaining work
 
-Walmart cart/coupon integration, account preference ranking, additional verified source adapters and alert delivery remain separately tracked in GOAL.md. Production body-size measurement and live API checks follow deployment; local figures above must not be presented as production measurements.
+Walmart cart/coupon integration, account preference ranking, additional verified source adapters and alert delivery remain separately tracked in GOAL.md. Coverage and discovery-speed claims require separate source-level measurements; the body-size figures establish delivery efficiency only.

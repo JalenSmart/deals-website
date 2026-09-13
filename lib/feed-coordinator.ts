@@ -8,7 +8,7 @@ export type FeedState = {
 };
 export type FeedTransport = (input:string, init:RequestInit)=>Promise<Response>;
 type CachedPage = {body:FeedPage;etag:string|null;cursor:string|null};
-type Operation = {generation:number;controller:AbortController;promise:Promise<void>};
+type Operation = {generation:number;controller:AbortController;promise:Promise<void>;kind:'refresh'|'more'};
 type Options = {fetch?:FeedTransport;pageSize?:number;timeoutMs?:number;maxResponseBytes?:number;now?:()=>number};
 const initialState=():FeedState=>({query:null,queryKey:'',data:null,results:[],pending:false,loading:false,refreshing:false,loadingMore:false,error:null,loadedPages:0,desiredPages:1});
 class ResetRequired extends Error {}
@@ -42,6 +42,7 @@ export class FeedCoordinator {
   private listeners=new Set<()=>void>();
   private generation=0;
   private active:Operation|null=null;
+  private queuedMore:Promise<void>|null=null;
   private transport:FeedTransport;
   private now:()=>number;
   readonly pageSize:number;
@@ -64,7 +65,7 @@ export class FeedCoordinator {
   private owns(op:Operation){return this.active===op&&this.generation===op.generation&&!op.controller.signal.aborted;}
 
   /** Also safe during React Strict Mode's effect cleanup/restart. */
-  cancel=()=>{this.generation++;const old=this.active;this.active=null;old?.controller.abort();this.emit({pending:false,loading:false,refreshing:false,loadingMore:false});};
+  cancel=()=>{this.generation++;const old=this.active;this.active=null;this.queuedMore=null;old?.controller.abort();this.emit({pending:false,loading:false,refreshing:false,loadingMore:false});};
 
   setQuery=(query:FeedQuery):Promise<void>=>{
     const copy={...query},key=feedQueryKey(copy,this.pageSize);
@@ -76,14 +77,23 @@ export class FeedCoordinator {
 
   refresh=():Promise<void>=>this.active?.promise??(this.state.query?this.start('refresh',Math.max(1,this.pages.length)):Promise.resolve());
   loadMore=():Promise<void>=>{
-    if(this.active)return this.active.promise;
+    if(this.queuedMore)return this.queuedMore;
+    if(this.active){
+      if(this.active.kind==='more')return this.active.promise;
+      const generation=this.generation;
+      const queued=this.active.promise.then(()=>{
+        if(this.queuedMore===queued)this.queuedMore=null;
+        if(this.generation===generation)return this.loadMore();
+      }).finally(()=>{if(this.queuedMore===queued)this.queuedMore=null;});
+      this.queuedMore=queued;this.emit({loadingMore:true});return queued;
+    }
     if(!this.state.query||!this.pages.length||!this.pages.at(-1)!.body.nextCursor)return Promise.resolve();
     return this.start('more',this.pages.length+1);
   };
 
   private start(kind:'refresh'|'more',desired:number):Promise<void> {
     if(this.active)return this.active.promise;
-    const op:Operation={generation:this.generation,controller:new AbortController(),promise:Promise.resolve()};
+    const op:Operation={generation:this.generation,controller:new AbortController(),promise:Promise.resolve(),kind};
     this.active=op;
     this.emit({error:null,pending:true,loading:!this.state.data,refreshing:kind==='refresh'&&!!this.state.data,loadingMore:kind==='more',desiredPages:desired});
     op.promise=this.run(op,kind,desired).catch(error=>{
