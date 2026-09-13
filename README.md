@@ -98,3 +98,16 @@ Shopping links go through /out/[id] and validate stored retailer destinations. A
 - [CheapShark API](https://apidocs.cheapshark.com/) and [GamerPower API](https://www.gamerpower.com/api-read)
 
 See AUDIT.md for verified behavior, fixes and remaining connection limits. GOAL.md records the accepted product scope.
+# Expanded catalog, location and accounts
+
+The current update includes original-image upgrades for Amazon, Steam/CheapShark, IKEA, Old Navy and REI, with fallbacks; Woot, Walmart, Home Depot, IKEA, Sam’s Club and Costco discovery; REI pagination with explicit source status; a searchable store directory and count; and opt-in approximate GPS or ZIP/city lookup for mapped businesses, including food, shoes and beauty. Nearby national-chain online offers are explicitly separate from confirmed local prices or inventory.
+
+Date-only IKEA/Costco promotions expire at the end of the advertised day using America/New_York as the application calendar policy. The source date is displayed; the code does not claim that retailers supplied an exact time zone. Card-specific dates override campaign dates.
+
+The Cloudflare account now runs `price-deals-scanner`: minute triggers, bounded within-minute scan calls, source leases and upstream retry handling. Both access tokens are secret bindings. Scheduled production calls were verified with HTTP 200. The website remains owner-private.
+
+Accounts use server-side Supabase email OTP, encrypted challenges, HTTPOnly cookies, verified users, profiles with RLS, username/store preferences and an optional unverified phone. Apply `supabase/migrations/202609130002_accounts.sql`, configure `SUPABASE_URL`, a publishable/anon key, `ACCOUNTS_ENABLED=true`, the production `APP_ORIGIN`, and the email template containing `{{ .Token }}`. Enable Supabase CAPTCHA and proper email delivery before a public launch. Native Supabase MCP login succeeded, but remote project/schema/configuration has not been applied in the current tool session. The UI accurately shows setup unavailable until configured. Do not set the service-role key unless the catalog migration has been applied; that key switches catalog storage from D1 to Supabase.
+
+Alert validation requires a complete verified account; email must match that account, SMS requires a verified profile phone, and Discord URLs are strictly restricted. Delivery remains disconnected by the accepted base-setup scope. No messages or production accounts were created during testing.
+
+Validation: 65 automated tests and 12 local HTTP checks passed. The global 2,500-newest cutoff was removed, including an explicit regression case that retains an older Amazon offer after 2,501 newer Woot offers. Supabase catalog reads page through PostgREST ranges. The client currently downloads the active catalog; large future catalogs should move filtering/pagination to a query endpoint before substantial traffic.

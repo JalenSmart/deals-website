@@ -6,7 +6,10 @@ const conditional=await fetch(`${base}/api/deals`,{headers:{"If-None-Match":r.he
 assert.equal((await fetch(`${base}/api/scan`,{method:"POST"})).status,401);
 assert.equal((await fetch(`${base}/api/collectors`,{method:"POST"})).status,401);
 assert.equal((await fetch(`${base}/api/alerts/preview`,{method:"POST",headers:{Origin:"https://evil.test","Content-Type":"application/json"},body:"{}"})).status,403);
-assert.equal((await fetch(`${base}/api/alerts/preview`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({channel:"email",destination:"preview@example.com",categories:["electronics"],minDiscount:20,maxPrice:null,consent:true,website:""})})).status,200);
+assert.ok([401,503].includes((await fetch(`${base}/api/alerts/preview`,{method:"POST",headers:{Origin:base,"Content-Type":"application/json"},body:JSON.stringify({channel:"email",destination:"preview@example.com",categories:["electronics"],minDiscount:20,maxPrice:null,consent:true,website:""})})).status));
 assert.equal((await fetch(`${base}/out/does-not-exist`,{redirect:"manual"})).status,404);
 const sample=catalog.deals.find(d=>d.source==="newegg");assert.ok(sample);const redirect=await fetch(`${base}/out/${encodeURIComponent(sample.id)}`,{redirect:"manual"});assert.equal(redirect.status,302);assert.ok(redirect.headers.get("location").startsWith("https://www.newegg.com/"));
-console.log(JSON.stringify({checks:9,deals:catalog.deals.length,sources:catalog.sources.map(s=>({id:s.id,state:s.state,count:s.count})),etagRevalidation:"304",redirect:"302",alerts:"preview only"},null,2));
+const lookup=await fetch(`${base}/api/location`,{method:"POST",headers:{Origin:base,"Content-Type":"application/json"},body:JSON.stringify({action:"zip",zip:"10001"})});assert.equal(lookup.status,200);assert.equal((await lookup.json()).locations[0].zip,"10001");
+assert.equal((await fetch(`${base}/api/location`,{method:"POST",headers:{Origin:base,"Content-Type":"application/json"},body:JSON.stringify({action:"nearby",lat:91,lon:0,radiusMeters:3000,category:"all"})})).status,400);
+const account=await fetch(`${base}/api/account/session`);const session=await account.json();assert.equal(session.account,null);assert.ok([200,503].includes(account.status));
+console.log(JSON.stringify({checks:12,deals:catalog.deals.length,sources:catalog.sources.map(s=>({id:s.id,state:s.state,count:s.count})),etagRevalidation:"304",redirect:"302",alerts:"account required; delivery disconnected"},null,2));

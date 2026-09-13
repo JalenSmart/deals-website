@@ -1,14 +1,16 @@
 import { env } from "cloudflare:workers";
+import {retailCategory} from "./retailer-core";
 import type { Deal } from "./catalog";
 export function config(): Record<string,string|undefined> { return { ...process.env, ...env } as unknown as Record<string,string|undefined>; }
 function db() { const binding = (env as unknown as {DB?: D1Database}).DB; if (!binding) throw new Error("Persistent storage is not connected"); return binding; }
 function supabase() { const c=config(); return c.SUPABASE_URL && c.SUPABASE_SERVICE_ROLE_KEY ? {url:c.SUPABASE_URL.replace(/\/$/,""), key:c.SUPABASE_SERVICE_ROLE_KEY} : null; }
-async function rpc<T>(name:string,body:unknown):Promise<T> { const s=supabase()!; const r=await fetch(`${s.url}/rest/v1/rpc/${name}`,{method:"POST",headers:{apikey:s.key,Authorization:`Bearer ${s.key}`,"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}); if(!r.ok)throw new Error(`Database operation failed (${r.status})`);return r.json(); }
+async function rpc<T>(name:string,body:unknown,range?:string):Promise<T> { const s=supabase()!; const r=await fetch(`${s.url}/rest/v1/rpc/${name}`,{method:"POST",headers:{apikey:s.key,Authorization:`Bearer ${s.key}`,"Content-Type":"application/json",...(range?{"Range":range,"Range-Unit":"items"}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}); if(!r.ok)throw new Error(`Database operation failed (${r.status})`);return r.json(); }
 export function storageName(){return supabase()?"Supabase":"D1";}
+async function readSupabaseDeals(now:number){const rows:any[]=[];for(let offset=0;;offset+=1000){const page=await rpc<any[]>("pd_read_deals",{p_now:now},`${offset}-${offset+999}`);rows.push(...page);if(page.length<1000)break;}return rows;}
 export async function readDeals():Promise<Deal[]> {
   const now=Date.now();
-  const rows = supabase()?await rpc<any[]>("pd_read_deals",{p_now:now}):(await db().prepare("SELECT data,first_seen FROM price_deals WHERE expires_at > ? ORDER BY first_seen DESC LIMIT 2500").bind(now).all<{data:string;first_seen:string}>()).results;
-  return rows.map(row=>({...JSON.parse(row.data),firstSeen:row.first_seen})).filter(d=>!d.endsAt||Date.parse(d.endsAt)>now);
+  const rows = supabase()?await readSupabaseDeals(now):(await db().prepare("SELECT data,first_seen FROM price_deals WHERE expires_at > ? ORDER BY first_seen DESC,id").bind(now).all<{data:string;first_seen:string}>()).results;
+  return rows.map(row=>{const deal={...JSON.parse(row.data),firstSeen:row.first_seen};return {...deal,category:retailCategory(deal)};}).filter(d=>!d.endsAt||Date.parse(d.endsAt)>now);
 }
 export async function readDeal(id:string):Promise<Deal|null>{
   const now=Date.now();

@@ -5,6 +5,14 @@ import {DatabaseSync} from "node:sqlite";
 const source=readFileSync(new URL("../lib/storage.ts",import.meta.url),"utf8");
 function insertFor(table:string){const sql=source.match(new RegExp('prepare\\("(INSERT INTO '+table+'[^"]+)"'))?.[1];assert.ok(sql);return sql;}
 function database(){const db=new DatabaseSync(":memory:");db.exec(readFileSync(new URL("../drizzle/0000_brown_bedlam.sql",import.meta.url),"utf8"));return db;}
+test("catalog expansion keeps older active stores beyond 2500 newer deals",()=>{
+  const db=database();try{const insert=db.prepare(insertFor("price_deals"));const now=Date.now();
+    for(let i=0;i<2501;i++)insert.run("new-"+i,JSON.stringify({id:"new-"+i,source:"woot"}),"2026-09-13","2026-09-13",now+60000);
+    insert.run("older-amazon",JSON.stringify({id:"older-amazon",source:"amazon"}),"2026-09-01","2026-09-13",now+60000);
+    const sql=source.match(/prepare\("(SELECT data,first_seen FROM price_deals WHERE expires_at > \?[^"\n]+)"\)/)?.[1];assert.ok(sql);
+    const rows=db.prepare(sql).all(now);assert.equal(rows.length,2502);assert.ok(rows.some(row=>JSON.parse(String(row.data)).id==="older-amazon"));
+  }finally{db.close();}
+});
 test("D1 upserts preserve discovery and distinguish actual price changes",()=>{
   const db=database();try{
     const sql=db.prepare(insertFor("price_deals"));const now=Date.now();const first=new Date(now-60000).toISOString();const next=new Date(now).toISOString();

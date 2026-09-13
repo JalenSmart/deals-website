@@ -1,0 +1,1 @@
+{"name":"price-deals-scanner","main":"scheduled-scanner.mjs","compatibility_date":"2026-09-12","workers_dev":false,"preview_urls":false,"triggers":{"crons":["* * * * *"]},"observability":{"enabled":true},"secrets":{"required":["SCANNER_TOKEN","SITES_API_TOKEN"]}}

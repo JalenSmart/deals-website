@@ -1,27 +1,12 @@
 import type { Deal, SourceStatus } from "./catalog";
 import { load } from "cheerio";
-import {readBoundedText} from "./security";
-import {outbound} from "./affiliate";
+import {request,normalize,validDeal,classify,SourceError,USER_AGENT} from "./retailer-core";
+export {request,normalize,validDeal,classify,SourceError,USER_AGENT} from "./retailer-core";
 import {discoverPromotions} from "./coupons";
-export class SourceError extends Error { constructor(message:string,public retryAfterMs=0){super(message);} }
-export const USER_AGENT = "PriceDeals/1.0 (public deal discovery)";
-export async function request(url: string, init: RequestInit = {}) {
-  const response = await fetch(url, { ...init, headers: { "User-Agent": USER_AGENT, Accept: "application/json,text/html;q=0.9,*/*;q=0.8", ...init.headers }, signal: AbortSignal.timeout(22000) });
-  if (!response.ok) { const retry=response.headers.get("retry-after");const seconds=Number(retry);const retryAfterMs=retry ? (Number.isFinite(seconds)?seconds*1000:Math.max(0,Date.parse(retry)-Date.now())):0;void response.body?.cancel();throw new SourceError(`Source returned HTTP ${response.status}`,retryAfterMs||0); }
-  const content=await readBoundedText(response.body,8*1024*1024,22000);
-  return new Response(content,{status:response.status,headers:response.headers});
-}
-export function normalize(partial: Partial<Deal> & Pick<Deal, "id" | "source" | "retailer" | "retailerId" | "title" | "price" | "url">): Deal {
-  const now = new Date().toISOString();
-  const price = Math.round(Number(partial.price) * 100) / 100;
-  const original = Number(partial.originalPrice);
-  const originalPrice = Number.isFinite(original) && original > price ? Math.round(original * 100) / 100 : null;
-  return { category: "gaming", image: "", currency: "USD", condition: "new", availability: "in-stock", firstSeen: now, lastChecked: now, availableAt: null, endsAt: null, coupon: null, note: null, reference: "Store's reference price", ...partial, price, originalPrice, discount: originalPrice ? Math.round((1 - price / originalPrice) * 100) : null };
-}
-export function validDeal(d: Deal) { try { return d.title.length > 2 && d.title.length<=1000 && Number.isFinite(d.price) && d.price >= 0 && d.price<1000000 && !!outbound(d,undefined) && d.availability !== "out-of-stock" && (!d.endsAt||Date.parse(d.endsAt)>Date.now()) && Number.isFinite(Date.parse(d.lastChecked)); } catch { return false; } }
+import {additionalProviders} from "./retailers";
 export async function steam(): Promise<Deal[]> {
   const data = await (await request("https://store.steampowered.com/api/featuredcategories?cc=us&l=en")).json() as { specials: { items: any[] } };
-  return (data.specials?.items ?? []).filter(p => p.discounted && p.discount_percent > 0).map(p => normalize({ id: `steam-${p.type}-${p.id}`, source: "steam", retailer: "Steam", retailerId: "steam", title: p.name, price: p.final_price / 100, originalPrice: p.original_price / 100, currency: p.currency || "USD", image: p.header_image || p.large_capsule_image, url: `https://store.steampowered.com/${p.type === 1 ? "sub" : p.type === 2 ? "bundle" : "app"}/${p.id}/`, endsAt: p.discount_expiration ? new Date(p.discount_expiration * 1000).toISOString() : null }));
+  return (data.specials?.items ?? []).filter(p => p.discounted && p.discount_percent > 0).map(p => normalize({ id: `steam-${p.type}-${p.id}`, source: "steam", retailer: "Steam", retailerId: "steam", title: p.name, price: p.final_price / 100, originalPrice: p.original_price / 100, currency: p.currency || "USD", image: p.large_capsule_image || p.header_image, imageFallbacks:[p.header_image].filter(Boolean), url: `https://store.steampowered.com/${p.type === 1 ? "sub" : p.type === 2 ? "bundle" : "app"}/${p.id}/`, endsAt: p.discount_expiration ? new Date(p.discount_expiration * 1000).toISOString() : null }));
 }
 export async function cheapshark(): Promise<Deal[]> {
   const [items, stores] = await Promise.all([
@@ -29,19 +14,11 @@ export async function cheapshark(): Promise<Deal[]> {
     request("https://www.cheapshark.com/api/1.0/stores").then(r => r.json()),
   ]) as [any[], any[]];
   const names = new Map(stores.filter(s => s.isActive).map(s => [s.storeID, s.storeName]));
-  return items.filter(p => names.has(p.storeID) && Number(p.salePrice) < Number(p.normalPrice)).map(p => normalize({ id: `cheapshark-${p.dealID}`, source: "cheapshark", retailer: names.get(p.storeID), retailerId: p.storeID === "1" ? "steam" : `cs-${p.storeID}`, title: p.title, price: Number(p.salePrice), originalPrice: Number(p.normalPrice), image: p.thumb, url: `https://www.cheapshark.com/redirect?dealID=${encodeURIComponent(p.dealID)}`, availableAt: p.lastChange ? new Date(Number(p.lastChange) * 1000).toISOString() : null, note: "Price supplied by CheapShark. Store price is confirmed at checkout." }));
+  return items.filter(p => names.has(p.storeID) && Number(p.salePrice) < Number(p.normalPrice)).map(p => normalize({ id: `cheapshark-${p.dealID}`, source: "cheapshark", retailer: names.get(p.storeID), retailerId: p.storeID === "1" ? "steam" : `cs-${p.storeID}`, title: p.title, price: Number(p.salePrice), originalPrice: Number(p.normalPrice), image: /^\d+$/.test(p.steamAppID||"") && Number(p.steamAppID)>0 ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${p.steamAppID}/capsule_616x353.jpg` : p.thumb, imageFallbacks: [p.thumb], url: `https://www.cheapshark.com/redirect?dealID=${encodeURIComponent(p.dealID)}`, availableAt: p.lastChange ? new Date(Number(p.lastChange) * 1000).toISOString() : null, note: "Price supplied by CheapShark. Store price is confirmed at checkout." }));
 }
 export async function gamerpower(): Promise<Deal[]> {
   const data = await (await request("https://www.gamerpower.com/api/giveaways?type=game&sort-by=date")).json() as any[];
   return (Array.isArray(data) ? data : []).filter(p => p.status === "Active").map(p => normalize({ id: `gamerpower-${p.id}`, source: "gamerpower", retailer: "GamerPower giveaways", retailerId: "giveaways", title: p.title, price: 0, originalPrice: Number(String(p.worth).replace(/[^\d.]/g, "")) || null, image: p.image || p.thumbnail, url: p.open_giveaway_url, note: `${p.platforms || "See giveaway details"}\n${p.instructions || p.description}`, reference: "Publisher-listed value" }));
-}
-export function classify(title: string): Deal["category"] {
-  if (/\b(baby|toddler|infant|girls|boys|kids|children|diaper|crib)\b/i.test(title)) return "kids";
-  if (/\b(shoes?|sneakers?|shirts?|hoodies?|jeans|dress|pants?|jackets?|shorts|socks|leggings|bra|coats?)\b/i.test(title)) return "clothing";
-  if (/\b(makeup|skincare|serum|lipstick|perfume|moisturizer|shampoo|beauty)\b/i.test(title)) return "beauty";
-  if (/\b(tent|camping|hiking|bicycle|scooter|fitness|dumbbell|golf|kayak)\b/i.test(title)) return "sports";
-  if (/\b(vacuum|cookware|blender|mixer|mattress|sofa|refrigerator|coffee maker|air fry|dishwasher|furniture|washer|dryer|oven|cook system)\b/i.test(title)) return "home";
-  return "electronics";
 }
 export function parseNewegg(html: string): Deal[] {
   const state = html.match(/window\.__initialState__\s*=\s*(\{.*?\})\s*;?\s*<\/script>/s);
@@ -143,8 +120,9 @@ export function parseUlta(html:string):Deal[]{
 }
 export async function ulta(){return parseUlta(await(await request("https://www.ulta.com/promotion/sale")).text());}
 export type CollectionBatch={deals:Deal[];withdraw?:string[];snapshot?:boolean;cursor?:string;message?:string;intervalMs?:number};
-export type Provider = { id: string; name: string; intervalMs: number; run: (cursor?:string) => Promise<Deal[]|CollectionBatch>; configured: boolean; setup?: string; external?:boolean; };
+export type Provider = { id: string; name: string; intervalMs: number; ttlMs?:number; run: (cursor?:string) => Promise<Deal[]|CollectionBatch>; configured: boolean; setup?: string; external?:boolean; };
 export function getProviders(config: Record<string,string|undefined> = {}): Provider[] { return [
+  ...additionalProviders(),
   { id: "steam", name: "Steam", intervalMs:300000, run: steam, configured:true },
   { id: "cheapshark", name: "CheapShark stores", intervalMs:600000, run: cheapshark, configured:true },
   { id: "gamerpower", name: "GamerPower", intervalMs:600000, run: gamerpower, configured:true },

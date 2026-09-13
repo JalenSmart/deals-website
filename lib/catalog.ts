@@ -1,4 +1,4 @@
-export type Category = "electronics" | "gaming" | "clothing" | "kids" | "home" | "beauty" | "sports";
+export type Category = "electronics" | "gaming" | "clothing" | "kids" | "home" | "beauty" | "sports" | "tools" | "grocery" | "automotive" | "pets";
 export type Condition = "new" | "used" | "open-box" | "refurbished" | "unknown";
 export type Deal = {
   id: string; source: string; retailer: string; retailerId: string;
@@ -8,6 +8,11 @@ export type Deal = {
   firstSeen: string; lastChecked: string; availableAt: string | null; endsAt: string | null;
   coupon: string | null; note: string | null; reference: string;
   priceChangedAt?: string;
+  imageFallbacks?: string[];
+  membershipRequired?:boolean;
+  priceContext?:"source-location"|"warehouse-advertised"|"online-advertised";
+  promotionStartsOn?:string; promotionEndsOn?:string; promotionDatePrecision?:"date"; promotionCalendarPolicy?:string;
+  sourceLocation?:{postalCode?:string;city?:string;state?:string;storeId?:string};
   promotions?: import("./coupons").Promotion[];
 };
 export type SourceStatus = { id: string; name: string; state: "live" | "error" | "needs-key" | "pending"; count: number; checkedAt: string | null; message: string; durationMs?: number; };
@@ -17,6 +22,8 @@ export const categories: { id: Category | "all"; name: string }[] = [
   { id: "gaming", name: "Gaming" }, { id: "clothing", name: "Clothing & shoes" },
   { id: "kids", name: "Baby & kids" }, { id: "home", name: "Home & kitchen" },
   { id: "beauty", name: "Beauty" }, { id: "sports", name: "Sports & outdoors" },
+  { id: "tools", name: "Tools & garden" }, { id: "grocery", name: "Grocery & household" },
+  { id: "automotive", name: "Auto & tires" }, { id: "pets", name: "Pet supplies" },
 ];
 export function money(value: number, currency = "USD") { return new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 2 }).format(value); }
 export function relative(value: string, now = Date.now()) {

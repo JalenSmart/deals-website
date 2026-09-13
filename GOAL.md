@@ -19,6 +19,8 @@ Build in C:\Users\Jonat\OneDrive\Desktop\Deals Website.
 
 ## Current state
 
+Latest expansion: add Walmart, Lowe's, Home Depot, IKEA, Sam's Club, Micro Center and other verified major retailers; maintain explicit connection and location/membership conditions. Improve image quality with verified larger original assets, fallback chains and uncropped gaming artwork. Evaluate the requested Higgsfield integration; installation returned an authenticated Runway connection, so Higgsfield itself remains unconfirmed.
+
 The responsive dark/light interface, persistent D1 storage, independent scanner, source adapters, validated redirects, coupon planner and code instructions are implemented. Coupon estimates can drive price filters and sorting. Supabase's 12 RPCs and migration are implemented; independent database and provider audits pass. Security and visual findings have been fixed and browser-tested. Details and coverage limits are recorded in README.md and AUDIT.md.
 
 Amazon featured offers, Newegg, Nike, Old Navy, Ulta and gaming feeds collect actual products. Best Buy and enhanced Amazon/Keepa require their API keys; their adapters have mocked-response coverage. Carter's browser collector is implemented but the retailer returned HTTP 403 here, so live collection remains unavailable. Alerts are preview-only by the accepted scope. An always-on production scanner and its machine-access connection remain separate operating setup.
@@ -28,5 +30,11 @@ Existing Site registration is recorded in .openai/hosting.json; reuse it. The si
 Alert scope clarified: build the base UI, validation and secure extension points now. Email/SMS/Discord sending, actual subscriptions and external accounts will be connected later. No recipient information is saved by preview validation.
 
 ## Operating accounts
+
+Latest additions: optional approximate live location or manual ZIP/city selection; nearby stores across food, grocery, shoes, beauty and other retail; account-gated alert preferences; username, verified email, favorite stores and optional phone; clickable count of stores with current offers and searchable full directory; high-resolution retailer originals with fallback chains. External account/email/SMS activation remains separate from the functional base.
+
+Future social distribution: connect X, Instagram and other chosen networks when ready, then automate a curated selection of genuinely useful deals with broad appeal. Rank using price confidence, meaningful savings, brand/product demand, freshness, eligibility and availability; deduplicate reposts, include codes/instructions and affiliate disclosures, use clear genuine product images, and maintain per-network formatting and publishing controls. No social accounts are connected and no posts are authorized for immediate sending. Domain recommendation: PriceDealsRadar.com if checkout confirms availability; keep domain and handles consistent. No domain purchased.
+
+Cloudflare account connection verified; price-deals-scanner scheduled Worker configured with minute triggers and bounded within-minute source checks. Production service secrets are stored only as secret bindings. Supabase MCP has authenticated successfully for the supplied project; native tool discovery in this already-running task is still pending reload. Profile migration and Auth configuration have not been applied remotely.
 
 No Amazon/Best Buy API keys, Supabase configuration, SMS/email credentials, or recipient destinations have been supplied. Build functional integrations and expose accurate connection states. Do not claim activated integrations or send external test notifications without authorized destinations.

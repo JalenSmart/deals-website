@@ -35,3 +35,12 @@ Best Buy and enhanced Amazon/Keepa were verified with mocked API responses; keys
 Source-published coupon extraction currently supports Newegg and Old Navy. Other promotion text is displayed without inventing discounts. Checkout acceptance, inventory, taxes, shipping, loyalty balance and account eligibility are not verified.
 
 Alerts are deliberately preview-only. The site does not save destinations or send email, SMS or Discord messages. Continuous collection requires the separate scanner process or a production scheduler; a website visit alone does not provide unattended 24/7 operation.
+# September 13 expansion audit
+
+Independent reviews found and fixed: Woot newest-page starvation during deep traversal; invalid/ambiguous offer withdrawal; globally truncated active catalogs; Woot home/tools products mislabeled electronics; ignored IKEA/Costco promotion expiry and Costco Online Only qualification; clipped/tilted spotlight photos; small retailer thumbnails; cross-account form state carryover; loading state stuck when clearing an area; missing directory keyboard focus; and a Worker fetch incompatibility with redirect:error. Manual redirect rejection now works on the deployed Worker runtime without forwarding secrets.
+
+Root verification: 65 tests (including 21 account security tests and 22 scheduled-scanner tests), typecheck/build, 12 HTTP checks, actual production Cloudflare scheduled cycles with 2–4 successful scan calls per cycle. Account tests use mocked provider users only. Profile SQL was separately exercised in PostgreSQL/PGlite with owner/anonymous/cross-user cases. No remote Supabase mutation, real OTP mail or SMS was sent.
+
+Image source checks: IKEA native 1400×1400, Old Navy original 1500×2000, Costco source 2400×2400, REI source-served 2000×2000, Steam 616×353 over tiny deal-provider thumbnails. Larger dimensions are not a claim of extra native detail or product-photo ownership. Original URLs remain fallbacks.
+
+Live source availability can differ by hosting location. Registered sources awaiting approved feeds/keys are shown as such; a mapped physical store is never treated as verified local deal inventory. OpenStreetMap data timestamps and coverage limits are visible.

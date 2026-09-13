@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./deals.css";
 import "./theme.css";
+import "./community.css";
 
 export const metadata: Metadata = {
   title: "Price Deals — Find your next great deal",

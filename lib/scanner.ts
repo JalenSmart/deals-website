@@ -33,7 +33,7 @@ export async function scan() {
       }
       const deals=batch.deals.filter(validDeal);
       const successfulAt=new Date().toISOString();
-      await writeDeals(deals,p.id==="bestbuy"?3600000:p.id==="amazon"&&config().KEEPA_API_KEY?12*3600000:Math.max(p.intervalMs*3,180000));
+      await writeDeals(deals,p.ttlMs??(p.id==="bestbuy"?3600000:p.id==="amazon"&&config().KEEPA_API_KEY?12*3600000:Math.max(p.intervalMs*3,180000)));
       if(batch.withdraw?.length)await withdrawDeals(batch.withdraw);
       // Scope snapshots describe only this discovery feed. Removed cards are withdrawn; paged catalogs use explicit product observations.
       if(batch.snapshot!==false&&!batch.cursor&&old?.scopeIds)await withdrawDeals(old.scopeIds.filter(id=>!deals.some(d=>d.id===id)));
@@ -45,13 +45,17 @@ export async function scan() {
       await putRecord(`source:${p.id}`,"source",status);await changed();results.push(status);
     } finally {await release(`scanner:${p.id}`,owner);}
   };
+  const lightweight=["steam","cheapshark","gamerpower","bestbuy"];
+  const heavy=await Promise.all(providers.filter(p=>!lightweight.includes(p.id)).map(async p=>({p,next:(await getRecord<ScanStatus>(`source:${p.id}`))?.nextCheck||0})));
+  heavy.sort((a,b)=>a.next-b.next);let remainingNext=Date.now()+30000;
   await Promise.all([
-    Promise.all(providers.filter(p=>["steam","cheapshark","gamerpower","bestbuy"].includes(p.id)).map(execute)),
-    (async()=>{for(const p of providers.filter(p=>!["steam","cheapshark","gamerpower","bestbuy"].includes(p.id)))await execute(p);})()
+    Promise.all(providers.filter(p=>lightweight.includes(p.id)).map(execute)),
+    (async()=>{const began=Date.now();for(let i=0;i<heavy.length;i++){if(Date.now()-began>20000){remainingNext=Math.min(remainingNext,...heavy.slice(i).map(x=>x.next));break;}await execute(heavy[i].p);}})()
   ]);
   await putRecord("scanner:heartbeat","system",{at:new Date().toISOString()});
   if(await claim("cleanup",owner,3600000))await cleanup();
-  return {sources:results.map(({scopeIds,cursor,...s})=>s),nextCheck:Math.min(Date.now()+30000,...results.map(s=>s.nextCheck))};
+  const scheduled=results.filter(s=>providers.some(p=>p.id===s.id&&p.configured&&!p.external));
+  return {sources:results.map(({scopeIds,cursor,...s})=>s),nextCheck:Math.max(Date.now(),Math.min(remainingNext,Date.now()+30000,...scheduled.map(s=>s.nextCheck)))};
 }
 export async function catalog():Promise<Catalog> {
   const [deals,sources,heartbeat]=await Promise.all([readDeals(),listRecords<ScanStatus>("source"),getRecord<{at:string}>("scanner:heartbeat")]);

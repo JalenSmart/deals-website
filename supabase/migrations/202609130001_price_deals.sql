@@ -70,7 +70,7 @@ AS $$
   SELECT d.data, d.first_seen FROM public.price_deals AS d
   WHERE d.expires_at > p_now
     AND (d.data::jsonb->>'endsAt' IS NULL OR price_deals_private.epoch_ms(d.data::jsonb->>'endsAt') > p_now)
-  ORDER BY d.first_seen DESC, d.id LIMIT 2500;
+  ORDER BY d.first_seen DESC, d.id;
 $$;
 
 CREATE OR REPLACE FUNCTION public.pd_get_deal(p_id text, p_now bigint)
