@@ -23,7 +23,7 @@ The responsive dark/light interface, persistent D1 storage, independent scanner,
 
 Amazon featured offers, Newegg, Nike, Old Navy, Ulta and gaming feeds collect actual products. Best Buy and enhanced Amazon/Keepa require their API keys; their adapters have mocked-response coverage. Carter's browser collector is implemented but the retailer returned HTTP 403 here, so live collection remains unavailable. Alerts are preview-only by the accepted scope. An always-on production scanner and its machine-access connection remain separate operating setup.
 
-Existing Site registration is recorded in .openai/hosting.json; reuse it. The validated build is ready for owner-private publication. Source credentials remain transient and are never committed.
+Existing Site registration is recorded in .openai/hosting.json; reuse it. The site is published with owner-private access at https://price-deals-radar.jonathandc-dev.chatgpt.site. Its first production check collected 542 offers from seven responding sources. Newegg works locally but rejected the hosted worker. Source credentials remain transient and are never committed.
 
 Alert scope clarified: build the base UI, validation and secure extension points now. Email/SMS/Discord sending, actual subscriptions and external accounts will be connected later. No recipient information is saved by preview validation.
 

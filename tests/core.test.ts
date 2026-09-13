@@ -1,10 +1,18 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import {matchesEtag} from "../lib/http";
 import {readBoundedText,BodyError,safeDiscordWebhook,authorize} from "../lib/security";
 import {outbound} from "../lib/affiliate";
 import {bestCouponPlan,discoverPromotions,type Promotion} from "../lib/coupons";
 import {normalize,validDeal,parseAmazon,parseOldNavy,bestbuy,bestbuyRefresh,amazon,newegg} from "../lib/providers";
 const encoder=new TextEncoder();
+test("CDN weak ETags and validator lists preserve conditional GETs",()=>{
+  assert.equal(matchesEtag('W/"revision"','"revision"'),true);
+  assert.equal(matchesEtag('"old", W/"revision"','"revision"'),true);
+  assert.equal(matchesEtag("*",'"revision"'),true);
+  assert.equal(matchesEtag('W/"other"','"revision"'),false);
+  assert.equal(matchesEtag(null,'"revision"'),false);
+});
 function stream(chunks:Uint8Array[]){return new ReadableStream<Uint8Array>({start(c){for(const chunk of chunks)c.enqueue(chunk);c.close();}});}
 test("body reader enforces byte boundaries and decodes split UTF-8",async()=>{
   assert.equal((await readBoundedText(stream([new Uint8Array(4096)]))).length,4096);

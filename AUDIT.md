@@ -4,7 +4,7 @@ Audit completed September 13, 2026. Three independent agents reviewed source int
 
 ## Verified
 
-- 13 core regression tests: coupon arithmetic, explicit stacking order, conditions, expiry, bounded bodies/timeouts, credentials, destination allowlists, affiliate fallbacks, parser behavior, partial collections, Best Buy revalidation, and Keepa pagination.
+- 14 core regression tests: coupon arithmetic, explicit stacking order, conditions, expiry, bounded bodies/timeouts, credentials, destination allowlists, affiliate fallbacks, parser behavior, partial collections, Best Buy revalidation, Keepa pagination, and CDN weak cache validators.
 - Three tests execute the application's actual SQL in SQLite: discovery/price-change preservation, record-kind migration, lease exclusion and request counters.
 - Nine local HTTP smoke checks cover actual collected products, cache validators, authenticated ingestion, cross-origin rejection, preview-only alerts, and redirects.
 - Independent provider audit: 33 mocked checks passed. Supabase migration audit: 55 PostgreSQL/PGlite checks passed, including repeated migration, all 12 RPCs, permissions, source watch ordering, and expiry bounds.
@@ -25,6 +25,8 @@ Audit completed September 13, 2026. Three independent agents reviewed source int
 - Coupon-aware filtering, active-filter counts, distinct error feedback, URL search synchronization, and source-success timestamps remove misleading interface states.
 
 ## Connection and coverage limits
+
+The published private site returned 542 real offers from seven sources in its initial production check. Newegg responds to the local scanner but rejected the hosted worker. There were no application errors in the production worker log check. CDN compression changes strong ETags into weak validators; the application handles both forms so unchanged refreshes can return HTTP 304.
 
 Only actual collected offers are shown. Public adapters depend on retailer page formats and availability. Coverage excludes products/pages not yet connected, private offers, every variant or postal code, and checkout-only personalized discounts.
 

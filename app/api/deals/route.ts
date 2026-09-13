@@ -1,5 +1,6 @@
 import { catalog, revision, scan } from "../../../lib/scanner";
 import { after } from "next/server";
+import {matchesEtag} from "../../../lib/http";
 let cache:{json:string;etag:string;at:number}|null=null;
 let pending:Promise<void>|null=null;
 async function update(){
@@ -17,7 +18,7 @@ export async function GET(request:Request) {
       await pending;
     }
     const headers={"Cache-Control":"private, no-cache","ETag":cache!.etag,"Content-Type":"application/json","Vary":"Cookie"};
-    if(request.headers.get("if-none-match")===cache!.etag)return new Response(null,{status:304,headers});
+    if(matchesEtag(request.headers.get("if-none-match"),cache!.etag))return new Response(null,{status:304,headers});
     return new Response(cache!.json,{headers});
   }catch{return Response.json({error:"The deal feed is temporarily unavailable"},{status:503,headers:{"Cache-Control":"no-store"}});}
 }
