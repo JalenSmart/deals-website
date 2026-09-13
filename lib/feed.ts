@@ -1,11 +1,10 @@
-import {catalog,revision,scan} from "./scanner";
+import {catalog,revision} from "./scanner";
 import {claim,release,getRecord,putRecord} from "./storage";
 import {digest} from "./security";
 import {bestCouponPlan} from "./coupons";
 import {categoryIds} from "./catalog";
 import {createFeedEngine,cursorSnapshotId,type PreparedCatalog} from "./feed-query";
 import {encodeSnapshot,decodeSnapshot,type EncodedSnapshot} from "./feed-codec";
-import {after} from "next/server";
 
 // Version both the stored representation and cursor ordering when either changes.
 const FORMAT="feed-v1";
@@ -51,7 +50,6 @@ async function latest():Promise<Retained>{
     await putRecord(snapshotKey(id),"feed-snapshot",encoded,prepared.expiresAt);
     await putRecord(pointerKey,"feed-pointer",{id,expiresAt:prepared.expiresAt},prepared.expiresAt);
     const value={id,prepared};recent={version,value};
-    if(!data.scanning)after(()=>scan().then(()=>{}).catch(()=>{}));
     return value;
   }finally{await release(lock,owner);}
 }

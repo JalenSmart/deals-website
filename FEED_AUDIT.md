@@ -41,4 +41,4 @@ The live browser confirmed global counts and exact shared details, and caught a 
 
 ## Remaining work
 
-Walmart cart/coupon integration, account preference ranking, additional verified source adapters and alert delivery remain separately tracked in GOAL.md. Coverage and discovery-speed claims require separate source-level measurements; the body-size figures establish delivery efficiency only.
+The Walmart cart planner and coupon shelf are now live (CART_AUDIT.md). Full-catalog/cart-import access, account preference ranking, additional verified source adapters and alert delivery remain separately tracked in GOAL.md. Coverage and discovery-speed claims require separate source-level measurements; the body-size figures establish delivery efficiency only.

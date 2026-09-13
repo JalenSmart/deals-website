@@ -1,5 +1,74 @@
 # Hidden Clearances comparison and implementation audit
 
+## Current findings and delivery status
+
+**Updated September 13, 2026, 06:42 UTC.** This update supersedes the implementation gaps and counts in the historical comparison below. The complete public in-store listing was traversed using its Load More control; homepage navigation, online filters and freshness explanations were rechecked in the browser. Four additional public detail pages were independently reviewed. Account-only stock, notification delivery, private administration and retailer-to-publication latency remain untested.
+
+The strongest competitive gap is **product-specific local clearance**, followed by condition-specific Amazon discovery and reliable alerts. Price Deals has a larger automated listing catalog, but that does not prove greater deal coverage or better prices. At 06:33:15 UTC our API returned **8,316 current observations**, of which Amazon (2,992) and Woot (4,561) account for **90.8%**. Best Buy had 183 current observations and a successful check at 06:33:05 UTC. Walmart, Newegg, Sam's Club and REI had zero current observations with source errors. The shared coupon endpoint returned **194 discoveries** at 06:41 UTC; these are not 194 verified checkout discounts.
+
+### All public in-store listings
+
+At approximately 06:33 UTC, all **209 of 209** posts on the [in-store feed](https://www.hiddenclearances.com/deals/in-store) loaded. Unique deal links were counted once across duplicate desktop/mobile markup.
+
+| Chain | Public in-store posts | What we currently provide | Remaining gap |
+|---|---:|---|---|
+| Home Depot | 139 | Four current featured daily-deal advertisements | Product/store markdowns, aisle/bay and independently confirmed stock |
+| Lowe's | 37 | Directory entry; connection needed | A working product/price source and local observations |
+| Walmart | 24 | Cart planner and prepared discovery adapter; zero current offers in this snapshot | Restore successful observations, then add store/SKU coverage |
+| Costco | 9 | 38 current warehouse/online advertisements | Branch-specific clearance and inventory confirmation |
+
+All four chains were already in our directory. Their [homepage navigation](https://www.hiddenclearances.com/) exposes eight core chains: these four plus Amazon, Target, Best Buy and Woot, also already listed by us. **Target and Lowe's remain substantive connection gaps.** Their claimed 133 retailers are not accompanied by an independently verified complete roster. Store names, public posts, connected sources, product observations and physical locations must not be counted interchangeably.
+
+### Additional merchants and offer mechanics
+
+| Merchant | Concrete competitor evidence | Price Deals action |
+|---|---|---|
+| eBay | [Adidas slides](https://www.hiddenclearances.com/deals/adidas-men-adilette-lumia-slides-ad0552f6), with seller-specific instructions and related marketplace posts | Added a directory entry; product feed pending. Preserve exact seller, condition, variant and shipping when connecting |
+| Mattress Firm | [Sealy mattress](https://www.hiddenclearances.com/deals/sealy-slumber-firm-0bab51a3) and related mattress posts | Added a directory entry; product feed pending |
+| Disney Store | [Sale campaign](https://www.hiddenclearances.com/deals/disney-store-sitewide-80-off-sale-27d1c858) includes EXTRA25 with a Copy control; badge says App | Added the actual merchant to the directory. Model campaign eligibility and shipping threshold; do not treat the sample campaign price as every item's price |
+| LG | [Microwave bundle](https://www.hiddenclearances.com/deals/500-lg-microwave-for-16-3a0a7c6b) requires another qualifying appliance and conditional promotions; badge says Howl | Added the actual merchant to the directory. A future bundle model must expose required basket spend separately from the claimed incremental microwave cost |
+
+The four additions bring the static directory from 20 to **24 named retailers**. They are clearly shown as feed connection pending; they are not new working scanners. The directory can also include merchants supplied by gaming aggregators. App, Howl and Shopback are not established as merchandise sellers in these examples. The Disney observation also confirms that coupon copying exists on their site; our useful distinction is eligibility-aware calculation, not exclusive code copying.
+
+### Feature and experience comparison now
+
+| Area | Their public experience | Our current position |
+|---|---|---|
+| Discovery | Separate online/in-store feeds, editorial tags and click-based trending description | 31 product categories, price/discount/condition filters and value ranking. Channel, bundle and campaign classification are still needed |
+| Local usefulness | Community clearance posts; exact stock and aisle claims behind login | Nearby mapped stores and source-area qualifiers; no equivalent verified product/store inventory |
+| Detail and sharing | Product pages, related deals, share controls and some copied coupon codes | Durable deal links, Share/Copy, condition/eligibility details, unavailable states and per-item check times already live |
+| Feed delivery | Initially 24 posts with Load More | Server filtering, stable pagination and bounded responses already live. The earlier whole-catalog-download issue is resolved; see FEED_AUDIT.md |
+| Sorting | Both price directions and ending-soon controls | Highest price and Ending soon added in this pass. Unknown expiry sorts last; expired/malformed-expiry offers remain excluded |
+| Coupons/cart | Individual codes and narrative bundle/reward instructions | Shared coupon shelf and browser-local Walmart planning cart already live. Manual items, saved baskets and conditional totals work; full catalog/cart import and checkout verification remain unconnected |
+| Personalization | Advertised saved favorites and local alerts | Account preference schema/UI exists; personalized feed ranking is not active in production |
+| Alerts | Personal notifications advertised; public Discord form | Email/SMS/Discord preference preview only, by the accepted base-setup scope. Sending, verified destinations and unsubscribe remain to be connected |
+| Visual presentation | Strong orange calls to action, brief editorial titles, store/category badges and related offers | Dark/light themes, mobile controls and continuous hover-pausing highlights. Keep our browsing focus; improve merchant/condition/required-spend clarity rather than adding more promotional clutter |
+| Deal quality | Team/community verification claims; no measured public accuracy or detection SLA | Current ranking emphasizes discount, savings and recency. Reference-price history, shipping and required spend need stronger evidence before quality or lowest-price claims |
+| Trust/help | Guides and dedicated privacy, terms, disclosure and disclaimer pages | Inline source/affiliate/availability explanations exist; dedicated accurate guidance and policy pages remain useful additions |
+
+The previous feed release measured a reduction from 7,255,652 to 37,209 UTF-8 JSON body bytes for an initial page (**99.49%, before HTTP compression**) at 05:34 UTC. This is delivery efficiency, not a speed comparison with Hidden Clearances. Current cart validation is recorded in CART_AUDIT.md.
+
+### Speed: what can actually be established
+
+Their homepage advertises minute updates, while the in-store FAQ describes community verification and a post-found time. At 06:31 UTC the newest visible in-store cards were about one day old; the online page at 06:34 UTC began with a roughly 23-minute-old post. Those ages do **not** reveal scanner latency or how recently stock was checked. The full in-store count remained 209 during this traversal; no exact scan interval can be inferred from that.
+
+Our configured source intervals are scheduling floors, not full-store rescan times. Amazon cycles one selected target at a nominal 30-second interval; Best Buy public collection uses 60 seconds. Cooldowns, deep-page rotation, source processing and upstream update intervals affect the actual result. Record upstream change time where supplied, observation time, database commit, feed visibility and eventual notification delivery separately. Report p50/p95 only for stages with measured timestamps; no evidence currently supports either site's 99.9% deal coverage or guaranteed faster discovery.
+
+### Prioritized implementation queue
+
+1. **Restore reliable existing sources.** This pass found that complete Walmart pages can include an empty diagnostic envelope that our parser incorrectly rejected. The correction preserves rejection of real errors and partial pages. Archived fixtures establish the bug; only a fresh successful production check can establish restoration. Preserve shared source budgets and cooldowns.
+2. **Build local product/store evidence and reviewed reporting.** Store/SKU/condition/price/observed-time records, found/not-found feedback, expiry and review are prerequisites for useful regional clearance alerts. A mapped chain location alone must never become a stock claim.
+3. **Close targeted coverage gaps.** Amazon Like New offers remain a demonstrated gap; retain the two exact ASIN cases below. Prioritize Target/Lowe's connections and investigate eBay, then direct-merchant/campaign sources using actual payloads.
+4. **Make best-deal ranking explainable.** Separate merchant, seller and product brand; distinguish item, bundle, campaign, preorder and future reward. Add reference-price history and full required spend before lowest-price or value-confidence claims.
+5. **Finish account preferences and eventual delivery.** Apply learned preferences with controlled exploration; connect verified subscriptions, quiet hours, unsubscribe and deduplicated delivery after services are ready. Existing pure prototypes are not live capabilities.
+6. **Improve useful guidance and mobile clarity.** Publish accurate coverage/coupon/help information; keep condition, eligibility and check times readable at narrow widths. Maintain the image-permission setting and avoid copying competitor verification claims.
+
+## Historical comparison and supporting research
+
+**Validation for this implementation pass:** 441 tests and strict TypeScript pass. New coverage includes complete versus genuinely partial Walmart diagnostics, conservative exact-ID withdrawals, contradictory seller/price/stock duplicates, both sort orders, passive public reads, and visitor-independent authenticated/scheduled scanning. Independent sort checks traversed 10,000 rows across 209 pages for each new order, with coupons enabled and disabled. Browser checks covered populated desktop sorting, a pending Disney Store directory entry, and 360px dark/light layouts. Before publishing, production logs showed a successful `/api/scan` response at 06:46:39 UTC. Production restoration of Walmart remains a separate post-publication check.
+
+Public catalog reads now return the shared saved catalog without initiating retailer collection. The former fallback could enqueue collection after a cold/stale cache build when the scanner heartbeat was old; it was not a retailer request for every visitor. Authenticated scheduled scanning remains independent. If scheduling is unavailable, empty/stale source states remain visible rather than falling back to visitor-triggered requests.
+
 **Audit date:** September 13, 2026. Public website observations approximately 04:36–04:49 UTC; production Price Deals snapshot 04:42:35 UTC and exact-item comparison approximately 04:49 UTC. The competitor comparison used read-only public observations. No accounts, subscriptions, messages, purchases, or retailer inventory requests were made for this audit. Root implemented separate UI improvements while this report was prepared; they are recorded below.
 
 ## Findings that change the plan

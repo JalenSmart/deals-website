@@ -1,4 +1,4 @@
-export type Sort = 'best' | 'newest' | 'discount' | 'savings' | 'price';
+export type Sort = 'best' | 'newest' | 'discount' | 'savings' | 'price' | 'price-desc' | 'ending-soon';
 export type Condition = 'new' | 'used' | 'open-box' | 'refurbished' | 'unknown';
 export type Promotion = {id:string;code:string|null;label:string;type:'percent'|'amount';value:number;requirements:string[];stackWith:string[];expiresAt?:string;applicationOrder?:number};
 export type Deal = {
@@ -47,7 +47,7 @@ export type PageResult = {
   offset:number;nextCursor:string|null;personalized:boolean;
 } | {ok:false;code:'RESET_REQUIRED';reason:'snapshot-expired'|'snapshot-changed';resetCursor:null};
 type Dependencies = {categoryIds:readonly string[];bestCouponPlan:(deal:Deal,now:number)=>CouponPlan|null};
-const sorts = new Set(['best','newest','discount','savings','price']);
+const sorts = new Set(['best','newest','discount','savings','price','price-desc','ending-soon']);
 const conditions = new Set(['all','new','used','open-box','refurbished','unknown']);
 const fail=(message:string):never=>{throw new TypeError(message);};
 const validTime=(value:unknown):value is number=>typeof value==='number'&&Number.isSafeInteger(value)&&value>0;
@@ -55,6 +55,7 @@ const tokenId=(value:unknown):value is string=>typeof value==='string'&&/^[A-Za-
 const record=(value:unknown):value is Record<string,unknown>=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const finite=(value:unknown):value is number=>typeof value==='number'&&Number.isFinite(value);
 const observed=(deal:ListingDeal)=>Date.parse(deal.priceChangedAt||deal.firstSeen);
+const offerEnd=(deal:ListingDeal)=>{const end=Date.parse(deal.endsAt||'');return Number.isFinite(end)?end:Number.MAX_SAFE_INTEGER;};
 const saving=(deal:Pick<ListingDeal,'price'|'originalPrice'>)=>deal.originalPrice===null?0:Math.max(0,deal.originalPrice-deal.price);
 function baseRank(deal:ListingDeal,now:number){return (deal.discount??0)*.65+Math.min(25,saving(deal)/10)+Math.max(0,10-(now-observed(deal))/3600000);}
 function copySummary(summary:Readonly<FeedSummary>):FeedSummary{
@@ -172,7 +173,7 @@ export function createFeedEngine({categoryIds,bestCouponPlan}:Dependencies){
       if(query.category!=='all'&&d.category!==query.category||query.retailer!=='all'&&d.retailerId!==query.retailer||query.condition!=='all'&&d.condition!==query.condition||!`${d.title} ${d.retailer}`.toLowerCase().includes(needle))continue;
       const scored=pricedRow(row,query,prepared.asOf,prepared.asOf);if(!priceMatches(scored,query))continue;rows.push(scored);
     }
-    rows.sort((a,b)=>query.sort==='newest'?observed(b.priced)-observed(a.priced):query.sort==='discount'?(b.priced.discount??-1)-(a.priced.discount??-1):query.sort==='price'?a.priced.price-b.priced.price:query.sort==='savings'?saving(b.priced)-saving(a.priced):b.score-a.score);
+    rows.sort((a,b)=>query.sort==='newest'?observed(b.priced)-observed(a.priced):query.sort==='discount'?(b.priced.discount??-1)-(a.priced.discount??-1):query.sort==='price'?a.priced.price-b.priced.price:query.sort==='price-desc'?b.priced.price-a.priced.price:query.sort==='ending-soon'?offerEnd(a.priced)-offerEnd(b.priced):query.sort==='savings'?saving(b.priced)-saving(a.priced):b.score-a.score);
     let ranked=rows,personalized=false;
     if(personalize&&query.sort==='best'&&rows.length){
       const byId=new Map(rows.map(row=>[row.row.deal.id,row]));

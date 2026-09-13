@@ -46,6 +46,20 @@ test('default returns24 results and up to24 highlights; maximum page is48',()=>{
   const s=snapshot(tenThousand);assert.equal(page(s).results.length,24);assert.equal(page(s).highlights.length,24);assert.equal(page(s,{limit:48}).results.length,48);
   for(const limit of [0,49,1.5,NaN,Infinity])assert.throws(()=>page(s,{limit}));
 });
+test('ending soon orders reported expiries across pages, leaving unknown dates last',()=>{
+  const input=[deal(1),deal(2,{endsAt:iso(now+100000)}),deal(3,{endsAt:iso(now+1000)}),deal(4),deal(5,{endsAt:iso(now)}),deal(6,{endsAt:'invalid'})];
+  const s=snapshot(input,{sort:'ending-soon'}),first=page(s,{limit:2});
+  assert.deepEqual(ids(first.results),[input[2].id,input[1].id]);
+  assert.deepEqual(ids(page(s,{limit:2,cursor:first.nextCursor}).results),[input[0].id,input[3].id]);
+  assert.deepEqual(ids(page(s,{now:now+2000,limit:4}).results),[input[1].id,input[0].id,input[3].id]);
+  assert.equal(engine.queryFromParams(new URLSearchParams('sort=ending-soon')).query.sort,'ending-soon');
+});
+test('highest price respects eligible coupon prices and the coupon toggle',()=>{
+  const input=[deal(1,{price:90,originalPrice:120}),deal(2,{price:100,originalPrice:120,promotions:[{id:'coupon',code:'SAVE30',label:'Thirty off',type:'amount',value:30,requirements:['Apply at checkout.'],stackWith:[]}]})];
+  assert.deepEqual(ids(page(snapshot(input,{sort:'price-desc'})).results),[input[0].id,input[1].id]);
+  assert.deepEqual(ids(page(snapshot(input,{sort:'price-desc',includeCoupons:false})).results),[input[1].id,input[0].id]);
+  assert.equal(engine.queryFromParams(new URLSearchParams('sort=price-desc')).query.sort,'price-desc');
+});
 test('all-catalog category/store/source/ZIP counts ignore active filters',()=>{
   const input=[deal(1,{category:'electronics',sourceLocation:{postalCode:'10001'}}),deal(2,{category:'gaming',retailerId:'bestbuy',retailer:'Best Buy',source:'bestbuy',sourceLocation:{postalCode:'10001'}}),deal(3,{availability:'out-of-stock',sourceLocation:{postalCode:'10001'}}),deal(4,{endsAt:iso(now)}),deal(5,{category:'electronics',sourceLocation:{postalCode:'10002'}})];
   const result=page(snapshot(input,{category:'gaming'}));assert.equal(result.totalMatching,1);assert.equal(result.summary.totalCurrent,3);

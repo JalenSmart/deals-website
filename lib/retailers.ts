@@ -14,8 +14,8 @@ function cursorState(cursor?:string){try{return JSON.parse(cursor||"{}");}catch{
 export async function walmart(cursor?:string):Promise<CollectionBatch>{
   const plan=walmartDiscoveryRequest(cursor);const batch=parseWalmart(await(await request(plan.url)).text());
   if(plan.page>1&&Number(batch.page)!==plan.page)throw new SourceError('Walmart did not confirm the requested listing page',30000,undefined,walmartDiscoveryCursor(plan,batch));
-  const deals=batch.deals.map(finish);const present=new Set(deals.map((d:Deal)=>d.id));
-  return {deals,withdraw:batch.observedIds.filter((id:string)=>!present.has(id)),snapshot:false,cursor:walmartDiscoveryCursor(plan,batch),message:`Clearance, savings and Extra Savings · page ${batch.page||1} · ${batch.productCount} listings observed · source location shown on each offer`};
+  const deals=batch.deals.map(finish);
+  return {deals,withdraw:batch.withdraw,snapshot:false,cursor:walmartDiscoveryCursor(plan,batch),message:`Clearance, savings and Extra Savings · page ${batch.page||1} · ${batch.productCount} listings observed · source location shown on each offer`};
 }
 export async function homedepot():Promise<CollectionBatch>{const batch=parseHomeDepot(await(await request("https://www.homedepot.com/daily-deals")).text());return {deals:batch.deals.map(finish),snapshot:false,message:"Featured Daily Deals · source-store pricing; local stock unverified"};}
 export async function ikea(cursor?:string):Promise<CollectionBatch>{

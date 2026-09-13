@@ -63,6 +63,16 @@ test('Explicit partial-result flags and error responses fail instead of refreshi
  assert.throws(()=>parseWalmart(html(undefined,{itemStacks:[{meta:{isPartialResult:true},items:[product()]}]})));
  assert.throws(()=>parseWalmart(html(undefined,{itemStacks:[{}]})));
 });
+test('Complete Walmart listings accept empty diagnostics without dropping priced products',()=>{
+ for(const errorResponse of [null,undefined,{}, {source:'sis',errorCodes:null,errors:[]},{source:'sis',correlationId:'fixture',errorCodes:[],errors:[]}]){
+  const parsed=parseWalmart(html(undefined,{errorResponse}));
+  assert.equal(parsed.deals.length,1);assert.equal(parsed.deals[0].price,26.98);assert.equal(parsed.deals[0].couponCandidates[0].additionalSavingCents,135);
+ }
+});
+test('Actual diagnostic errors and unfamiliar error shapes remain failed scans',()=>{
+ for(const errorResponse of [{errors:['failed']},{errorCodes:['E123']},{errors:'failed'},{errorCodes:500},{partial:true},{source:1},true,[]])assert.throws(()=>parseWalmart(html(undefined,{errorResponse})),/partial listing/);
+ assert.throws(()=>parseWalmart(html(undefined,{errorResponse:{source:'sis',errorCodes:null,errors:[]},itemStacks:[{meta:{isPartialResult:true},items:[product()]}]})),/partial listing/);
+});
 test('Discovery schedules all four heads, then one deep page per route',()=>{
  let cursor;const requests=[];for(let i=0;i<8;i++){const plan=discovery.walmartDiscoveryRequest(cursor);requests.push(plan);cursor=discovery.walmartDiscoveryCursor(plan,{page:plan.page,maxPage:25});}
  assert.deepEqual(requests.map(p=>p.index),[0,1,2,3,0,1,2,3]);assert.deepEqual(requests.map(p=>p.page),[1,1,1,1,2,2,2,2]);assert.deepEqual(JSON.parse(cursor).pages,[3,3,3,3]);

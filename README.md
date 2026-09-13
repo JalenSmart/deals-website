@@ -1,6 +1,6 @@
 # Price Deals
 
-September 13 update: a separate Best Buy public collector now shares the hosted source lease, cursor and cooldown, with atomic publication and replay protection. Product photos and fallbacks are hidden by default until reuse rights are established; original category artwork is used instead. Mobile navigation, touch targets, card typography and image-free highlights were audited and improved. [Collector setup, validation and access findings](PUBLIC_COLLECTOR.md). Account personalization, a Walmart planning cart and a structured coupon catalog are the next active requirements in GOAL.md.
+September 13 update: a separate Best Buy public collector now shares the hosted source lease, cursor and cooldown, with atomic publication and replay protection. Product photos and fallbacks are hidden by default until reuse rights are established; original category artwork is used instead. Mobile navigation, touch targets, card typography and image-free highlights were audited and improved. [Collector setup, validation and access findings](PUBLIC_COLLECTOR.md). The Walmart planning cart and shared coupon shelf are live; account personalization, full-catalog access, working alerts and source reliability remain tracked in GOAL.md.
 
 A dark-first deal explorer with real product ingestion, coupon estimates, price-aware filters, durable discovery times, store/category navigation, and alert setup. Light mode, keyboard-accessible dialogs, reduced-motion support and mobile layouts are included.
 
@@ -122,11 +122,11 @@ Accounts use server-side Supabase email OTP, encrypted challenges, HTTPOnly cook
 
 Alert validation requires a complete verified account; email must match that account, SMS requires a verified profile phone, and Discord URLs are strictly restricted. Delivery remains disconnected by the accepted base-setup scope. No messages or production accounts were created during testing.
 
-The default test command covers pricing, parser, database, source lanes, scheduled scanning and account protections. AUDIT.md records dated validation results. The former 2,500-newest cutoff was removed, including a regression case that retains an older Amazon offer after 2,501 newer Woot offers. Supabase catalog reads page through PostgREST ranges. The client currently downloads the active catalog; large future catalogs should move filtering/pagination to a query endpoint before substantial traffic.
+The default test command covers pricing, parser, database, source lanes, scheduled scanning and account protections. AUDIT.md records dated validation results. The former 2,500-newest cutoff was removed, including a regression case that retains an older Amazon offer after 2,501 newer Woot offers. Supabase catalog reads page through PostgREST ranges. The client uses server-side filters, stable bounded pagination and independent exact-item lookup. FEED_AUDIT.md records the measured initial-response reduction and cache checks.
 
 ## September 13 comparison-driven improvements
 
-Hidden Clearances is being compared against our actual source coverage, condition-specific offers, local-stock evidence, mobile UX, alerts, and refresh behavior. See COMPETITIVE_AUDIT.md for the dated comparison once completed; GOAL.md keeps the prioritized follow-up scope.
+Hidden Clearances is being compared against our actual source coverage, condition-specific offers, local-stock evidence, mobile UX, alerts, and refresh behavior. See COMPETITIVE_AUDIT.md for the completed public-site comparison and its current-versus-historical status; GOAL.md keeps the prioritized follow-up scope.
 
 The latest interface adds privacy-preserving share links (`/?deal=ID`), native Share and Copy controls, an unavailable-offer view with no purchase link, and client-side removal of known expired/out-of-stock offers even if a refresh fails. Cards show the individual observation age and flag saved prices while their source is not live. Global freshness is labelled as the latest source update; source attempts and successful checks are distinct. Source-area details show supplied location fields without implying local stock. Unspecified availability defaults to unknown.
 
