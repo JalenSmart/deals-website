@@ -100,3 +100,13 @@ Prepared multi-source collector handoff: C:/Users/Jonat/AppData/Local/Temp/pd-mu
 This pass fixes Sam’s Club/REI unsupported withdrawals, Newegg error propagation and sequential capacity handling, household-product category precedence, and WebMCP result consistency during refresh. Details and evidence are in AUDIT.md. These are integrity improvements; current access failures and missing retailer connections remain visible.
 
 The separate Amazon Like New prototype is at C:/Users/Jonat/AppData/Local/Temp/pd-amazon-like-new/ with 50 synthetic tests. It has no key, live verified offer fixture or established redistribution license. Preserve exact seller/condition/shipping/source-time identity and shared source budgets if integrating it later. It is not an active source. Continue the Walmart cart audit, source reliability, local store/SKU evidence, real price history, and connected account/alert work after this pass; the overall goal remains active.
+
+## Price evidence and mobile follow-up — 08:24 UTC
+
+Implemented bounded observed listing price history, source-time ordering guards shared by scheduled and external collectors, and retained seller/variant/offer identity fields. See PRICE_HISTORY.md. D1 is active; companion Supabase changes are prepared and locally tested, not remotely applied. Verify initial history observations after deployment before claiming production collection. No earlier prices are backfilled and no global coverage guarantee is made.
+
+Fixed the shared dialog's double centering (CSS translate plus transform), which pushed mobile dialogs off-screen. Local mobile/desktop checks now center the dialog correctly. Added readable light-mode history text, exact keyboard-scrollable records and a visible failed-detail-refresh status. A bounded same-revision feed fallback reduces avoidable refresh contention while preserving row/coupon expiry and cursor identity.
+
+eBay investigation: C:/Users/Jonat/AppData/Local/Temp/pd-ebay-discovery/README.md. One public snapshot yielded 103 cards, 101 distinct listing IDs and 88 conservative parsed listing observations. Keep the directory's feed-pending status: approved partner/API access remains unconnected. No recurring eBay scraping was activated. Newegg's normal 07:53:20 check now reports its actual HTTP 403; Walmart's 08:02:27 attempt returned 412 and its retained offers had expired. Best Buy continued collecting normally.
+
+Continue product/store-specific local clearance, the confirmed Amazon Like New gaps, Target/Lowe's and approved eBay feeds, useful full-catalog Walmart cart access, net-positive add-on recommendations, and connected personalization/alerts. The overall goal remains active.

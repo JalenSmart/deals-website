@@ -4,6 +4,8 @@ import type { Deal } from "./catalog";
 import {buildPublicCollectorCompletion,publicCollectorCompletionWon,DB_NOW_SQL} from "./public-collector-atomic.mjs";
 import {publicLeaseKey,type PublicLease} from "./public-collector";
 import type {ScanStatus} from "./scanner";
+import {historySeriesKey} from "./price-history-key.mjs";
+import {emptyHistory,presentHistory,HISTORY_WINDOW_MS,type PriceHistory,type HistorySeries,type HistoryPoint} from "./price-history";
 export function config(): Record<string,string|undefined> { return { ...process.env, ...env } as unknown as Record<string,string|undefined>; }
 function db() { const binding = (env as unknown as {DB?: D1Database}).DB; if (!binding) throw new Error("Persistent storage is not connected"); return binding; }
 function supabase() { const c=config(); return c.SUPABASE_URL && c.SUPABASE_SERVICE_ROLE_KEY ? {url:c.SUPABASE_URL.replace(/\/$/,""), key:c.SUPABASE_SERVICE_ROLE_KEY} : null; }
@@ -41,6 +43,18 @@ export async function writeDeals(deals:Deal[],ttlMs=2*3600000) {
   const rows=deals.map(d=>({id:d.id,data:JSON.stringify(d),first_seen:d.firstSeen,last_seen:new Date(now).toISOString(),expires_at:Math.min(now+ttlMs,Date.parse(d.lastChecked)+ttlMs,d.endsAt?Date.parse(d.endsAt):Infinity)}));
   if(supabase()){await rpc("pd_write_deals",{p_rows:rows});return;}
   for(let i=0;i<rows.length;i+=60) await db().batch(rows.slice(i,i+60).map(r=>db().prepare("INSERT INTO price_deals(id,data,first_seen,last_seen,expires_at) VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=json_set(excluded.data,'$.priceChangedAt',CASE WHEN json_extract(price_deals.data,'$.price')<>json_extract(excluded.data,'$.price') OR price_deals.expires_at<=unixepoch()*1000 THEN excluded.last_seen ELSE COALESCE(json_extract(price_deals.data,'$.priceChangedAt'),price_deals.first_seen) END),last_seen=excluded.last_seen,expires_at=excluded.expires_at").bind(r.id,r.data,r.first_seen,r.last_seen,r.expires_at)));
+}
+export async function readPriceHistory(deal:Deal):Promise<PriceHistory>{
+  const key=historySeriesKey(deal),observedAt=Date.parse(deal.lastChecked),priceCents=Math.round(deal.price*100),now=Date.now();
+  if(!key||!Number.isSafeInteger(observedAt)||!Number.isSafeInteger(priceCents))return emptyHistory("unavailable");
+  if(supabase()){
+    const result=await rpc<{series:HistorySeries|null;points:HistoryPoint[]}>("pd_read_price_history",{p_id:deal.id,p_series_key:key,p_observed_through:observedAt,p_price_cents:priceCents,p_now:now});
+    return presentHistory(deal,result.series,result.points,now);
+  }
+  const series=await db().prepare("SELECT s.series_key,s.last_observed_at,s.last_recorded_at,s.last_price_cents FROM price_history_input_v1 v JOIN price_history_series s ON s.series_key=v.series_key WHERE v.deal_id=? AND v.series_key=? AND v.observed_at=? AND v.price_cents=? AND s.last_observed_at=v.observed_at AND s.last_price_cents=v.price_cents").bind(deal.id,key,observedAt,priceCents).first<HistorySeries>();
+  if(!series)return emptyHistory();
+  const rows=await db().prepare("SELECT observed_at,recorded_at,price_cents FROM (SELECT observed_at,recorded_at,price_cents FROM price_history_points WHERE series_key=? AND observed_at>=? AND observed_at<=? ORDER BY observed_at DESC LIMIT 120) ORDER BY observed_at ASC").bind(key,now-HISTORY_WINDOW_MS,observedAt).all<HistoryPoint>();
+  return presentHistory(deal,series,rows.results,now);
 }
 export async function getRecord<T>(key:string):Promise<T|null> {
   if(supabase())return rpc<T|null>("pd_get_record",{p_key:key,p_now:Date.now()});
@@ -86,7 +100,7 @@ export async function consumeLimit(key:string,max:number,windowMs:number):Promis
 }
 export async function cleanup() {
   if(supabase()){await rpc("pd_cleanup",{p_now:Date.now()});return;}
-  const now=Date.now();await db().batch([db().prepare("DELETE FROM price_deals WHERE expires_at<?").bind(now-48*3600000),db().prepare("DELETE FROM price_records WHERE expires_at IS NOT NULL AND expires_at<?").bind(now),db().prepare("DELETE FROM price_limits WHERE expires_at<?").bind(now),db().prepare("DELETE FROM price_locks WHERE until<?").bind(now)]);
+  const now=Date.now();await db().batch([db().prepare("DELETE FROM price_deals WHERE expires_at<?").bind(now-48*3600000),db().prepare("DELETE FROM price_records WHERE expires_at IS NOT NULL AND expires_at<?").bind(now),db().prepare("DELETE FROM price_limits WHERE expires_at<?").bind(now),db().prepare("DELETE FROM price_locks WHERE until<?").bind(now),db().prepare("DELETE FROM price_history_points WHERE id IN (SELECT id FROM price_history_points WHERE observed_at<? ORDER BY observed_at LIMIT 5000)").bind(now-HISTORY_WINDOW_MS),db().prepare("DELETE FROM price_history_series WHERE series_key IN (SELECT series_key FROM price_history_series WHERE last_recorded_at<? ORDER BY last_recorded_at LIMIT 1000)").bind(now-HISTORY_WINDOW_MS)]);
 }
 export async function withdrawDeals(ids:string[]) {
   if(!ids.length)return;

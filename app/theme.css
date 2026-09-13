@@ -42,7 +42,7 @@ html:not([data-theme=dark]) :is(.card-store,.card-prices del,.results-caption,.c
 @media(max-width:700px){.sidebar:not(.is-open){visibility:hidden}.sidebar.is-open{visibility:visible}}
 .skip-link{position:fixed;top:10px;left:10px;z-index:200;padding:12px 18px;border-radius:8px;background:var(--lime);color:#20311b;transform:translateY(-200%)}.skip-link:focus{transform:none}
 [data-slot=dialog-overlay]{z-index:100;background:#10171399;backdrop-filter:blur(7px)}
-.dialog-surface{position:fixed;top:50%;left:50%;z-index:101;translate:none;transform:translate(-50%,-50%);gap:0;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);animation:none;outline:none}
+.dialog-surface{position:fixed;top:50%;left:50%;z-index:101;translate:-50% -50%;transform:none;gap:0;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);animation:none;outline:none}
 .dialog-surface.deal-modal{padding:0;width:850px;display:grid}
 .dialog-surface.sources-modal{width:570px;display:block}
 .dialog-surface.alert-modal{width:590px;display:block}

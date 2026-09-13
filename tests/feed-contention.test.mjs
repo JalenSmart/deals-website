@@ -62,7 +62,7 @@ test('shared pointer timeout is bounded and never releases a foreign owner or st
   const began=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);
   const duration=performance.now()-began;assert.ok(duration>=1000&&duration<2000,duration);
   assert.equal(h.builds,0);assert.equal(h.events.filter(x=>x[0]==='claim').length,1);assert.equal(h.events.filter(x=>x[0]==='release').length,0);
-  assert.ok(h.events.filter(x=>x[0]==='read').length<=6);
+  assert.ok(h.events.filter(x=>x[0]==='read').length<=7);
 });
 
 test('expired or different-revision pointer is never returned while waiting',async()=>{
@@ -152,4 +152,58 @@ test('deadline clears and settles a pending inter-attempt delay without another 
   await assert.rejects(a.feed(query()),a.FeedBusy);
   assert.equal(h.activeTimers.size,0);assert.ok(h.clearedTimers.includes(640));
   const before=h.events.length;await pause(125);assert.equal(h.events.length,before);
+});
+
+
+test('same-revision previous bucket serves during contention without a second build',async()=>{
+ const h=harness(),id=h.publish(),a=h.instance();h.advance(10000);
+ const lock='feed-v1:build:rev-a:'+Math.floor((start+10000)/10000);h.locks.set(lock,'foreign');
+ const result=await a.feed(query('q=private-fallback-query'));
+ assert.equal(result.id.split('.')[0],id);assert.equal(result.asOf,start);assert.equal(h.builds,0);assert.equal(h.locks.get(lock),'foreign');
+ assert(!JSON.stringify([...h.records]).includes('private-fallback-query'));assert.equal(h.activeTimers.size,0);
+});
+
+test('fallback memo cannot extend its fifteen-second observation age',async()=>{
+ const h=harness(),id=h.publish(),a=h.instance();h.advance(10000);h.locks.set('feed-v1:build:rev-a:'+Math.floor((start+10000)/10000),'foreign');
+ assert.equal((await a.feed(query())).id.split('.')[0],id);h.advance(5000);
+ await assert.rejects(a.feed(query()),a.FeedBusy);assert.equal(h.builds,0);
+});
+
+test('a changed revision cannot use the preceding revision as a fallback',async()=>{
+ const h=harness();h.publish();h.advance(10000);h.rev('rev-b');const a=h.instance();h.locks.set('feed-v1:build:rev-b:'+Math.floor((start+10000)/10000),'foreign');
+ await assert.rejects(a.feed(query()),a.FeedBusy);assert.equal(h.builds,0);
+});
+
+test('revision is rechecked after fallback storage read and stale candidate is rejected',async()=>{
+ const h=harness();h.publish();h.advance(10000);const a=h.instance(),oldKey='feed-v1:latest:rev-a:'+Math.floor(start/10000);
+ h.locks.set('feed-v1:build:rev-a:'+Math.floor((start+10000)/10000),'foreign');
+ h.onRead(async key=>{if(key===oldKey)h.rev('rev-b');return null;});
+ await assert.rejects(a.feed(query()),a.FeedBusy);assert.equal(h.builds,0);
+});
+
+test('future or expired prior snapshot is not a usable contention fallback',async()=>{
+ for(const invalid of ['future','expired']){
+  const h=harness(),id=h.publish();h.advance(10000);const a=h.instance();h.locks.set('feed-v1:build:rev-a:'+Math.floor((start+10000)/10000),'foreign');
+  const prepared=h.records.get('feed-v1:snapshot:'+id);if(invalid==='future')prepared.asOf=start+10001;else prepared.expiresAt=start+9999;
+  await assert.rejects(a.feed(query()),a.FeedBusy);assert.equal(h.builds,0);
+ }
+});
+
+test('stalled prior-pointer read is bounded by existing shared deadline; late result cannot decode',async()=>{
+ const h=harness(),id=h.publish(),a=h.instance(),stalled=gate();h.advance(10000);h.locks.set('feed-v1:build:rev-a:'+Math.floor((start+10000)/10000),'foreign');
+ const oldKey='feed-v1:latest:rev-a:'+Math.floor(start/10000);h.onRead(async key=>{if(key===oldKey)await stalled.promise;return null;});
+ const began=performance.now();await assert.rejects(a.feed(query()),a.FeedBusy);assert(performance.now()-began<2000);const before=h.events.length;
+ stalled.resolve();await pause(20);assert.equal(h.events.length,before);assert.equal(h.decodes,0);assert.equal(h.activeTimers.size,0);
+});
+
+test('an old cursor remains snapshot-bound while the latest request uses a short fallback',async()=>{
+ const h=harness(),id=h.publish(),a=h.instance();h.advance(10000);h.locks.set('feed-v1:build:rev-a:'+Math.floor((start+10000)/10000),'foreign');
+ const first=await a.feed(query());h.advance(6000);
+ const old=await a.feed(query('cursor='+first.id));assert.equal(old.id.split('.')[0],id);assert.equal(h.builds,0);
+});
+
+test('fallback query bindings remain distinct while sharing the retained public snapshot',async()=>{
+ const h=harness(),id=h.publish(),a=h.instance();h.advance(10000);h.locks.set('feed-v1:build:rev-a:'+Math.floor((start+10000)/10000),'foreign');
+ const result=await Promise.all([a.feed(query('q=one')),a.feed(query('q=two'))]);
+ assert.equal(result[0].id.split('.')[0],id);assert.equal(result[1].id.split('.')[0],id);assert.notEqual(result[0].id,result[1].id);
 });

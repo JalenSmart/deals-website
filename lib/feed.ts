@@ -10,8 +10,9 @@ import {encodeSnapshot,decodeSnapshot,type EncodedSnapshot} from "./feed-codec";
 const FORMAT="feed-v1";
 const SHARED_WAIT_MS=1200;
 const MAX_LOCAL_FLIGHTS=4;
+const MAX_CONTENTION_AGE_MS=15000;
 const engine=createFeedEngine({categoryIds,bestCouponPlan});
-type Retained={id:string;prepared:PreparedCatalog};
+type Retained={id:string;prepared:PreparedCatalog;fallbackUntil?:number};
 type Pointer={id:string;expiresAt:number};
 let recent:{version:string;value:Retained}|null=null;
 // Share public prepared data only; request queries and identities stay separate.
@@ -37,6 +38,24 @@ async function readPointer(key:string,rev:string,cancelled?:()=>boolean):Promise
   const value=await retained(pointer.id,cancelled);
   return !cancelled?.()&&value?.prepared.revision===rev?value:null;
 }
+function fallbackCandidate(value:Retained|null|undefined,rev:string):Retained|null{
+  const now=Date.now(),asOf=value?.prepared.asOf;
+  if(!value||value.prepared.revision!==rev||typeof asOf!=="number"||!Number.isSafeInteger(asOf)||asOf>now||now-asOf>=MAX_CONTENTION_AGE_MS||value.prepared.expiresAt<=now)return null;
+  return {...value,fallbackUntil:Math.min(asOf+MAX_CONTENTION_AGE_MS,value.prepared.expiresAt)};
+}
+async function contentionFallback(key:string,rev:string,cancelled:()=>boolean):Promise<Retained|null>{
+  if(cancelled())return null;
+  let value=fallbackCandidate(recent?.value,rev);
+  if(!value){
+    const split=key.lastIndexOf(":"),bucket=Number(key.slice(split+1));
+    if(!Number.isSafeInteger(bucket)||bucket<1)return null;
+    value=fallbackCandidate(await readPointer(key.slice(0,split+1)+(bucket-1),rev,cancelled),rev);
+  }
+  if(cancelled()||!value)return null;
+  // A revision can change while a cold isolate loads the previous bucket.
+  if(await revision()!==rev||cancelled())return null;
+  return fallbackCandidate(value,rev);
+}
 async function waitForPointer(key:string,rev:string):Promise<Retained|null>{
   let ended=false,timer:ReturnType<typeof setTimeout>|undefined,delayTimer:ReturnType<typeof setTimeout>|undefined;
   let settleDelay:(()=>void)|undefined;
@@ -53,6 +72,7 @@ async function waitForPointer(key:string,rev:string):Promise<Retained|null>{
       const value=await readPointer(key,rev,()=>ended);
       if(ended)return null;
       if(value)return value;
+      if(delay===0){const fallback=await contentionFallback(key,rev,()=>ended);if(ended)return null;if(fallback)return fallback;}
     }
     return null;
   })();
@@ -98,7 +118,7 @@ async function loadLatest(rev:string,version:string):Promise<Retained>{
 }
 async function latest():Promise<Retained>{
   const rev=await revision(),version=`${rev}:${Math.floor(Date.now()/10000)}`;
-  if(recent?.version===version&&recent.value.prepared.expiresAt>Date.now())return recent.value;
+  if(recent?.version===version&&recent.value.prepared.expiresAt>Date.now()&&(recent.value.fallbackUntil===undefined||recent.value.fallbackUntil>Date.now()))return recent.value;
   const previous=flights.get(version);if(previous)return previous;
   if(flights.size>=MAX_LOCAL_FLIGHTS)throw busy();
   const pending=loadLatest(rev,version);flights.set(version,pending);

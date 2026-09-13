@@ -7,6 +7,7 @@ import "./carousel.css";
 import "./polish.css";
 import "./walmart-cart-planner.css";
 import "./coupon-library.css";
+import "./price-history.css";
 
 export const metadata: Metadata = {
   title: "Price Deals — Find your next great deal",

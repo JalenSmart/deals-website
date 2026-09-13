@@ -8,6 +8,13 @@
       "when": 1789261142894,
       "tag": "0000_brown_bedlam",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1789286963338,
+      "tag": "0001_rich_wild_pack",
+      "breakpoints": true
     }
   ]
 }
