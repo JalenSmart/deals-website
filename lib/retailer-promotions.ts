@@ -1,0 +1,40 @@
+export const PROMOTION_TTL_MS=30*60*1000;
+export type RetailerPromotion={
+  id:string;retailerId:string;retailer:string;title:string;subtitle:string;code:string;terms:string[];
+  sourceUrl:string;shopUrl:string;detailsUrl:string;observedAt:string;validUntil:number;
+  validFromDate:string;validThroughDate:string;datePrecision:'date-only';sourceTimezone:null;
+  checkoutVerified:false;cartCalculationAllowed:false;
+};
+export type RetailerPromotionFeed={retailerId:string;retailer:string;observedAt:string;entries:RetailerPromotion[]};
+export function calendarBounds(from:string,through:string){
+  const date=(value:string)=>{const at=Date.parse(value+'T00:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(at)||new Date(at).toISOString().slice(0,10)!==value)throw new TypeError('Invalid campaign date');return at;};
+  const start=date(from),end=date(through);if(end<start)throw new TypeError('Invalid campaign window');
+  // Visibility bounds, not a merchant-supplied expiry: the intersection of all civil time zones.
+  return {start:start+12*3600000,end:end+24*3600000-14*3600000};
+}
+export function retailerPromotionUrl(value:string,host='www.skechers.com'){
+  const url=new URL(value.trim());
+  if(url.protocol!=='https:'||url.hostname!==host||url.port||url.username||url.password)throw new TypeError('Invalid campaign link');
+  return url.href;
+}
+export function currentPromotion(row:RetailerPromotion,now=Date.now()){
+  try{
+    const observed=Date.parse(row.observedAt),bounds=calendarBounds(row.validFromDate,row.validThroughDate);
+    return row.retailerId==='skechers'&&row.retailer==='Skechers'&&row.datePrecision==='date-only'&&row.sourceTimezone===null&&row.checkoutVerified===false&&row.cartCalculationAllowed===false&&
+      [row.id,row.title,row.subtitle,row.code].every(x=>typeof x==='string'&&x.length>0&&x.length<=500)&&/^[A-Z0-9_-]{2,40}$/.test(row.code)&&
+      Array.isArray(row.terms)&&row.terms.length>0&&row.terms.length<=20&&row.terms.every(x=>typeof x==='string'&&x.length>0&&x.length<=10000)&&
+      [row.sourceUrl,row.shopUrl,row.detailsUrl].every(x=>typeof x==='string'&&x.length<=2048&&!!retailerPromotionUrl(x))&&
+      Number.isFinite(observed)&&observed<=now+5000&&observed>now-PROMOTION_TTL_MS&&Number.isFinite(row.validUntil)&&row.validUntil<=Math.min(observed+PROMOTION_TTL_MS,bounds.end)&&row.validUntil>now&&now>=bounds.start;
+  }catch{return false;}
+}
+export function retailerPromotionQuery(records:RetailerPromotionFeed[],params:URLSearchParams,now=Date.now()){
+  for(const key of params.keys())if(!['store','q'].includes(key)||params.getAll(key).length!==1)throw new TypeError('Invalid campaign filter');
+  const store=params.get('store')||'all',q=(params.get('q')||'').trim();
+  if(!/^[a-z0-9-]{1,80}$/.test(store)||q.length>120)throw new TypeError('Invalid campaign filter');
+  const all=[...new Map(records.flatMap(feed=>feed&&Array.isArray(feed.entries)?feed.entries.filter(row=>row&&row.retailerId===feed.retailerId&&row.observedAt===feed.observedAt&&currentPromotion(row,now)):[]).map(row=>[row.id,row])).values()];
+  const stores=[...new Set(all.map(row=>row.retailerId))].map(id=>({id,name:all.find(row=>row.retailerId===id)!.retailer,count:all.filter(row=>row.retailerId===id).length}));
+  const words=q.normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
+  const rows=all.filter(row=>(store==='all'||row.retailerId===store)&&words.every(word=>`${row.retailer} ${row.title} ${row.subtitle} ${row.code} ${row.terms.join(' ')}`.normalize('NFKC').toLowerCase().includes(word)));
+  return {rows,total:rows.length,stores};
+}
+export type RetailerPromotionPage=ReturnType<typeof retailerPromotionQuery>;

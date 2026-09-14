@@ -14,6 +14,7 @@ import {createSteamCollector} from './steam-featured';
 import {ULTA,createUltaCollector} from './ulta-progressive';
 import {dealNewsProviders} from './dealnews';
 import {GROCERY,groceryCollectors} from './grocery-sources';
+import {SKECHERS_PROMOTIONS,collectSkechersPromotions} from './skechers-promotions';
 export {gamerpower} from './gamerpower';
 export {parseAmazon,amazonPublic} from "./amazon-public";
 export const steam=createSteamCollector({request,normalize});
@@ -111,11 +112,12 @@ export function parseUlta(html:string):Deal[]{
   return [...new Map(items.filter(p=>!String(p.salePrice).includes(" - ")&&!String(p.listPrice).includes(" - ")).map(p=>{const price=Number(String(p.salePrice).replace(/[^\d.]/g,""));const originalPrice=Number(String(p.listPrice).replace(/[^\d.]/g,""));return normalize({id:`ulta-${p.productId}`,source:"ulta",retailer:"Ulta Beauty",retailerId:"ulta",title:`${p.brandName||""} ${p.productName}`.trim(),category:"beauty",price,originalPrice,image:p.image?.imageUrl||"",url:new URL(p.action.url,"https://www.ulta.com").href,availability:"unknown",coupon:p.promoText||null,note:"Shade and size availability varies."});}).filter(d=>d.originalPrice&&d.price<d.originalPrice).map(d=>[d.id,d])).values()];
 }
 export const ulta=createUltaCollector({request,parseDeals:parseUlta,failure:(message,retryAfterMs,status,nextCursor)=>new SourceError(message,retryAfterMs,status,nextCursor)});
-export type CollectionBatch={deals:Deal[];publisherFeed?:import('./dealnews').PublisherFeed;productObservations?:import('./product-domain').ProductObservation[];withdraw?:string[];snapshot?:boolean;cursor?:string;message?:string;intervalMs?:number};
+export type CollectionBatch={deals:Deal[];promotionFeed?:import('./retailer-promotions').RetailerPromotionFeed;publisherFeed?:import('./dealnews').PublisherFeed;productObservations?:import('./product-domain').ProductObservation[];withdraw?:string[];snapshot?:boolean;cursor?:string;message?:string;intervalMs?:number};
 export type Provider = { id: string; name: string; intervalMs: number; ttlMs?:number; run: (cursor?:string) => Promise<Deal[]|CollectionBatch>; configured: boolean; setup?: string; external?:boolean; };
 export function getProviders(config: Record<string,string|undefined> = {}): Provider[] { const result:Provider[]=[
   ...additionalProviders(),
   ...dealNewsProviders(),
+  {id:'skechers',name:'Skechers · Official coupons',configured:true,intervalMs:SKECHERS_PROMOTIONS.intervalMs,run:collectSkechersPromotions},
   {id:'aldi',name:'ALDI · Price Drops',configured:true,...GROCERY.aldi,run:groceryCollectors.aldi},
   {id:'lidl',name:'Lidl · Weekly Deals',configured:true,...GROCERY.lidl,run:groceryCollectors.lidl},
   {id:'ebay',name:'eBay',configured:config.EBAY_FEATURED_ACCESS_CONFIRMED==='true',intervalMs:600000,ttlMs:1800000,

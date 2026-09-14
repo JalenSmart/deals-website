@@ -18,7 +18,7 @@ function setup(initial=[row('FIRST'),row('SECOND')],writer=async()=>{}){
  let now=BASE,rows=initial,error='',totalPages=1;const h=reactHarness(),writes=[];
  const hooks={useCouponFeed(params){const page=Number(params.get('page')||1);return{data:{rows,total:rows.length,page,totalPages,nextPage:page<totalPages?page+1:null,retailers:[{id:'oldnavy',name:'Old Navy',count:rows.length}]},loading:false,error,retry(){}};}};
  class ClockDate extends Date{static now(){return now;}}
- const dependencies={react:h.react,'react/jsx-runtime':jsxRuntime,'lucide-react':new Proxy({},{get:(_,name)=>name}),'./use-coupon-feed':hooks};const exports={};
+ const dependencies={react:h.react,'react/jsx-runtime':jsxRuntime,'lucide-react':new Proxy({},{get:(_,name)=>name}),'./use-coupon-feed':hooks,'./use-retailer-promotions':{useRetailerPromotions:()=>({data:{rows:[],stores:[]},loading:false,error:''})},'../lib/retailer-promotions':{currentPromotion:()=>false}};const exports={};
  Function('require','exports','Date','navigator',compiled)(key=>{if(!(key in dependencies))throw Error(key);return dependencies[key];},exports,ClockDate,{clipboard:{writeText:code=>{writes.push(code);return writer(code);}}});
  h.render(()=>exports.default({now}));
  const button=code=>find(h.view,node=>node.type==='button'&&node.props['aria-label']===`Copy coupon ${code}`);

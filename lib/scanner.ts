@@ -49,6 +49,7 @@ export async function scan(lane:ScanLane="all") {
       const successfulAt=new Date().toISOString();
       if(batch.productObservations){const {writeProductObservations}=await import('./product-repository');await writeProductObservations(batch.productObservations);}
       if(batch.publisherFeed)await putRecord(`publisher-feed:${batch.publisherFeed.retailerId}`,'publisher-feed',batch.publisherFeed,Date.parse(batch.publisherFeed.observedAt)+1800000);
+      if(batch.promotionFeed)await putRecord(`retailer-promotions:${batch.promotionFeed.retailerId}`,'retailer-promotions',batch.promotionFeed,Date.parse(batch.promotionFeed.observedAt)+1800000);
       await writeDeals(deals,p.ttlMs??(p.id==="bestbuy"?3600000:p.id==="amazon"&&config().KEEPA_API_KEY?12*3600000:Math.max(p.intervalMs*3,180000)));
       if(batch.withdraw?.length)await withdrawDeals(batch.withdraw);
       // Scope snapshots describe only this discovery feed. Removed cards are withdrawn; paged catalogs use explicit product observations.
