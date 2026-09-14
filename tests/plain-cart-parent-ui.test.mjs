@@ -55,7 +55,7 @@ const shelfRequest=h=>find(h.view.library,n=>n.type==='PublisherShelf').props.se
 const manualDraft={title:'Fixture coupon estimate',code:'SAVEFIXTURE',kind:'amount',amountCents:200,mechanism:'code',scope:{kind:'items',itemIds:['100']},channel:'any',expiresAt:null};
 
 test('direct section links scroll after the restored planner mounts and never jump again on later edits',()=>{
- for(const id of ['official-promotions-title','coupon-library-title','store-offers','wcp-basket-title']){
+ for(const id of ['official-promotions-title','official-store-promotions','official-coupon-discoveries','product-coupon-discoveries','coupon-library-title','store-offers','wcp-basket-title']){
   const h=harness([],`#${id}`);assert.deepEqual(h.scrolls,[{id,options:{block:'start',behavior:'auto'},viewType:'Planner'}]);
   h.view.onSearch('coffee');h.render();h.view.onChannel('pickup');h.render();assert.equal(h.scrolls.length,1);h.unmount();
  }
