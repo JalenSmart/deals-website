@@ -21,7 +21,7 @@ export async function scan(lane:ScanLane="all") {
     if(old&&old.nextCheck>Date.now()){results.push(old);return;}
     if(!await claim(`scanner:${p.id}`,owner,90000)){if(old)results.push(old);return;}
     const started=Date.now();
-    const fencedPromotion=['officedepot','jcpenney'].includes(p.id)&&storageName()==='D1';
+    const fencedPromotion=['officedepot','jcpenney','kohls'].includes(p.id)&&storageName()==='D1';
     const finishPromotion=async(status:ScanStatus,promotionFeed?:import('./retailer-promotions').RetailerPromotionFeed)=>{
       const won=await completeHostedPromotion({source:p.id,owner,revision:crypto.randomUUID(),status,promotionFeed});
       const stored=won?status:await getRecord<ScanStatus>(`source:${p.id}`);if(stored)results.push(stored);

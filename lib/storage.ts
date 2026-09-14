@@ -93,7 +93,7 @@ export async function release(name:string,owner:string) {
 export async function beginPublicCollector(active:PublicLease,expiresAt:number):Promise<boolean>{
   if(active.mode==='promotions-v1'){
     if(supabase())throw new Error('Promotion collector storage is unavailable');
-    const batch=buildPromotionCollectorBegin({active,expiresAt,nonce:crypto.randomUUID(),name:active.source==='officedepot'?'Office Depot · Official coupons':'JCPenney · Official coupons'});
+    const batch=buildPromotionCollectorBegin({active,expiresAt,nonce:crypto.randomUUID(),name:active.source==='officedepot'?'Office Depot · Official coupons':active.source==='kohls'?"Kohl's · Official coupons":'JCPenney · Official coupons'});
     return publicCollectorCompletionWon(await db().batch(batch.statements.map(({sql,params})=>db().prepare(sql).bind(...params))),batch.completionIndex);
   }
   if(supabase())return rpc<boolean>("pd_begin_public_collector",{p_source:active.source,p_lease:active.lease,p_value:JSON.stringify(active),p_expires:expiresAt});

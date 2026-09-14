@@ -5,10 +5,13 @@ const SITE=fileURLToPath(new URL('..',import.meta.url)).replace(/[\\/]$/,'');
 const clone=value=>JSON.parse(JSON.stringify(value));
 const {parseOfficeDepotPromotions}=await import(pathToFileURL(SITE+'/lib/officedepot-promotions.ts'));
 const {parseJCPenneyPromotions}=await import(pathToFileURL(SITE+'/lib/jcpenney-promotions.ts'));
-const {currentPromotion,PROMOTION_TTL_MS}=await import(pathToFileURL(SITE+'/lib/retailer-promotions.ts'));
+const {parseKohlsPromotions}=await import(pathToFileURL(SITE+'/lib/kohls-promotions.ts'));
+const kohlsDetails=fs.readFileSync(SITE+'/tests/fixtures/kohls-printpass.html','utf8');
+const {currentPromotion,calendarBounds,PROMOTION_TTL_MS}=await import(pathToFileURL(SITE+'/lib/retailer-promotions.ts'));
 const definitions=[
  {source:'officedepot',now:Date.parse('2026-09-14T04:00:52.790Z'),parse:parseOfficeDepotPromotions,fixture:'officedepot-promotions.html'},
- {source:'jcpenney',now:Date.parse('2026-09-14T03:13:46Z'),parse:parseJCPenneyPromotions,fixture:'jcpenney-promotions.html'}
+ {source:'jcpenney',now:Date.parse('2026-09-14T03:13:46Z'),parse:parseJCPenneyPromotions,fixture:'jcpenney-promotions.html'},
+ {source:'kohls',now:Date.parse('2026-09-14T06:20:00Z'),parse:(html,at)=>parseKohlsPromotions(html,kohlsDetails,'https://www.kohls.com/ecom/PrintPass/GENERIC_CUSTOMERAPPRECIATION/20260910.html',at),fixture:'kohls-listing.html'}
 ].map(def=>({...def,html:fs.readFileSync(SITE+'/tests/fixtures/'+def.fixture,'utf8')}));
 
 export function buildCases(){
@@ -49,7 +52,7 @@ export function buildCases(){
   add('foreign source URL',input=>{input.feed.entries[0].sourceUrl='https://example.test/';});
   add('noncanonical source path',input=>{input.feed.entries[0].sourceUrl=def.source==='officedepot'?'https://www.officedepot.com/':'https://www.jcpenney.com/';});
   add('foreign shop URL',input=>{input.feed.entries[0].shopUrl='https://example.test/';});
-  add('wrong precision',input=>{input.feed.entries[0].datePrecision='date-only';});
+  add('wrong precision',input=>{input.feed.entries[0].datePrecision=def.source==='kohls'?'minute':'date-only';});
   add('wrong source zone',input=>{input.feed.entries[0].sourceTimezone=def.source==='officedepot'?'America/Chicago':'America/New_York';});
   add('invented later TTL',input=>{input.feed.entries[0].validUntil=input.now+PROMOTION_TTL_MS+1;});
   add('expired row',input=>{input.feed.entries[0].validUntil=input.now;});
@@ -67,6 +70,11 @@ export function buildCases(){
    add('ID date mismatch',input=>{input.feed.entries[0].id='officedepot:SUMMER20:2026-09-25';});
    add('invented start',input=>{input.feed.entries[0].startsAt='2026-06-21T03:00:00Z';});
    add('incorrect Eastern deadline',input=>{input.feed.entries[0].expiresAt='2026-09-27T04:59:00.000Z';});
+  }else if(def.source==='kohls'){
+   add('invented timestamp',input=>{input.feed.entries[0].expiresAt='2026-09-20T23:59:59-05:00';});
+   add('missing date-only start',input=>{input.feed.entries[0].validFromDate=null;});
+   add('wrong PrintPass family',input=>{input.feed.entries[0].detailsUrl='https://www.kohls.com/ecom/PrintPass/OTHER/20260910.html';});
+   add('wrong source calendar identity',input=>{input.feed.entries[0].validThroughDate='2026-09-21';});
   }else{
    add('duplicate code with distinct item ID',input=>{const row=clone(input.feed.entries[0]);row.id='jcpenney:00000000-0000-4000-8000-000000000000:'+row.code;input.feed.entries.push(row);});
    add('missing item ID',input=>{input.feed.entries[0].id='jcpenney::'+input.feed.entries[0].code;});
@@ -93,7 +101,8 @@ export async function runProbes(validate){
    for(let index=0;index<output.entries.length;index++){
     const row=output.entries[index],original=before.entries[index];assert.equal(row.observedAt,iso);
     assert(currentPromotion(row,entry.now),'consumer validation failed');
-    assert(row.validUntil<=Math.min(original.validUntil,at+PROMOTION_TTL_MS,Date.parse(original.expiresAt)),'validity extended');
+    const end=original.datePrecision==='date-only'?calendarBounds(original.validFromDate,original.validThroughDate).end:Date.parse(original.expiresAt);
+    assert(row.validUntil<=Math.min(original.validUntil,at+PROMOTION_TTL_MS,end),'validity extended');
     const strip=value=>{const{observedAt,validUntil,...rest}=value;return rest;};assert.deepEqual(strip(row),strip(original),'advertised evidence changed');
    }
    results.push({name:entry.name,passed:true,expected:'accept',actual:'accepted with bounded identical evidence'});

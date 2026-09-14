@@ -6,7 +6,7 @@ import {dirname} from 'node:path';
 export const TRUSTED_PRODUCTION_ORIGINS = Object.freeze([
   'https://price-deals-radar.jonathandc-dev.chatgpt.site',
 ]);
-export const ALLOWED_SOURCES = Object.freeze(['bestbuy','officedepot','jcpenney']);
+export const ALLOWED_SOURCES = Object.freeze(['bestbuy','officedepot','jcpenney','kohls']);
 const PROMOTION_RETRY_MS=30*60_000;
 export const LIMITS = Object.freeze({
   responseBytes: 131_072, requestBytes: 1_200_000, requestTimeoutMs: 20_000,

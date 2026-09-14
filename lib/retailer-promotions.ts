@@ -23,6 +23,13 @@ export function retailerPromotionUrl(value:string,host='www.skechers.com'){
   if(url.protocol!=='https:'||url.hostname!==host||url.port||url.username||url.password)throw new TypeError('Invalid campaign link');
   return url.href;
 }
+export function kohlsPromotionDetailsUrl(value:string){
+  const url=new URL(retailerPromotionUrl(value,'www.kohls.com'));
+  const path=/^\/ecom\/PrintPass\/GENERIC_CUSTOMERAPPRECIATION\/(\d{4})(\d{2})(\d{2})\.html$/.exec(url.pathname);
+  if(!path||url.search||url.hash)throw new TypeError('Invalid Kohl\'s campaign link');
+  calendarBounds(`${path[1]}-${path[2]}-${path[3]}`,`${path[1]}-${path[2]}-${path[3]}`);
+  return url.href;
+}
 export function zonedPromotionEnd(date:string,timeZone:'America/Chicago'|'America/New_York'){
   if(!['America/Chicago','America/New_York'].includes(timeZone))throw new TypeError('Unknown campaign time zone');
   calendarBounds(date,date);
@@ -50,11 +57,12 @@ export function currentPromotion(row:RetailerPromotion,now=Date.now()){
   try{
     const observed=Date.parse(row.observedAt);
     const skechers=row.retailerId==='skechers'&&row.retailer==='Skechers'&&row.datePrecision==='date-only'&&typeof row.validFromDate==='string'&&row.sourceTimezone===null&&row.expiresAt===undefined;
+    const kohls=row.retailerId==='kohls'&&row.retailer==="Kohl's"&&row.datePrecision==='date-only'&&typeof row.validFromDate==='string'&&row.sourceTimezone===null&&row.expiresAt===undefined&&!('startsAt' in row)&&row.id===`kohls:${row.code}:${row.validFromDate}:${row.validThroughDate}`&&row.sourceUrl==='https://www.kohls.com/sale-event/todays-deals.jsp'&&row.shopUrl==='https://www.kohls.com/'&&kohlsPromotionDetailsUrl(row.detailsUrl)===row.detailsUrl;
     const walgreens=row.retailerId==='walgreens'&&row.retailer==='Walgreens'&&row.datePrecision==='minute'&&row.sourceTimezone==='America/Chicago'&&row.validFromDate===null;
     const officedepot=row.retailerId==='officedepot'&&row.retailer==='Office Depot'&&row.datePrecision==='minute'&&row.sourceTimezone==='America/New_York'&&row.validFromDate===null&&row.sourceUrl==='https://www.officedepot.com/l/global-coupon'&&row.detailsUrl===row.sourceUrl&&row.shopUrl===row.sourceUrl;
     const jcpenney=row.retailerId==='jcpenney'&&row.retailer==='JCPenney'&&row.datePrecision==='second';
     const staples=row.retailerId==='staples'&&row.retailer==='Staples'&&row.datePrecision==='date-only'&&row.validFromDate===null&&row.sourceTimezone===null&&row.expiresAt===undefined&&row.termsAvailability==='not-supplied'&&row.redemption==='retailer-clip'&&row.manualCodeEntryVerified===false&&['online','in-store-and-online'].includes(row.channel||'')&&/^\d{5}$/.test(row.code)&&row.sourceUrl==='https://www.staples.com/sbd/cre/coupons'&&row.detailsUrl===row.sourceUrl;
-    if(!skechers&&!walgreens&&!jcpenney&&!staples&&!officedepot)return false;
+    if(!skechers&&!kohls&&!walgreens&&!jcpenney&&!staples&&!officedepot)return false;
     if(!staples&&[row.termsAvailability,row.redemption,row.manualCodeEntryVerified,row.channel].some(value=>value!==undefined))return false;
     const bounds=row.datePrecision==='date-only'?(row.validFromDate===null?{start:observed-5000,end:calendarBounds(row.validThroughDate,row.validThroughDate).end}:calendarBounds(row.validFromDate,row.validThroughDate)):row.datePrecision==='minute'?{start:observed-5000,end:zonedPromotionEnd(row.validThroughDate,row.sourceTimezone)}:{start:offsetPromotionTime(row.startsAt).at,end:offsetPromotionTime(row.expiresAt).at};
     if(row.datePrecision==='minute'&&row.expiresAt!==new Date(bounds.end).toISOString())return false;
@@ -62,7 +70,7 @@ export function currentPromotion(row:RetailerPromotion,now=Date.now()){
     return row.checkoutVerified===false&&row.cartCalculationAllowed===false&&
       [row.id,row.title,row.subtitle,row.code].every(x=>typeof x==='string'&&x.length>0&&x.length<=500)&&/^[A-Z0-9_-]{2,40}$/.test(row.code)&&
       Array.isArray(row.terms)&&(staples?row.terms.length===0:row.terms.length>0)&&row.terms.length<=20&&row.terms.every(x=>typeof x==='string'&&x.length>0&&x.length<=10000)&&
-      [row.sourceUrl,row.shopUrl,row.detailsUrl].every(x=>typeof x==='string'&&x.length<=2048&&!!retailerPromotionUrl(x,skechers?'www.skechers.com':walgreens?'www.walgreens.com':staples?'www.staples.com':officedepot?'www.officedepot.com':'www.jcpenney.com'))&&
+      [row.sourceUrl,row.shopUrl,row.detailsUrl].every(x=>typeof x==='string'&&x.length<=2048&&!!retailerPromotionUrl(x,skechers?'www.skechers.com':kohls?'www.kohls.com':walgreens?'www.walgreens.com':staples?'www.staples.com':officedepot?'www.officedepot.com':'www.jcpenney.com'))&&
       Number.isFinite(observed)&&observed<=now+5000&&observed>now-PROMOTION_TTL_MS&&Number.isFinite(row.validUntil)&&row.validUntil<=Math.min(observed+PROMOTION_TTL_MS,bounds.end)&&row.validUntil>now&&now>=bounds.start;
   }catch{return false;}
 }
