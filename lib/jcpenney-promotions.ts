@@ -1,6 +1,7 @@
 import {load} from 'cheerio';
 import {request} from './retailer-core';
 import {offsetPromotionTime,PROMOTION_TTL_MS,retailerPromotionUrl,type RetailerPromotion,type RetailerPromotionFeed} from './retailer-promotions';
+import {parseJCPenneyInStore} from './jcpenney-instore';
 
 export const JCPENNEY_PROMOTIONS={url:'https://www.jcpenney.com/m/jcpenney-coupons',intervalMs:15*60*1000};
 const clean=(value:string)=>value.replace(/\s+/g,' ').trim();
@@ -46,7 +47,8 @@ export function parseJCPenneyPromotions(html:string,now=Date.now(),response?:JCP
   if(!record(iris)||iris.active!==true||!Array.isArray(iris.content?.rows))throw new Error('JCPenney coupon layout is incomplete');
   const layoutStart=publicationTime(iris.publishingStartDate),layoutEnd=publicationTime(iris.publishingEndDate);
   if(layoutEnd<=layoutStart||now<layoutStart||now>=layoutEnd)throw new Error('JCPenney coupon layout is outside its publication window');
-  const collections=iris.content.rows.flatMap((row:any)=>Array.isArray(row?.columns)?row.columns.flatMap((column:any)=>Array.isArray(column?.components)?column.components:[]):[]).filter((component:any)=>component?.componentType==='couponlist'&&component.content?.redeemingChannel==='online');
+  const components=iris.content.rows.flatMap((row:any)=>Array.isArray(row?.columns)?row.columns.flatMap((column:any)=>Array.isArray(column?.components)?column.components:[]):[]);
+  const collections=components.filter((component:any)=>component?.componentType==='couponlist'&&component.content?.redeemingChannel==='online');
   if(collections.length!==1||collections[0].active!==true||!Array.isArray(collections[0].content.items)||collections[0].content.items.length>50)throw new Error('JCPenney online coupon collection changed');
   const sections=$('[id^="comp_couponlist_"]').toArray().filter(node=>clean($(node).find('[automationid="at-coupon-channel-name"]').text())==='Online');
   if(sections.length!==1)throw new Error('JCPenney online coupon display changed');
@@ -79,10 +81,10 @@ export function parseJCPenneyPromotions(html:string,now=Date.now(),response?:JCP
     if(!item.active||now<Math.max(start.at,publishedStart)||now>=Math.min(end.at,publishedEnd))continue;
     entries.push({id:`jcpenney:${item.id}:${code}`,retailerId:'jcpenney',retailer:'JCPenney',title,subtitle:'Online code. Eligible products and payment requirements are listed in the terms.',code,terms:content.disclaimer.split(/\n\s*\n/).map(clean).filter(Boolean),sourceUrl:JCPENNEY_PROMOTIONS.url,shopUrl,detailsUrl:JCPENNEY_PROMOTIONS.url,observedAt,validUntil:Math.min(now+PROMOTION_TTL_MS,end.at,publishedEnd,layoutEnd),validFromDate:start.date,validThroughDate:end.date,datePrecision:'second',sourceTimezone:end.timezone,startsAt:content.offerStartDate,expiresAt:content.offerEndDate,checkoutVerified:false,cartCalculationAllowed:false});
   }
-  return {retailerId:'jcpenney',retailer:'JCPenney',observedAt,entries};
+  return {retailerId:'jcpenney',retailer:'JCPenney',observedAt,entries:[...entries,...parseJCPenneyInStore($,components,{now,layoutStart,layoutEnd,publicationTime})]};
 }
 export async function collectJCPenneyPromotions(){
   const response=await request(JCPENNEY_PROMOTIONS.url,{redirect:'manual'});
   const promotionFeed=parseJCPenneyPromotions(await response.text(),Date.now(),{status:response.status,contentType:response.headers.get('content-type')});
-  return {deals:[],promotionFeed,message:`${promotionFeed.entries.length} official online coupon offers observed; product and payment restrictions apply`};
+  return {deals:[],promotionFeed,message:`${promotionFeed.entries.length} official online and in-store offers observed; product, payment and redemption restrictions apply`};
 }

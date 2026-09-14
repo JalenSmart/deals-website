@@ -16,11 +16,13 @@ const fields={
 };
 export const publicPromotionFeed=z.object({
   retailerId:promotionSource,retailer:label,observedAt:z.string().datetime({offset:true}),
-  entries:z.array(z.discriminatedUnion('datePrecision',[
+  entries:z.array(z.union([z.discriminatedUnion('datePrecision',[
     z.object({...fields,datePrecision:z.literal('date-only'),sourceTimezone:z.null(),validFromDate:date,validThroughDate:date}).strict(),
     z.object({...fields,datePrecision:z.literal('minute'),sourceTimezone:z.literal('America/New_York'),validFromDate:z.null(),validThroughDate:date,expiresAt:z.string().datetime()}).strict(),
     z.object({...fields,datePrecision:z.literal('second'),sourceTimezone:z.string().max(12),validFromDate:date,validThroughDate:date,startsAt:z.string().max(40),expiresAt:z.string().max(40)}).strict(),
-  ])).max(50),
+  ]),z.object({...fields,retailerId:z.literal('jcpenney'),retailer:z.literal('JCPenney'),code:z.null(),channel:z.literal('in-store'),
+    inStoreRedemption:z.enum(['teacher-id','original-barcode']),sourceItemId:z.string().regex(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/),
+    datePrecision:z.literal('second'),sourceTimezone:z.string().max(12),validFromDate:date,validThroughDate:date,startsAt:z.string().max(40),expiresAt:z.string().max(40)}).strict()])).max(50),
 }).strict();
 
 export function validatePublicPromotions(input:unknown,lease:PublicLease,now:number):RetailerPromotionFeed{
@@ -34,12 +36,12 @@ export function validatePublicPromotions(input:unknown,lease:PublicLease,now:num
   if(feed.retailerId!==source||feed.retailer!==retailer)throw new TypeError('Cross-source feed');
   const acceptedAt=Math.min(observed,now),observedAt=new Date(acceptedAt).toISOString(),ids=new Set<string>(),codes=new Set<string>();
   const entries=feed.entries.map(row=>{
-    const sourceItemId=source==='jcpenney'?row.id.slice('jcpenney:'.length,-(row.code.length+1)):'';
+    const sourceItemId=source==='jcpenney'?(row.code===null?row.sourceItemId:row.id.slice('jcpenney:'.length,-(row.code.length+1))):'';
     if(row.retailerId!==source||row.retailer!==retailer||row.observedAt!==feed.observedAt||row.sourceUrl!==url||(source!=='kohls'&&row.detailsUrl!==url)||
-      ids.has(row.id)||codes.has(row.code)||!currentPromotion(row,now)||
+      ids.has(row.id)||row.code!==null&&codes.has(row.code)||!currentPromotion(row,now)||
       (source==='kohls'?row.datePrecision!=='date-only':source==='officedepot'?(row.datePrecision!=='minute'||row.id!==`officedepot:${row.code}:${row.validThroughDate}`||row.shopUrl!==url):
-        (row.datePrecision!=='second'||!row.id.startsWith('jcpenney:')||!row.id.endsWith(':'+row.code)||sourceItemId.length<1||sourceItemId.length>100||/[\x00-\x1f\x7f]/.test(sourceItemId))))throw new TypeError('Invalid promotion observation');
-    ids.add(row.id);codes.add(row.code);
+        (row.datePrecision!=='second'||(row.code===null?row.id!==`jcpenney:instore:${sourceItemId}`:!row.id.startsWith('jcpenney:')||!row.id.endsWith(':'+row.code))||sourceItemId.length<1||sourceItemId.length>100||/[\x00-\x1f\x7f]/.test(sourceItemId))))throw new TypeError('Invalid promotion observation');
+    ids.add(row.id);if(row.code!==null)codes.add(row.code);
     // The parser may impose an earlier CMS publication deadline. Never extend it.
     const end=row.datePrecision==='date-only'?calendarBounds(row.validFromDate,row.validThroughDate).end:Date.parse(row.expiresAt);
     const normalized={...row,observedAt,validUntil:Math.min(row.validUntil,acceptedAt+PROMOTION_TTL_MS,end)};

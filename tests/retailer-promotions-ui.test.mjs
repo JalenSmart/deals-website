@@ -133,3 +133,19 @@ test('future rewards have usable account instructions and original terms without
  const pampers=s.cards().find(card=>textOf(card).includes('Pampers'));assert.match(textOf(pampers),/omits AM or PM/);assert.match(textOf(pampers),/entire order is shipped or picked up/);assert.doesNotMatch(textOf(pampers),/Clip the offer|single use|Code to use|Advertised deadline:/);
  const beauty=s.cards().find(card=>textOf(card).includes('Beauty'));assert.match(textOf(beauty),/Excludes gift sets, Design Essentials/);s.h.unmount();
 });
+
+test('in-store teacher and salon offers show redemption instructions without invented checkout codes',()=>{
+ const parser=load('lib/jcpenney-promotions.ts'),rows=parser.parseJCPenneyPromotions(read('tests/fixtures/jcpenney-promotions.html'),PAGE_NOW).entries.filter(row=>row.code===null),s=pagedLibrary(rows);
+ assert.equal(s.cards().length,2);
+ for(const card of s.cards()){
+  assert.match(textOf(card),/In store only/);assert.doesNotMatch(textOf(card),/Future rewards|Code to use/);
+  assert.equal(find(card,node=>node.type==='code'),undefined);
+  assert.equal(find(card,node=>node.type==='button'),undefined);
+ }
+ const teacher=s.cards().find(card=>textOf(card).includes('TEACHER APPRECIATION'));
+ assert.match(textOf(teacher),/Present valid Teacher ID/);
+ const salon=s.cards().find(card=>textOf(card).includes('JCPenney Salon'));
+ assert.match(textOf(salon),/New salon clients only.*\$30 or more/);
+ const action=find(salon,node=>node.type==='a'&&textOf(node).includes('View original coupon & barcode'));
+ assert.equal(action.props.href,'https://www.jcpenney.com/m/jcpenney-coupons');s.h.unmount();
+});

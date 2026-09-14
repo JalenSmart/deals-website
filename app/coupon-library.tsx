@@ -60,11 +60,11 @@ export default function CouponLibrary({now}:{now:number}){
     <nav className="wcp-library-jumps" aria-label="Coupon types"><a href="#official-store-promotions">Store promotions</a><a href="#official-coupon-discoveries">Original coupons</a><a href="#product-coupon-discoveries">Product coupons</a></nav>
     <div ref={promotionHeading} tabIndex={-1} id="official-store-promotions" className="wcp-official-promotions" aria-labelledby="official-promotions-title"><h3 id="official-promotions-title">Direct from the store</h3><p className="wcp-support" role="status">{official.loading?'Checking saved store promotions…':official.error?<>{official.error} <button className="wcp-text-button" onClick={official.retry}>Try store promotions again</button></>:campaigns.length?`${campaigns.length} official store promotion${campaigns.length===1?'':'s'} matching your filters · Showing ${promotionStart+1}–${promotionStart+promotionRows.length}`:'No current official store promotions match these filters.'}</p>
     <div className="wcp-library-grid">{promotionRows.map(row=>{
-      const reward=row.benefit==='future-reward',clip=!reward&&row.redemption==='retailer-clip';
+      const reward=row.benefit==='future-reward',inStore=row.channel==='in-store',clip=!reward&&!inStore&&row.redemption==='retailer-clip';
       return <article className="wcp-library-card wcp-official-card" key={row.id}>
-        <div className="wcp-library-store"><Tag size={15}/>{row.retailer}<span>{reward?'Future rewards':'Official store offer'}</span></div>
+        <div className="wcp-library-store"><Tag size={15}/>{row.retailer}<span>{reward?'Future rewards':inStore?'In store only':'Official store offer'}</span></div>
         <h3>{row.title}</h3><p className="wcp-library-label">{row.subtitle}</p>
-        {!reward&&<div className="wcp-promotion-code"><span>{clip?'Published code':'Code to use'}</span><code>{row.code}</code></div>}
+        {row.code!==null&&<div className="wcp-promotion-code"><span>{clip?'Published code':'Code to use'}</span><code>{row.code}</code></div>}
         <p className="wcp-support">{reward?'Walgreens Cash is for a future purchase, not money off this order. Check qualifying products and spend requirements; combining offers is unconfirmed.':clip?'Clip the offer at Staples before shopping. Manual code entry has not been verified.':'Check product, order and account restrictions. Eligibility and stacking are confirmed at the store.'}</p>
         <details><summary>{clip?'Offer details & dates':'Full terms & dates'}</summary>
           {row.terms.map((term,index)=><p key={index}>{term}</p>)}
@@ -73,7 +73,7 @@ export default function CouponLibrary({now}:{now:number}){
           <p>Observed {new Date(row.observedAt).toLocaleString()}. Checkout has not been verified.</p>
           <a href={clip?row.shopUrl:row.detailsUrl} target="_blank" rel="noopener noreferrer">{clip?'Browse the offer’s products':'Read the store’s terms'} <ArrowUpRight size={16}/></a>
         </details>
-        <a href={clip?row.sourceUrl:row.shopUrl} target="_blank" rel="noopener noreferrer">{reward?'View reward at Walgreens':clip?'Clip at Staples':'Open store offer'} <span className="sr-only">(opens in a new tab)</span><ArrowUpRight size={16}/></a>
+        <a href={clip||inStore?row.sourceUrl:row.shopUrl} target="_blank" rel="noopener noreferrer">{inStore?row.inStoreRedemption==='original-barcode'?'View original coupon & barcode':'View teacher offer':reward?'View reward at Walgreens':clip?'Clip at Staples':'Open store offer'} <span className="sr-only">(opens in a new tab)</span><ArrowUpRight size={16}/></a>
       </article>;
     })}</div>
     {promotionPageCount>1&&!official.error&&<nav className="wcp-library-pages" aria-label="Official store promotion pages"><button className="wcp-secondary-button" disabled={official.loading||promotionPage<=1} onClick={()=>movePromotion(promotionPage-1)}><ArrowLeft size={16}/> Previous</button><span>{promotionPage} / {promotionPageCount}</span><button className="wcp-secondary-button" disabled={official.loading||promotionPage>=promotionPageCount} onClick={()=>movePromotion(promotionPage+1)}>Next <ArrowRight size={16}/></button></nav>}
