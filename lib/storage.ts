@@ -4,6 +4,8 @@ import type { Deal } from "./catalog";
 import {buildPublicCollectorCompletion,publicCollectorCompletionWon,DB_NOW_SQL} from "./public-collector-atomic.mjs";
 import {publicLeaseKey,type PublicLease} from "./public-collector";
 import {buildPromotionCollectorBegin,buildHostedPromotionCompletion} from './promotion-collector-atomic.mjs';
+import {buildHostedDiscoveryCompletion,DISCOVERY_RECORDS_SQL,decodeDiscoveryRecords,type DiscoveryCompletion} from './discovery-collector-atomic';
+import {OFFICIAL_DISCOVERY_KIND} from './official-coupon-discoveries';
 import type {RetailerPromotionFeed} from './retailer-promotions';
 import type {ScanStatus} from "./scanner";
 import {SOURCE_SUMMARIES_SQL,PUBLISHER_EXPIRIES_SQL,publisherExpiryValues,type PublisherExpiries} from "./catalog-records";
@@ -89,6 +91,11 @@ export async function readSourceSummaries():Promise<Omit<ScanStatus,'scopeIds'|'
   const rows=await db().prepare(SOURCE_SUMMARIES_SQL).bind(Date.now()).all<{value:string}>();
   return rows.results.map(row=>JSON.parse(row.value));
 }
+export async function readOfficialDiscoveries():Promise<unknown[]> {
+  if(supabase())throw new Error('Coupon discovery storage is unavailable');
+  const rows=await db().prepare(DISCOVERY_RECORDS_SQL).bind(OFFICIAL_DISCOVERY_KIND,Date.now()).all<{value:string|null}>();
+  return decodeDiscoveryRecords(rows.results);
+}
 export async function readPublisherExpiries():Promise<PublisherExpiries[]> {
   if(supabase())return (await listRecords<{retailerId:string;entries:{validUntil:string}[]}>('publisher-feed'))
     .map(feed=>({retailerId:feed.retailerId,expiries:publisherExpiryValues(feed.entries)}));
@@ -129,6 +136,11 @@ export async function completePublicCollector(input:{source:string;lease:string;
 export async function completeHostedPromotion(input:{source:string;owner:string;revision:string;status:ScanStatus;promotionFeed?:RetailerPromotionFeed}):Promise<boolean>{
   if(supabase())throw new Error('Promotion collector storage is unavailable');
   const batch=buildHostedPromotionCompletion(input);
+  return publicCollectorCompletionWon(await db().batch(batch.statements.map(({sql,params})=>db().prepare(sql).bind(...params))),batch.completionIndex);
+}
+export async function completeHostedDiscoveries(input:DiscoveryCompletion):Promise<boolean>{
+  if(supabase())throw new Error('Coupon discovery storage is unavailable');
+  const batch=buildHostedDiscoveryCompletion(input);
   return publicCollectorCompletionWon(await db().batch(batch.statements.map(({sql,params})=>db().prepare(sql).bind(...params))),batch.completionIndex);
 }
 export async function consumeLimit(key:string,max:number,windowMs:number):Promise<boolean> {

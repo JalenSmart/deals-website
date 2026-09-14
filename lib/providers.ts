@@ -20,6 +20,7 @@ import {JCPENNEY_PROMOTIONS,collectJCPenneyPromotions} from './jcpenney-promotio
 import {STAPLES_PROMOTIONS,collectStaplesPromotions} from './staples-promotions';
 import {OFFICEDEPOT_PROMOTIONS,collectOfficeDepotPromotions} from './officedepot-promotions';
 import {KOHLS_PROMOTIONS,collectKohlsPromotions} from './kohls-promotions';
+import {HARBOR_COUPONS,collectHarborCoupons} from './harborfreight-coupons';
 export {gamerpower} from './gamerpower';
 export {parseAmazon,amazonPublic} from "./amazon-public";
 export const steam=createSteamCollector({request,normalize});
@@ -117,10 +118,11 @@ export function parseUlta(html:string):Deal[]{
   return [...new Map(items.filter(p=>!String(p.salePrice).includes(" - ")&&!String(p.listPrice).includes(" - ")).map(p=>{const price=Number(String(p.salePrice).replace(/[^\d.]/g,""));const originalPrice=Number(String(p.listPrice).replace(/[^\d.]/g,""));return normalize({id:`ulta-${p.productId}`,source:"ulta",retailer:"Ulta Beauty",retailerId:"ulta",title:`${p.brandName||""} ${p.productName}`.trim(),category:"beauty",price,originalPrice,image:p.image?.imageUrl||"",url:new URL(p.action.url,"https://www.ulta.com").href,availability:"unknown",coupon:p.promoText||null,note:"Shade and size availability varies."});}).filter(d=>d.originalPrice&&d.price<d.originalPrice).map(d=>[d.id,d])).values()];
 }
 export const ulta=createUltaCollector({request,parseDeals:parseUlta,failure:(message,retryAfterMs,status,nextCursor)=>new SourceError(message,retryAfterMs,status,nextCursor)});
-export type CollectionBatch={deals:Deal[];promotionFeed?:import('./retailer-promotions').RetailerPromotionFeed;publisherFeed?:import('./dealnews').PublisherFeed;productObservations?:import('./product-domain').ProductObservation[];withdraw?:string[];snapshot?:boolean;cursor?:string;message?:string;intervalMs?:number};
+export type CollectionBatch={deals:Deal[];discoveryFeeds?:import('./official-coupon-discoveries').OfficialDiscoveryFeed[];promotionFeed?:import('./retailer-promotions').RetailerPromotionFeed;publisherFeed?:import('./dealnews').PublisherFeed;productObservations?:import('./product-domain').ProductObservation[];withdraw?:string[];snapshot?:boolean;cursor?:string;message?:string;intervalMs?:number};
 export type Provider = { id: string; name: string; intervalMs: number; ttlMs?:number; run: (cursor?:string) => Promise<Deal[]|CollectionBatch>; configured: boolean; setup?: string; external?:boolean; };
 export function getProviders(config: Record<string,string|undefined> = {}): Provider[] { const result:Provider[]=[
   ...additionalProviders(),
+  {id:'harborfreight',name:'Harbor Freight · Official coupons',configured:true,intervalMs:HARBOR_COUPONS.intervalMs,run:()=>collectHarborCoupons()},
   ...dealNewsProviders(),
   {id:'skechers',name:'Skechers · Official coupons',configured:true,intervalMs:SKECHERS_PROMOTIONS.intervalMs,run:collectSkechersPromotions},
   {id:'walgreens',name:'Walgreens · Official coupons',configured:true,intervalMs:WALGREENS_PROMOTIONS.intervalMs,run:collectWalgreensPromotions},

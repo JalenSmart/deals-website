@@ -1,6 +1,6 @@
 import { fastSource, type ScanLane } from "./scan-lanes";
 import { getProviders, validDeal, SourceError, bestbuyRefresh } from "./providers";
-import { claim, release, config, getRecord, putRecord, writeDeals, readSourceSummaries, readPublisherExpiries, readDeals, storageName, cleanup, withdrawDeals, consumeLimit, readWatchedDeals,completeHostedPromotion } from "./storage";
+import { claim, release, config, getRecord, putRecord, writeDeals, readSourceSummaries, readPublisherExpiries, readDeals, storageName, cleanup, withdrawDeals, consumeLimit, readWatchedDeals,completeHostedPromotion,completeHostedDiscoveries } from "./storage";
 import type { Catalog, SourceStatus } from "./catalog";
 import {collectorPublicStatus} from "./public-collector";
 import {publicImages} from "./public-images";
@@ -22,6 +22,11 @@ export async function scan(lane:ScanLane="all") {
     if(!await claim(`scanner:${p.id}`,owner,90000)){if(old)results.push(old);return;}
     const started=Date.now();
     const fencedPromotion=['officedepot','jcpenney','kohls'].includes(p.id)&&storageName()==='D1';
+    const fencedDiscovery=p.id==='harborfreight';
+    const finishDiscovery=async(status:ScanStatus,discoveryFeeds?:import('./official-coupon-discoveries').OfficialDiscoveryFeed[])=>{
+      const won=await completeHostedDiscoveries({source:p.id,owner,revision:crypto.randomUUID(),status,discoveryFeeds});
+      const stored=won?status:await getRecord<ScanStatus>(`source:${p.id}`);if(stored)results.push(stored);
+    };
     const finishPromotion=async(status:ScanStatus,promotionFeed?:import('./retailer-promotions').RetailerPromotionFeed)=>{
       const won=await completeHostedPromotion({source:p.id,owner,revision:crypto.randomUUID(),status,promotionFeed});
       const stored=won?status:await getRecord<ScanStatus>(`source:${p.id}`);if(stored)results.push(stored);
@@ -52,6 +57,12 @@ export async function scan(lane:ScanLane="all") {
       }
       const deals=batch.deals.filter(validDeal);
       const successfulAt=new Date().toISOString();
+      if(fencedDiscovery){
+        if(!batch.discoveryFeeds?.length||batch.deals.length||batch.withdraw||batch.productObservations||batch.publisherFeed||batch.promotionFeed||batch.cursor)throw new Error('Invalid official coupon discovery batch');
+        const status:ScanStatus={id:p.id,name:p.name,state:'live',count:0,checkedAt:successfulAt,lastSuccess:successfulAt,message:batch.message||'Official coupons checked · read source conditions',durationMs:Date.now()-started,nextCheck:Date.now()+p.intervalMs,failures:0};
+        await finishDiscovery(status,batch.discoveryFeeds);return;
+      }
+      if(batch.discoveryFeeds)throw new Error('Coupon discoveries require their dedicated source');
       if(fencedPromotion){
         if(!batch.promotionFeed||deals.length||batch.withdraw?.length||batch.productObservations||batch.publisherFeed)throw new Error('Invalid official coupon batch');
         const status:ScanStatus={id:p.id,name:p.name,state:'live',count:0,checkedAt:successfulAt,lastSuccess:successfulAt,message:batch.message||`${batch.promotionFeed.entries.length} official coupons checked · terms apply`,durationMs:Date.now()-started,nextCheck:Date.now()+p.intervalMs,failures:0};
@@ -74,6 +85,7 @@ export async function scan(lane:ScanLane="all") {
       }
       const failures=(old?.failures||0)+1;
       const status:ScanStatus={...old,id:p.id,name:p.name,state:"error",count:old?.count||0,checkedAt:new Date().toISOString(),message:error instanceof Error?error.message:"Source unavailable",durationMs:Date.now()-started,nextCheck:Date.now()+Math.max(error instanceof SourceError?error.retryAfterMs:0,Math.min(30*60000,p.intervalMs*2**Math.min(failures,4))),failures,cursor:error instanceof SourceError&&error.nextCursor!==undefined?error.nextCursor:old?.cursor};
+      if(fencedDiscovery){await finishDiscovery({...status,count:0});return;}
       if(fencedPromotion){await finishPromotion(status);return;}
       await putRecord(`source:${p.id}`,"source",status);await changed();results.push(status);
     } finally {await release(`scanner:${p.id}`,owner);}

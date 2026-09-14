@@ -1,5 +1,6 @@
 import publisherMerchants from './dealnews-merchants.json';
 const directRetailers=[
+  ['harborfreight','Harbor Freight','https://go.harborfreight.com/'],
   ['jcpenney','JCPenney','https://www.jcpenney.com/m/jcpenney-coupons'],
   ['aldi','ALDI','https://www.aldi.us/store/aldi/pages/price-drops'],['lidl','Lidl','https://www.lidl.com/c/lidl-plus/'],
   ["ebay","eBay","https://www.ebay.com/deals"],["disneystore","Disney Store","https://www.disneystore.com/"],["lg","LG","https://www.lg.com/us/promotions"],["mattressfirm","Mattress Firm","https://www.mattressfirm.com/sale"],

@@ -18,6 +18,7 @@ function renderLibrary(official){
  const dependencies={react:h.react,'react/jsx-runtime':jsxRuntime,'lucide-react':new Proxy({},{get:(_,name)=>name}),
   './use-coupon-feed':{useCouponFeed:()=>({data:{rows:[],retailers:[{id:'walmart',name:'Walmart',count:0}],total:0,page:1,totalPages:1},loading:false,error:'',retry(){}})},
   './use-retailer-promotions':{useRetailerPromotions:()=>official},'../lib/retailer-promotions':promotions};
+ Object.assign(dependencies,{'./use-official-discoveries':{useOfficialDiscoveries:()=>({data:null,error:'',loading:false,retry(){}})},'./official-coupon-shelf':{default:'OfficialCouponShelf'}});
  Function('require','exports',transpile(read('app/coupon-library.tsx')))(key=>{assert(key in dependencies,key);return dependencies[key];},exports);
  try{return h.render(()=>exports.default({now:Date.now()}));}finally{h.unmount();}
 }

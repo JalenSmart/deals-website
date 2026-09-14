@@ -3,6 +3,8 @@ import {useState,useRef,useEffect} from 'react';
 import {ArrowLeft,ArrowRight,ArrowUpRight,Copy,Search,Tag} from 'lucide-react';
 import {useCouponFeed} from './use-coupon-feed';
 import {useRetailerPromotions} from './use-retailer-promotions';
+import {useOfficialDiscoveries} from './use-official-discoveries';
+import OfficialCouponShelf from './official-coupon-shelf';
 import {currentPromotion,formatOffsetPromotionTime} from '../lib/retailer-promotions';
 import type {CouponCandidateRow} from '../lib/coupon-catalog';
 
@@ -13,8 +15,12 @@ export default function CouponLibrary({now}:{now:number}){
   const heading=useRef<HTMLElement>(null);
   const feed=useCouponFeed(new URLSearchParams({q:query,retailer,page:String(page)}));
   const official=useRetailerPromotions(query,retailer);
+  const discoveryScope=JSON.stringify([query,retailer]);
+  const [discoveryPage,setDiscoveryPage]=useState({scope:discoveryScope,page:1});
+  useEffect(()=>setDiscoveryPage({scope:discoveryScope,page:1}),[discoveryScope]);
+  const discoveries=useOfficialDiscoveries(query,retailer,discoveryPage.scope===discoveryScope?discoveryPage.page:1);
   const campaigns=official.error?[]:(official.data?.rows||[]).filter(row=>currentPromotion(row,now));
-  const stores=[...new Map([...(feed.data?.retailers||[]),...(official.data?.stores||[])].map(store=>[store.id,store])).values()].sort((a,b)=>a.name.localeCompare(b.name));
+  const stores=[...new Map([...(feed.data?.retailers||[]),...(official.data?.stores||[]),...(discoveries.data?.stores||[]).filter(store=>store.validUntil>now)].map(store=>[store.id,store])).values()].sort((a,b)=>a.name.localeCompare(b.name));
   const rows=feed.error?[]:(feed.data?.rows||[]).filter(row=>row.validUntil>now);
   const scope=JSON.stringify([query,retailer,page]);
   const latest=useRef({scope,rows});latest.current={scope,rows};
@@ -62,6 +68,7 @@ export default function CouponLibrary({now}:{now:number}){
         <a href={clip?row.sourceUrl:row.shopUrl} target="_blank" rel="noopener noreferrer">{clip?'Clip at Staples':'Open store offer'} <span className="sr-only">(opens in a new tab)</span><ArrowUpRight size={16}/></a>
       </article>;
     })}</div></div>
+    <OfficialCouponShelf feed={discoveries} now={now} onPage={page=>setDiscoveryPage({scope:discoveryScope,page})}/>
     <h3 className="wcp-discoveries-title">Offers found with individual products</h3>
     <div role="status" className="wcp-support">{feed.loading?'Finding coupon discoveries…':feed.error?<>{feed.error} <button className="wcp-text-button" onClick={feed.retry}>Try again</button></>:`${feed.data?.total||0} product-specific discoveries`}</div>
     {!feed.loading&&!feed.error&&!rows.length&&<div className="wcp-empty-offers"><Tag size={25}/><div><h3>No current coupon discoveries match.</h3><p>Try another search or check back as saved offers update.</p></div></div>}
