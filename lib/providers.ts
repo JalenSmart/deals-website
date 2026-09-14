@@ -21,6 +21,7 @@ import {STAPLES_PROMOTIONS,collectStaplesPromotions} from './staples-promotions'
 import {OFFICEDEPOT_PROMOTIONS,collectOfficeDepotPromotions} from './officedepot-promotions';
 import {KOHLS_PROMOTIONS,collectKohlsPromotions} from './kohls-promotions';
 import {HARBOR_COUPONS,collectHarborCoupons} from './harborfreight-coupons';
+import {CVS_PHOTO_PROMOTIONS,collectCvsPhotoPromotions} from './cvs-photo-promotions';
 export {gamerpower} from './gamerpower';
 export {parseAmazon,amazonPublic} from "./amazon-public";
 export const steam=createSteamCollector({request,normalize});
@@ -123,6 +124,7 @@ export type Provider = { id: string; name: string; intervalMs: number; ttlMs?:nu
 export function getProviders(config: Record<string,string|undefined> = {}): Provider[] { const result:Provider[]=[
   ...additionalProviders(),
   {id:'harborfreight',name:'Harbor Freight · Official coupons',configured:true,intervalMs:HARBOR_COUPONS.intervalMs,run:()=>collectHarborCoupons()},
+  {id:'cvs',name:'CVS Photo · Official coupons',configured:true,intervalMs:CVS_PHOTO_PROMOTIONS.intervalMs,run:collectCvsPhotoPromotions},
   ...dealNewsProviders(),
   {id:'skechers',name:'Skechers · Official coupons',configured:true,intervalMs:SKECHERS_PROMOTIONS.intervalMs,run:collectSkechersPromotions},
   {id:'walgreens',name:'Walgreens · Official coupons',configured:true,intervalMs:WALGREENS_PROMOTIONS.intervalMs,run:collectWalgreensPromotions},
