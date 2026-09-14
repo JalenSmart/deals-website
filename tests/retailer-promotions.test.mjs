@@ -59,6 +59,8 @@ test('public search reads only saved records and validates parameters before sto
 test('scheduled source replaces old campaigns, saves empty withdrawal and never refreshes prior data after failed fetch',async()=>{
  let now=NOW,mode='campaign';const records=new Map(),saved=[];class ClockDate extends Date{static now(){return now;}}
  const storage={config:()=>({}),getRecord:async key=>records.get(key)||null,putRecord:async(key,kind,value,expires)=>{records.set(key,value);saved.push({key,kind,value,expires});},claim:async key=>key!=='cleanup',release:async()=>{},writeDeals:async()=>{},withdrawDeals:async()=>{},consumeLimit:async()=>true};
+ storage.readSourceSummaries=async()=>[...records].filter(([key])=>key.startsWith('source:')).map(([,value])=>value);
+ storage.storageName=()=> 'memory';
  const provider={id:'skechers',name:'Skechers · Official coupons',configured:true,intervalMs:900000,run:async()=>{if(mode==='error')throw Error('Source unavailable');const promotionFeed=mode==='empty'?{...feed(),observedAt:new Date(now).toISOString(),entries:[]}:parser.parseSkechersPromotions(fixture,now);return{deals:[],promotionFeed};}};
  const scanner=moduleLoader({'./providers':{getProviders:()=>[provider],validDeal:()=>false,SourceError:class extends Error{}},'./storage':storage,'./public-collector':{},'./public-images':{}},{Date:ClockDate,crypto:webcrypto})('lib/scanner');
  await scanner.scan('heavy');const first=records.get('retailer-promotions:skechers');assert.equal(first.entries.length,1);assert.equal(saved.find(row=>row.kind==='retailer-promotions').expires,NOW+1800000);

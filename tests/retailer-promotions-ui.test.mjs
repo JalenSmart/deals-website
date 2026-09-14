@@ -120,3 +120,16 @@ test('coupon type links reach distinct focusable subsections',()=>{
  for(const id of ['official-store-promotions','product-coupon-discoveries'])assert.equal(s.byId(id).props.tabIndex,-1);
  assert.equal(s.byId('product-coupon-discoveries').props['aria-labelledby'],'product-coupon-discoveries-title');s.h.unmount();
 });
+
+test('future rewards have usable account instructions and original terms without checkout-code controls',()=>{
+ const parser=load('lib/walgreens-promotions.ts'),rows=parser.parseWalgreensPromotions(read('tests/fixtures/walgreens-promotions.html'),PAGE_NOW).entries.filter(row=>row.code===null),s=pagedLibrary(rows);
+ assert.equal(s.cards().length,6);
+ for(const card of s.cards()){
+  assert.match(textOf(card),/Future rewards/);assert.match(textOf(card),/for a future purchase, not money off this order/);
+  assert.equal(find(card,node=>node.type==='code'),undefined);assert.equal(find(card,node=>node.type==='button'),undefined);
+  const source=find(card,node=>node.type==='a'&&textOf(node).includes('View reward at Walgreens'));assert.equal(source.props.href,'https://www.walgreens.com/promotion/offer-details');
+ }
+ const clip=s.cards().find(card=>textOf(card).includes('spend $50+'));assert.match(textOf(clip),/Clip the offer.*single use/);
+ const pampers=s.cards().find(card=>textOf(card).includes('Pampers'));assert.match(textOf(pampers),/omits AM or PM/);assert.match(textOf(pampers),/entire order is shipped or picked up/);assert.doesNotMatch(textOf(pampers),/Clip the offer|single use|Code to use|Advertised deadline:/);
+ const beauty=s.cards().find(card=>textOf(card).includes('Beauty'));assert.match(textOf(beauty),/Excludes gift sets, Design Essentials/);s.h.unmount();
+});
