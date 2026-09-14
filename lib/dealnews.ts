@@ -23,14 +23,19 @@ export async function collectPublisherFeed(merchant:{retailerId:string;name:stri
   if(new TextEncoder().encode(JSON.stringify(feed)).length>1500000)throw new Error('Publisher report exceeds storage bounds');
   const deals=await Promise.all(entries.filter(entry=>entry.reportedPriceCents!==null).map(async entry=>normalize({
     id:`dealnews-${merchant.retailerId}-${await digest(entry.id)}`,source:`dealnews-${merchant.retailerId}`,retailer:merchant.name,retailerId:merchant.retailerId,
-    title:entry.title,category:classify(entry.title,['mcdonalds','chipotle','tacobell','burgerking','wendys','pizzahut','dominos','panera','chickfila','starbucks','dunkin'].includes(merchant.retailerId)?'food':'other'),price:entry.reportedPriceCents!/100,originalPrice:null,
+    title:entry.title,category:['mcdonalds','chipotle','tacobell','burgerking','wendys','pizzahut','dominos','panera','chickfila','starbucks','dunkin'].includes(merchant.retailerId)?'food':classify(entry.title,'other'),price:entry.reportedPriceCents!/100,originalPrice:null,
     image:entry.imageUrl||'',url:entry.url,condition:'unknown',availability:'unknown',firstSeen:parsed.observedAt,lastChecked:parsed.observedAt,
     availableAt:entry.publishedAt,endsAt:entry.validUntil,reference:'Publisher-reported offer',
     coupon:entry.couponCodes.length?`Reported code${entry.couponCodes.length>1?'s':''}: ${entry.couponCodes.join(', ')} · read eligibility below`:null,
     note:'Price reported by DealNews. Shipping, membership and coupon conditions are in the original report.',
     publisherOffer:{publisher:'DealNews',title:entry.title,url:entry.url,descriptionHtml:entry.descriptionHtml,publishedAt:entry.publishedAt,observedAt:entry.observedAt,expiresAt:entry.expiresAt},
   })));
-  const withdraw=await Promise.all(parsed.rejected.filter((row:{guid:string})=>row.guid?.startsWith('https://www.dealnews.com/')).map(async(row:{guid:string})=>`dealnews-${merchant.retailerId}-${await digest(row.guid)}`));
+  const pricedGuids=new Set(entries.filter(entry=>entry.reportedPriceCents!==null).map(entry=>entry.id));
+  const withdrawalGuids=new Set<string>([
+    ...entries.filter(entry=>entry.reportedPriceCents===null).map(entry=>entry.id),
+    ...parsed.rejected.map((row:{guid:string})=>row.guid),
+  ].filter(guid=>guid?.startsWith('https://www.dealnews.com/')&&!pricedGuids.has(guid)));
+  const withdraw=await Promise.all([...withdrawalGuids].map(async guid=>`dealnews-${merchant.retailerId}-${await digest(guid)}`));
   return {deals,publisherFeed:feed,withdraw,snapshot:false as const,message:`${deals.length} priced reports · ${entries.length} total publisher offers. Feed checked; retailer price and stock not independently confirmed.`};
 }
 export function dealNewsProviders():Provider[]{return merchants.map(merchant=>({id:`dealnews-${merchant.retailerId}`,name:`${merchant.name} · DealNews`,configured:true,intervalMs:PUBLISHER_INTERVAL,ttlMs:PUBLISHER_TTL,run:()=>collectPublisherFeed(merchant)}));}

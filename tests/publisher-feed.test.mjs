@@ -6,7 +6,7 @@ import {collectPublisherFeed,dealNewsProviders} from '../lib/dealnews.ts';
 import {createDealNewsParser} from '../lib/dealnews-feed.mjs';
 import {publisherQuery} from '../lib/publisher-query.ts';
 import {outbound} from '../lib/affiliate.ts';
-import {SourceError} from '../lib/retailer-core.ts';
+import {SourceError,retailCategory} from '../lib/retailer-core.ts';
 import {compile} from './v25-ux-harness.mjs';
 const now=Date.parse('2026-09-13T23:30:00Z');
 const merchant={retailerId:'walmart',name:'Walmart',url:'https://www.dealnews.com/s321/Walmart/?rss=1'};
@@ -21,6 +21,13 @@ test('priced publisher report preserves original content and exact referral; can
 });
 test('broad promotions remain searchable reports without fabricated prices',async()=>{
  const result=await collect([offer({title:'Walmart savings up to $20'})]);assert.equal(result.deals.length,0);assert.equal(result.publisherFeed.entries.length,1);assert.equal(result.publisherFeed.entries[0].reportedPriceCents,null);
+});
+
+test('upper and lower promotional price bounds never become exact prices',async()=>{
+ for(const ending of ['or less','or more','and under','and up']){
+  const result=await collect([offer({title:`Example meals for $20 ${ending}`})]);
+  assert.equal(result.deals.length,0);assert.equal(result.publisherFeed.entries.length,1);assert.equal(result.publisherFeed.entries[0].reportedPriceCents,null);
+ }
 });
 test('a different merchant is never relabeled as the selected retailer',async()=>{const result=await collect([offer({retailer:'Target'})]);assert.equal(result.deals.length,0);assert.equal(result.publisherFeed.entries.length,0);assert.equal(result.publisherFeed.rejected,1);});
 test('explicit expired description withdraws an earlier saved item despite future RSS expiry',async()=>{const result=await collect([offer({description:'<p>Deal ends September 7.</p>'})]);assert.equal(result.deals.length,0);assert.equal(result.withdraw.length,1);assert.match(result.withdraw[0],/^dealnews-walmart-/);});
@@ -43,3 +50,45 @@ function scannerHarness({limit=true,failure=false}={}){
 test('a publisher rate-limit response pauses sibling merchant feeds',async()=>{const h=scannerHarness({failure:true});await h.run();assert.deepEqual(h.calls,['walmart']);assert.equal(h.records.get('publisher:dealnews:cooldown').until,now+900000);assert.equal(h.records.get('source:dealnews-target').state,'pending');});
 test('application request budget queues work without issuing extra source requests',async()=>{const h=scannerHarness({limit:false});await h.run();assert.equal(h.calls.length,0);assert.equal(h.records.get('source:dealnews-walmart').state,'pending');});
 test('successful empty feeds persist shared report storage and honest zero counts',async()=>{const h=scannerHarness();await h.run();assert.deepEqual(h.calls,['walmart','target']);assert.equal(h.records.get('source:dealnews-walmart').reportCount,0);assert.ok(h.writes.some(row=>row.kind==='publisher-feed'));});
+test('an exact price withdrawn by current promotion data removes its earlier priced row immediately',async()=>{
+ const before=await collect([offer()]);
+ const after=await collect([offer({title:'Example headphones from $20',price:'0'})]);
+ assert.equal(after.deals.length,0);
+ assert.equal(after.publisherFeed.entries.length,1);
+ assert.equal(after.publisherFeed.entries[0].reportedPriceCents,null);
+ assert.deepEqual(after.withdraw,[before.deals[0].id]);
+});
+test('a rejected duplicate cannot withdraw a current accepted priced row',async()=>{
+ const after=await collect([offer(),offer({published:'Invalid'})]);
+ assert.equal(after.deals.length,1);
+ assert.equal(after.publisherFeed.entries.length,1);
+ assert.equal(after.publisherFeed.rejected,1);
+ assert.deepEqual(after.withdraw,[]);
+});
+test('multiple rejected copies withdraw a previously priced GUID exactly once',async()=>{
+ const before=await collect([offer()]);
+ const after=await collect([offer({description:'<p>Deal ends September 7.</p>'}),offer({published:'Invalid'})]);
+ assert.deepEqual(after.withdraw,[before.deals[0].id]);
+});
+test('a conflicting valid price duplicate still withdraws all prior price certainty',async()=>{
+ const before=await collect([offer()]);
+ const after=await collect([offer(),offer({price:'29.99',title:'Example headphones for $30'})]);
+ assert.equal(after.deals.length,0);
+ assert.equal(after.publisherFeed.entries.length,0);
+ assert.deepEqual(after.withdraw,[before.deals[0].id]);
+});
+
+const fixtures=[['burgerking','Burger King','Crown Nuggets Kids Meal'],['wendys',"Wendy's",'Small Classic Frosty'],['mcdonalds',"McDonald's",'Breakfast Sandwich'],['tacobell','Taco Bell','Crunchwrap Supreme'],['pizzahut','Pizza Hut','Medium Pizza'],['dominos',"Domino's",'Perfect Combo'],['chipotle','Chipotle','Burrito Bowl'],['panera','Panera Bread','Bread Bowl Soup'],['chickfila','Chick-fil-A','Chicken Sandwich'],['starbucks','Starbucks Store','Iced Latte'],['dunkin','Dunkin Donuts Shop','Iced Coffee']];
+const restaurantXml=(name,title)=>`<rss xmlns:dealnews="https://www.dealnews.com/rss" version="2.0"><channel><title>DealNews Offers</title><link>https://www.dealnews.com/</link><item><guid>https://www.dealnews.com/123.html</guid><title>${name} ${title} for $4</title><link>https://www.dealnews.com/123.html?iref=rss</link><pubDate>Sun, 13 Sep 2026 12:00:00 GMT</pubDate><description>Participating restaurant offer.</description><dealnews:retailer>${name}</dealnews:retailer><dealnews:price currency="USD">4</dealnews:price><dealnews:dealType>product</dealnews:dealType><dealnews:expires>2026-12-01T00:00:00Z</dealnews:expires></item></channel></rss>`;
+for(const [id,name,title] of fixtures)test(`${name} food category survives discovery and stored catalog reclassification`,async()=>{
+ const merchant={retailerId:id,name,url:'https://www.dealnews.com/?rss=1'};
+ const result=await collectPublisherFeed(merchant,async()=>new Response(restaurantXml(name,title)),now);
+ assert.equal(result.deals.length,1);
+ assert.equal(result.deals[0].category,'food');
+ assert.equal(retailCategory(result.deals[0]),'food');
+});
+test('restaurant fallback leaves nonrestaurant publisher products correctly classified',()=>{
+ assert.equal(retailCategory({source:'dealnews-walmart',retailerId:'walmart',url:'https://www.dealnews.com/123.html',title:'Kids Cotton T-Shirt',category:'other'}),'kids');
+ assert.equal(retailCategory({source:'dealnews-target',retailerId:'target',url:'https://www.dealnews.com/123.html',title:'Gaming OLED Television',category:'other'}),'electronics');
+});
+

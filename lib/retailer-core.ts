@@ -60,6 +60,7 @@ export function classify(title:string,fallback:Deal["category"]="other"):Deal["c
 }
 export function retailCategory(deal:Pick<Deal,"source"|"url"|"title"|"category">):Deal["category"]{
   if(["steam","cheapshark","gamerpower"].includes(deal.source))return deal.category;
+  if(['mcdonalds','chipotle','tacobell','burgerking','wendys','pizzahut','dominos','panera','chickfila','starbucks','dunkin'].some(id=>deal.source===`dealnews-${id}`))return 'food';
   const fallback:Record<string,Deal["category"]>={"home.woot.com":"home","tools.woot.com":"tools","sports.woot.com":"sports","sport.woot.com":"sports","shirt.woot.com":"clothing","grocery.woot.com":"grocery","computers.woot.com":"computers","electronics.woot.com":"electronics"};
   let host="";try{host=new URL(deal.url).hostname;}catch{}
   return classify(deal.title,fallback[host]||(deal.source==="ikea"?"home":deal.source==="homedepot"?"tools":deal.source==="rei"?"sports":deal.source==="nike"||deal.source==="oldnavy"?"clothing":deal.source==="ulta"?"beauty":"other"));
