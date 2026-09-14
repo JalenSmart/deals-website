@@ -6,7 +6,8 @@ type PromotionFields={
 };
 export type RetailerPromotion=PromotionFields & (
   {validFromDate:string;validThroughDate:string;datePrecision:'date-only';sourceTimezone:null;expiresAt?:never} |
-  {validFromDate:null;validThroughDate:string;datePrecision:'minute';sourceTimezone:'America/Chicago';expiresAt:string}
+  {validFromDate:null;validThroughDate:string;datePrecision:'minute';sourceTimezone:'America/Chicago';expiresAt:string} |
+  {validFromDate:string;validThroughDate:string;datePrecision:'second';sourceTimezone:string;startsAt:string;expiresAt:string}
 );
 export type RetailerPromotionFeed={retailerId:string;retailer:string;observedAt:string;entries:RetailerPromotion[]};
 export function calendarBounds(from:string,through:string){
@@ -29,18 +30,32 @@ export function centralPromotionEnd(date:string){
   if(wall(at)!==target)throw new TypeError('Ambiguous campaign deadline');
   return at;
 }
+export function offsetPromotionTime(value:string){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d[+-](?:0\d|1[0-4]):[0-5]\d$/.test(value))throw new TypeError('Invalid campaign timestamp');
+  calendarBounds(value.slice(0,10),value.slice(0,10));
+  const offset=value.slice(-6);
+  if(offset.slice(1,3)==='14'&&offset.slice(4)!=='00')throw new TypeError('Invalid campaign offset');
+  const at=Date.parse(value);if(!Number.isFinite(at))throw new TypeError('Invalid campaign timestamp');
+  return {at,date:value.slice(0,10),timezone:'UTC'+offset};
+}
+export function formatOffsetPromotionTime(value:string){
+  const time=offsetPromotionTime(value);
+  return new Date(value.slice(0,19)+'Z').toLocaleString('en-US',{timeZone:'UTC',dateStyle:'long',timeStyle:'medium'})+' '+time.timezone;
+}
 export function currentPromotion(row:RetailerPromotion,now=Date.now()){
   try{
     const observed=Date.parse(row.observedAt);
     const skechers=row.retailerId==='skechers'&&row.retailer==='Skechers'&&row.datePrecision==='date-only'&&row.sourceTimezone===null&&row.expiresAt===undefined;
     const walgreens=row.retailerId==='walgreens'&&row.retailer==='Walgreens'&&row.datePrecision==='minute'&&row.sourceTimezone==='America/Chicago'&&row.validFromDate===null;
-    if(!skechers&&!walgreens)return false;
-    const bounds=row.datePrecision==='date-only'?calendarBounds(row.validFromDate,row.validThroughDate):{start:observed-5000,end:centralPromotionEnd(row.validThroughDate)};
+    const jcpenney=row.retailerId==='jcpenney'&&row.retailer==='JCPenney'&&row.datePrecision==='second';
+    if(!skechers&&!walgreens&&!jcpenney)return false;
+    const bounds=row.datePrecision==='date-only'?calendarBounds(row.validFromDate,row.validThroughDate):row.datePrecision==='minute'?{start:observed-5000,end:centralPromotionEnd(row.validThroughDate)}:{start:offsetPromotionTime(row.startsAt).at,end:offsetPromotionTime(row.expiresAt).at};
     if(row.datePrecision==='minute'&&row.expiresAt!==new Date(bounds.end).toISOString())return false;
+    if(row.datePrecision==='second'&&(row.sourceTimezone!==offsetPromotionTime(row.expiresAt).timezone||row.validFromDate!==row.startsAt.slice(0,10)||row.validThroughDate!==row.expiresAt.slice(0,10)||bounds.end<=bounds.start))return false;
     return row.checkoutVerified===false&&row.cartCalculationAllowed===false&&
       [row.id,row.title,row.subtitle,row.code].every(x=>typeof x==='string'&&x.length>0&&x.length<=500)&&/^[A-Z0-9_-]{2,40}$/.test(row.code)&&
       Array.isArray(row.terms)&&row.terms.length>0&&row.terms.length<=20&&row.terms.every(x=>typeof x==='string'&&x.length>0&&x.length<=10000)&&
-      [row.sourceUrl,row.shopUrl,row.detailsUrl].every(x=>typeof x==='string'&&x.length<=2048&&!!retailerPromotionUrl(x,skechers?'www.skechers.com':'www.walgreens.com'))&&
+      [row.sourceUrl,row.shopUrl,row.detailsUrl].every(x=>typeof x==='string'&&x.length<=2048&&!!retailerPromotionUrl(x,skechers?'www.skechers.com':walgreens?'www.walgreens.com':'www.jcpenney.com'))&&
       Number.isFinite(observed)&&observed<=now+5000&&observed>now-PROMOTION_TTL_MS&&Number.isFinite(row.validUntil)&&row.validUntil<=Math.min(observed+PROMOTION_TTL_MS,bounds.end)&&row.validUntil>now&&now>=bounds.start;
   }catch{return false;}
 }
