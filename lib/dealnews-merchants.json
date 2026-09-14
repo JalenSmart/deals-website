@@ -253,5 +253,17 @@
     "name": "Harbor Freight Tools",
     "url": "https://www.dealnews.com/s1909/Harbor-Freight-Tools/?rss=1",
     "retailerUrl": "https://www.harborfreight.com/"
+  },
+  {
+    "retailerId": "dickssportinggoods",
+    "name": "Dick's Sporting Goods",
+    "url": "https://www.dealnews.com/s355/Dicks-Sporting-Goods/?rss=1",
+    "retailerUrl": "https://www.dickssportinggoods.com/"
+  },
+  {
+    "retailerId": "nordstromrack",
+    "name": "Nordstrom Rack",
+    "url": "https://www.dealnews.com/s41081/Nordstrom-Rack/?rss=1",
+    "retailerUrl": "https://www.nordstromrack.com/"
   }
 ]
