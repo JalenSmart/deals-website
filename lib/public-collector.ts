@@ -2,13 +2,14 @@ import {z} from "zod";
 import {categoryIds,type Deal,type SourceStatus} from "./catalog";
 import {validDeal} from "./retailer-core";
 import {validBestBuyPublicCursor} from "./bestbuy-public";
+import {promotionSource,publicPromotionFeed,PROMOTION_SOURCES} from './public-promotions';
 
 export const PUBLIC_COLLECTOR_SOURCE="bestbuy";
 export const PUBLIC_COLLECTOR_LEASE_MS=90000;
 export const publicLeaseKey=(source:string)=>`collector:public:${source}:lease`;
-export type PublicLease={lease:string;source:string;claimedAt:number;cursor?:string;mode:"public-v1";consumed?:boolean;completionState?:string};
+export type PublicLease={lease:string;source:string;claimedAt:number;cursor?:string;mode:"public-v1"|"promotions-v1";consumed?:boolean;completionState?:string};
 export function externallyCollected(source:string,settings:Record<string,string|undefined>){
-  return source===PUBLIC_COLLECTOR_SOURCE&&!settings.BESTBUY_API_KEY&&(settings.EXTERNAL_COLLECTOR_SOURCES||"").split(",").map(s=>s.trim()).includes(source);
+  return (source===PUBLIC_COLLECTOR_SOURCE?!settings.BESTBUY_API_KEY:PROMOTION_SOURCES.some(id=>id===source))&&(settings.EXTERNAL_COLLECTOR_SOURCES||"").split(",").map(s=>s.trim()).includes(source);
 }
 const text=z.string().max(2000),date=z.string().datetime({offset:true});
 const item=z.object({
@@ -21,9 +22,10 @@ const item=z.object({
 }).strict();
 const batch=z.object({deals:z.array(item).max(500),withdraw:z.array(z.string()).max(0).optional(),snapshot:z.literal(false),cursor:z.string().max(2000),message:z.string().max(1000).optional(),intervalMs:z.number().finite().optional()}).strict();
 export const publicCollectorPayload=z.discriminatedUnion("action",[
-  z.object({action:z.literal("claim"),source:z.literal(PUBLIC_COLLECTOR_SOURCE)}).strict(),
+  z.object({action:z.literal("claim"),source:z.enum(['bestbuy',...PROMOTION_SOURCES])}).strict(),
   z.object({action:z.literal("publish"),source:z.literal(PUBLIC_COLLECTOR_SOURCE),lease:z.string().uuid(),batch}).strict(),
-  z.object({action:z.literal("fail"),source:z.literal(PUBLIC_COLLECTOR_SOURCE),lease:z.string().uuid(),error:z.object({message:z.string().max(2000),retryAfterMs:z.number().finite().min(0).max(7*86400000),status:z.number().int().min(400).max(599).optional(),nextCursor:z.string().max(2000).optional()}).strict()}).strict(),
+  z.object({action:z.literal('publish-promotions'),source:promotionSource,lease:z.string().uuid(),mode:z.literal('promotions-v1'),complete:z.literal(true),feed:publicPromotionFeed}).strict(),
+  z.object({action:z.literal("fail"),source:z.enum(['bestbuy',...PROMOTION_SOURCES]),lease:z.string().uuid(),error:z.object({message:z.string().max(2000),retryAfterMs:z.number().finite().min(0).max(7*86400000),status:z.number().int().min(400).max(599).optional(),nextCursor:z.string().max(2000).optional()}).strict()}).strict(),
 ]);
 export function validatePublicBatch(input:z.infer<typeof batch>,lease:PublicLease,now:number):{deals:Deal[];cursor:string;message:string}{
   const cursor=validBestBuyPublicCursor(input.cursor);if(!cursor)throw new Error("Invalid cursor");

@@ -17,7 +17,7 @@ try {
   $collectorBstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($collectorEncrypted)
   try { $collectorSettings = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($collectorBstr) | ConvertFrom-Json }
   finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($collectorBstr) }
-  foreach ($collectorKey in @('SCAN_BASE_URL','PUBLIC_COLLECTOR_TOKEN','SITES_API_TOKEN')) {
+  foreach ($collectorKey in @('SCAN_BASE_URL','PUBLIC_COLLECTOR_TOKEN','SITES_API_TOKEN','PUBLIC_COLLECTOR_SOURCES')) {
     [Environment]::SetEnvironmentVariable($collectorKey, [string]$collectorSettings.$collectorKey, 'Process')
   }
   $collectorStage = 'runtime'
@@ -31,6 +31,6 @@ try {
   Write-Output ('Public collector could not start during ' + $collectorStage + '. Check the protected local configuration and Node installation.')
   exit 1
 } finally {
-  foreach ($collectorKey in @('SCAN_BASE_URL','PUBLIC_COLLECTOR_TOKEN','SITES_API_TOKEN')) { [Environment]::SetEnvironmentVariable($collectorKey,$null,'Process') }
+  foreach ($collectorKey in @('SCAN_BASE_URL','PUBLIC_COLLECTOR_TOKEN','SITES_API_TOKEN','PUBLIC_COLLECTOR_SOURCES')) { [Environment]::SetEnvironmentVariable($collectorKey,$null,'Process') }
   $collectorSettings=$null
 }

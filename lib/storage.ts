@@ -3,6 +3,8 @@ import {retailCategory} from "./retailer-core";
 import type { Deal } from "./catalog";
 import {buildPublicCollectorCompletion,publicCollectorCompletionWon,DB_NOW_SQL} from "./public-collector-atomic.mjs";
 import {publicLeaseKey,type PublicLease} from "./public-collector";
+import {buildPromotionCollectorBegin,buildHostedPromotionCompletion} from './promotion-collector-atomic.mjs';
+import type {RetailerPromotionFeed} from './retailer-promotions';
 import type {ScanStatus} from "./scanner";
 import {SOURCE_SUMMARIES_SQL,PUBLISHER_EXPIRIES_SQL,publisherExpiryValues,type PublisherExpiries} from "./catalog-records";
 import {historySeriesKey} from "./price-history-key.mjs";
@@ -89,6 +91,11 @@ export async function release(name:string,owner:string) {
   await db().prepare("DELETE FROM price_locks WHERE name=? AND owner=?").bind(name,owner).run();
 }
 export async function beginPublicCollector(active:PublicLease,expiresAt:number):Promise<boolean>{
+  if(active.mode==='promotions-v1'){
+    if(supabase())throw new Error('Promotion collector storage is unavailable');
+    const batch=buildPromotionCollectorBegin({active,expiresAt,nonce:crypto.randomUUID(),name:active.source==='officedepot'?'Office Depot · Official coupons':'JCPenney · Official coupons'});
+    return publicCollectorCompletionWon(await db().batch(batch.statements.map(({sql,params})=>db().prepare(sql).bind(...params))),batch.completionIndex);
+  }
   if(supabase())return rpc<boolean>("pd_begin_public_collector",{p_source:active.source,p_lease:active.lease,p_value:JSON.stringify(active),p_expires:expiresAt});
   const result=await db().prepare(`INSERT INTO price_records(key,kind,value,updated_at,expires_at)
 SELECT ?,'private',?,${DB_NOW_SQL},MIN(?,l.until) FROM price_locks l
@@ -96,14 +103,20 @@ WHERE l.name=? AND l.owner=? AND l.until>${DB_NOW_SQL} AND ?>${DB_NOW_SQL}
 ON CONFLICT(key) DO UPDATE SET kind=excluded.kind,value=excluded.value,updated_at=excluded.updated_at,expires_at=excluded.expires_at`).bind(publicLeaseKey(active.source),JSON.stringify(active),expiresAt,`scanner:${active.source}`,active.lease,expiresAt).run();
   return result.meta.changes===1;
 }
-export async function completePublicCollector(input:{source:string;lease:string;now:number;ttlMs:number;deals:Deal[];withdrawIds:string[];status:ScanStatus;revision:string}):Promise<boolean>{
+export async function completePublicCollector(input:{source:string;lease:string;now:number;ttlMs:number;deals:Deal[];withdrawIds:string[];status:ScanStatus;revision:string;mode?:PublicLease['mode'];promotionFeed?:RetailerPromotionFeed}):Promise<boolean>{
   const {statements,completionIndex}=buildPublicCollectorCompletion(input);
   if(supabase()){
+    if(input.mode==='promotions-v1'||input.promotionFeed)throw new Error('Promotion collector storage is unavailable');
     const rows=input.deals.map(d=>({id:d.id,data:JSON.stringify(d),first_seen:d.firstSeen,last_seen:new Date(input.now).toISOString(),expires_at:Math.min(input.now+input.ttlMs,Date.parse(d.lastChecked)+input.ttlMs,d.endsAt?Date.parse(d.endsAt):Infinity)}));
     return rpc<boolean>("pd_complete_public_collector",{p_source:input.source,p_lease:input.lease,p_rows:rows,p_withdraw_ids:input.withdrawIds,p_status:input.status,p_revision:input.revision});
   }
   const results=await db().batch(statements.map(({sql,params})=>db().prepare(sql).bind(...params)));
   return publicCollectorCompletionWon(results,completionIndex);
+}
+export async function completeHostedPromotion(input:{source:string;owner:string;revision:string;status:ScanStatus;promotionFeed?:RetailerPromotionFeed}):Promise<boolean>{
+  if(supabase())throw new Error('Promotion collector storage is unavailable');
+  const batch=buildHostedPromotionCompletion(input);
+  return publicCollectorCompletionWon(await db().batch(batch.statements.map(({sql,params})=>db().prepare(sql).bind(...params))),batch.completionIndex);
 }
 export async function consumeLimit(key:string,max:number,windowMs:number):Promise<boolean> {
   const now=Date.now();

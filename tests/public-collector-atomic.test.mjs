@@ -18,7 +18,7 @@ const dbNow=db=>Number(db.prepare(`SELECT ${DB_NOW_SQL} AS value`).get().value);
 function database(path=':memory:') { const db=new DatabaseSync(path); db.exec(schema); return db; }
 function seedLease(db,lease,{until=dbNow(db)+60000,expires=until,owner=lease,recordSource=source,recordLease=lease,kind='private',extra={}}={}) {
   db.prepare('INSERT OR REPLACE INTO price_locks(name,owner,until) VALUES(?,?,?)').run(lockName,owner,until);
-  db.prepare('INSERT OR REPLACE INTO price_records(key,kind,value,updated_at,expires_at) VALUES(?,?,?,?,?)').run(leaseKey,kind,JSON.stringify({lease:recordLease,source:recordSource,claimedAt:dbNow(db),cursor:null,mode:'public',...extra}),dbNow(db),expires);
+  db.prepare('INSERT OR REPLACE INTO price_records(key,kind,value,updated_at,expires_at) VALUES(?,?,?,?,?)').run(leaseKey,kind,JSON.stringify({lease:recordLease,source:recordSource,claimedAt:dbNow(db),cursor:null,mode:'public-v1',...extra}),dbNow(db),expires);
 }
 function fixture(db,overrides={}) {
   const now=dbNow(db),lease=randomUUID();seedLease(db,lease);
