@@ -61,3 +61,14 @@ test('clipboard failure replaces earlier success only while the failed offer rem
 test('late success and failure after unmount perform no state writes',async()=>{
  for(const reject of [false,true]){const pending=deferred(),s=setup(undefined,()=>pending.promise),copy=s.button('FIRST').props.onClick();s.h.unmount();if(reject)pending.reject(Error('denied'));else pending.resolve();await copy;assert.equal(s.h.writesAfterUnmount,0);}
 });
+
+test('reviewing an offer opens a separate tab so an unfinished cart estimate stays mounted',()=>{
+ const dealId='oldnavy-a/b?x=1&y=2',s=setup([row('FIRST',{dealId})]);
+ const review=find(s.h.view,node=>node.type==='a'&&node.props.href?.startsWith('/?deal='));
+ assert.equal(review.props.href,'/?deal='+encodeURIComponent(dealId));
+ assert.equal(review.props.target,'_blank');
+ assert.deepEqual(new Set(review.props.rel.split(/\s+/)),new Set(['noopener','noreferrer']));
+ assert.match(textOf(review),/opens in a new tab/);
+ assert.equal(review.props.onClick,undefined);
+ s.h.unmount();
+});

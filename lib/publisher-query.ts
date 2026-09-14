@@ -9,7 +9,7 @@ export function publisherQuery(records:PublisherFeed[],params:URLSearchParams,no
   const fresh=active.flatMap(feed=>feed.entries.filter(entry=>Number.isFinite(Date.parse(entry.validUntil))&&Date.parse(entry.validUntil)>now&&Date.parse(entry.validUntil)<=Date.parse(feed.observedAt)+1800000&&entry.retailerId===feed.retailerId));
   const unique=[...new Map(fresh.map(entry=>[entry.id,entry])).values()];
   const stores=active.map(feed=>({id:feed.retailerId,name:feed.retailer,count:unique.filter(entry=>entry.retailerId===feed.retailerId).length})).sort((a,b)=>a.name.localeCompare(b.name));
-  const rows=unique.filter(entry=>{if((store!=='all'&&entry.retailerId!==store)||(codes==='yes'&&entry.couponCodes.length===0))return false;const haystack=searchText(`${entry.retailer} ${entry.title} ${entry.descriptionText} ${entry.couponCodes.join(' ')}`);return terms.every(term=>haystack.includes(term));}).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)||a.id.localeCompare(b.id));
+  const rows=unique.filter(entry=>{if((store!=='all'&&entry.retailerId!==store)||(codes==='yes'&&entry.couponCodes.length===0))return false;const haystack=searchText(`${entry.retailer} ${entry.title} ${entry.category||''} ${entry.descriptionText} ${entry.couponCodes.join(' ')}`);return terms.every(term=>haystack.includes(term));}).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)||a.id.localeCompare(b.id));
   const totalPages=Math.max(1,Math.ceil(rows.length/12)),page=Math.min(Number(pageText),totalPages);
   return {publisher:'DealNews' as const,rows:rows.slice((page-1)*12,page*12),total:rows.length,totalPages,page,nextPage:page<totalPages?page+1:null,stores,checkedAt:active.map(feed=>feed.observedAt).sort().at(-1)||null};
 }

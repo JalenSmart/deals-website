@@ -79,6 +79,18 @@ test('disabled startup hides any prior data and is explicitly loading',async()=>
   assert.equal(out.pending,true);assert.equal(out.loading,true);assert.equal(out.count,null);assert.equal(out.deals.length,0);
 });
 
+test('grocery tool results preserve per-pound and member-only price conditions',async()=>{
+  const body=page('groceries',['pork','coffee']);
+  body.results=[
+    {...body.results[0],title:'Smithfield pork spareribs',retailer:'Lidl',price:1.99,priceUnit:'per lb',priceContext:'source-location'},
+    {...body.results[1],title:'Coffee',retailer:'Lidl',price:4.99,priceUnit:'12 oz package',membershipRequired:true,priceContext:'source-location'},
+  ];
+  const {feed}=setup([response(body)]);await feed.setQuery(query);
+  const [pork,coffee]=read(feed).deals;
+  assert.equal(pork.price,1.99);assert.equal(pork.priceUnit,'per lb');assert.equal(pork.priceContext,'source-location');assert.equal('membershipRequired' in pork,false);
+  assert.equal(coffee.priceUnit,'12 oz package');assert.equal(coffee.membershipRequired,true);assert.equal(coffee.priceContext,'source-location');
+});
+
 test('tool consumers retain game, loot and playtest distinctions with eligibility caveats',async()=>{
   const body=page('giveaways',['game','loot','playtest']);body.results=body.results.map((row,i)=>({...row,source:'gamerpower',price:0,giveawayType:['game','loot','playtest'][i]}));
   const {feed}=setup([response(body)]);await feed.setQuery(query);

@@ -31,10 +31,15 @@ async function storeSnapshot(id:string,encoded:EncodedSnapshot,expiresAt:number,
     await putRecord(snapshotKey(id),'feed-snapshot',encoded,expiresAt);return;
   }
   const parts=Math.ceil(encoded.data.length/SNAPSHOT_PART_BYTES);
-  for(let index=0;index<parts;index++){
+  for(let start=0;start<parts;start+=4){
     leaseCurrent();
-    const part:SnapshotPart={snapshot:id,index,data:encoded.data.slice(index*SNAPSHOT_PART_BYTES,(index+1)*SNAPSHOT_PART_BYTES)};
-    await putRecord(`${snapshotKey(id)}:part:${index}`,'feed-snapshot-part',part,expiresAt);
+    const writes=await Promise.allSettled(Array.from({length:Math.min(4,parts-start)},async(_,offset)=>{
+      const index=start+offset;
+      const part:SnapshotPart={snapshot:id,index,data:encoded.data.slice(index*SNAPSHOT_PART_BYTES,(index+1)*SNAPSHOT_PART_BYTES)};
+      await putRecord(`${snapshotKey(id)}:part:${index}`,'feed-snapshot-part',part,expiresAt);
+    }));
+    // Drain every started write before releasing the lease after any failure.
+    for(const result of writes)if(result.status==='rejected')throw result.reason;
   }
   leaseCurrent();
   const manifest:SnapshotManifest={encoding:'gzip-base64-parts',parts,dataLength:encoded.data.length,rawBytes:encoded.rawBytes};
