@@ -31,10 +31,10 @@ test('freshness covers all current source rows rather than only the filtered vis
  assert.equal(p.results.length,1);assert.equal(p.summary.sources.find(s=>s.id==='amazon')?.freshness?.total,2);
  assert.equal(p.summary.sources.find(s=>s.id==='bestbuy')?.freshness?.total,1);
 });
-test('expired listings leave both counts and freshness while remaining rows age on later pages',()=>{
+test('expired listings leave both counts and freshness while remaining ages retain the snapshot date',()=>{
  const prepared=prepare([row('old','amazon',60,{endsAt:iso(now+1000)}),row('young','amazon',10)]);
  const p=page(prepared,now+1000),s=p.summary.sources.find(s=>s.id==='amazon')!;
- assert.equal(s.count,1);assert.equal(s.freshness?.total,1);assert.equal(s.freshness?.oldestAgeMs,10*60000+1000);assert.equal(s.freshness?.asOf,now+1000);
+ assert.equal(s.count,1);assert.equal(s.freshness?.total,1);assert.equal(s.freshness?.oldestAgeMs,10*60000);assert.equal(s.freshness?.asOf,now);
 });
 test('future check times remain unknown and cannot inflate recently checked counts',()=>{
  const p=page(prepare([row('future','amazon',-1),row('current','amazon',0)])),s=p.summary.sources.find(s=>s.id==='amazon')!;
@@ -43,5 +43,5 @@ test('future check times remain unknown and cannot inflate recently checked coun
 test('stored gzip snapshots and independent requests recompute isolated freshness results',async()=>{
  const prepared=prepare([row('a','amazon',5)]),decoded=await decodeSnapshot(await encodeSnapshot(prepared)) as typeof prepared;
  const first=page(decoded);first.summary.sources[0].freshness!.total=999;
- const later=page(decoded,now+1000);assert.equal(later.summary.sources[0].freshness?.total,1);assert.equal(later.summary.sources[0].freshness?.medianAgeMs,301000);
+ const later=page(decoded,now+1000);assert.equal(later.summary.sources[0].freshness?.total,1);assert.equal(later.summary.sources[0].freshness?.medianAgeMs,300000);assert.equal(later.summary.sources[0].freshness?.asOf,now);
 });

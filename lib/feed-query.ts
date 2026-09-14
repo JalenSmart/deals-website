@@ -246,7 +246,9 @@ export function createFeedEngine({categoryIds,bestCouponPlan,storeIds=[]}:Depend
     // Skip expired positions after the page, so nextCursor never promises an empty page.
     while(end<surviving.length&&!surviving[end])end++;
     const nextCursor=end<snapshot.rows.length?encodeCursor({v:1,s:snapshot.id,r:snapshot.revision,o:end,l:limit}):null;
-    const freshness=createSourceFreshness(now);
+    // Date the sample to its snapshot so unchanged polling preserves the ETag.
+    // Expired rows still leave the sample at response time below.
+    const freshness=createSourceFreshness(snapshot.asOf);
     const summary=copySummary(snapshot.summary),counts=new Map<string,number>(),stores=new Map<string,number>(),sources=new Map<string,number>(),zips=new Map<string,number>();
     for(const row of snapshot.catalogRows){if(row.validUntil<=now)continue;const d=row.deal;freshness.record(d.source,d.lastChecked);counts.set(d.category,(counts.get(d.category)||0)+1);stores.set(d.retailerId,(stores.get(d.retailerId)||0)+1);sources.set(d.source,(sources.get(d.source)||0)+1);if(row.postalCode)zips.set(row.postalCode,(zips.get(row.postalCode)||0)+1);}
     summary.totalCurrent=[...counts.values()].reduce((a,b)=>a+b,0);summary.categories=summary.categories.map(c=>({...c,count:c.id==='all'?summary.totalCurrent:counts.get(c.id)||0}));
