@@ -32,42 +32,50 @@
   {
     "retailerId": "sephora",
     "name": "Sephora",
-    "url": "https://www.dealnews.com/s639/Sephora/?rss=1"
+    "url": "https://www.dealnews.com/s639/Sephora/?rss=1",
+    "retailerUrl": "https://www.sephora.com/"
   },
   {
     "retailerId": "footlocker",
     "name": "Foot Locker",
-    "url": "https://www.dealnews.com/s659/Foot-Locker/?rss=1"
+    "url": "https://www.dealnews.com/s659/Foot-Locker/?rss=1",
+    "retailerUrl": "https://www.footlocker.com/"
   },
   {
     "retailerId": "dsw",
     "name": "DSW",
-    "url": "https://www.dealnews.com/s3034/DSW/?rss=1"
+    "url": "https://www.dealnews.com/s3034/DSW/?rss=1",
+    "retailerUrl": "https://www.dsw.com/"
   },
   {
     "retailerId": "bathbodyworks",
     "name": "Bath & Body Works",
-    "url": "https://www.dealnews.com/s1693/Bath-Body-Works/?rss=1"
+    "url": "https://www.dealnews.com/s1693/Bath-Body-Works/?rss=1",
+    "retailerUrl": "https://www.bathandbodyworks.com/"
   },
   {
     "retailerId": "kroger",
     "name": "Kroger",
-    "url": "https://www.dealnews.com/s60550/Kroger/?rss=1"
+    "url": "https://www.dealnews.com/s60550/Kroger/?rss=1",
+    "retailerUrl": "https://www.kroger.com/"
   },
   {
     "retailerId": "mcdonalds",
     "name": "McDonald's",
-    "url": "https://www.dealnews.com/s60937/Mc-Donalds/?rss=1"
+    "url": "https://www.dealnews.com/s60937/Mc-Donalds/?rss=1",
+    "retailerUrl": "https://www.mcdonalds.com/us/en-us.html"
   },
   {
     "retailerId": "chipotle",
     "name": "Chipotle",
-    "url": "https://www.dealnews.com/s1446/Chipotle/?rss=1"
+    "url": "https://www.dealnews.com/s1446/Chipotle/?rss=1",
+    "retailerUrl": "https://www.chipotle.com/"
   },
   {
     "retailerId": "tacobell",
     "name": "Taco Bell",
-    "url": "https://www.dealnews.com/s42332/Taco-Bell/?rss=1"
+    "url": "https://www.dealnews.com/s42332/Taco-Bell/?rss=1",
+    "retailerUrl": "https://www.tacobell.com/"
   },
   {
     "retailerId": "ulta",
@@ -87,76 +95,91 @@
   {
     "retailerId": "jomashop",
     "name": "Jomashop",
-    "url": "https://www.dealnews.com/s4036/Jomashop/?rss=1"
+    "url": "https://www.dealnews.com/s4036/Jomashop/?rss=1",
+    "retailerUrl": "https://www.jomashop.com/"
   },
   {
     "retailerId": "adidas",
     "name": "adidas",
-    "url": "https://www.dealnews.com/s870/adidas/?rss=1"
+    "url": "https://www.dealnews.com/s870/adidas/?rss=1",
+    "retailerUrl": "https://www.adidas.com/us"
   },
   {
     "retailerId": "newbalance",
     "name": "New Balance",
-    "url": "https://www.dealnews.com/s3550/New-Balance/?rss=1"
+    "url": "https://www.dealnews.com/s3550/New-Balance/?rss=1",
+    "retailerUrl": "https://www.newbalance.com/"
   },
   {
     "retailerId": "crocs",
     "name": "Crocs",
-    "url": "https://www.dealnews.com/s5796/Crocs/?rss=1"
+    "url": "https://www.dealnews.com/s5796/Crocs/?rss=1",
+    "retailerUrl": "https://www.crocs.com/"
   },
   {
     "retailerId": "skechers",
     "name": "Skechers",
-    "url": "https://www.dealnews.com/s492/Skechers/?rss=1"
+    "url": "https://www.dealnews.com/s492/Skechers/?rss=1",
+    "retailerUrl": "https://www.skechers.com/"
   },
   {
     "retailerId": "puma",
     "name": "PUMA",
-    "url": "https://www.dealnews.com/s1135/PUMA/?rss=1"
+    "url": "https://www.dealnews.com/s1135/PUMA/?rss=1",
+    "retailerUrl": "https://us.puma.com/us/en"
   },
   {
     "retailerId": "underarmour",
     "name": "Under Armour",
-    "url": "https://www.dealnews.com/s2658/Under-Armour/?rss=1"
+    "url": "https://www.dealnews.com/s2658/Under-Armour/?rss=1",
+    "retailerUrl": "https://www.underarmour.com/en-us/"
   },
   {
     "retailerId": "burgerking",
     "name": "Burger King",
-    "url": "https://www.dealnews.com/s60736/Burger-King/?rss=1"
+    "url": "https://www.dealnews.com/s60736/Burger-King/?rss=1",
+    "retailerUrl": "https://www.bk.com/"
   },
   {
     "retailerId": "wendys",
     "name": "Wendy's",
-    "url": "https://www.dealnews.com/s60835/Wendys/?rss=1"
+    "url": "https://www.dealnews.com/s60835/Wendys/?rss=1",
+    "retailerUrl": "https://www.wendys.com/"
   },
   {
     "retailerId": "pizzahut",
     "name": "Pizza Hut",
-    "url": "https://www.dealnews.com/s1337/Pizza-Hut/?rss=1"
+    "url": "https://www.dealnews.com/s1337/Pizza-Hut/?rss=1",
+    "retailerUrl": "https://www.pizzahut.com/"
   },
   {
     "retailerId": "panera",
     "name": "Panera Bread",
-    "url": "https://www.dealnews.com/s59888/Panera-Bread/?rss=1"
+    "url": "https://www.dealnews.com/s59888/Panera-Bread/?rss=1",
+    "retailerUrl": "https://www.panerabread.com/en-us/home.html"
   },
   {
     "retailerId": "chickfila",
     "name": "Chick-fil-A",
-    "url": "https://www.dealnews.com/s1953/Chick-fil-A/?rss=1"
+    "url": "https://www.dealnews.com/s1953/Chick-fil-A/?rss=1",
+    "retailerUrl": "https://www.chick-fil-a.com/"
   },
   {
     "retailerId": "dominos",
     "name": "Domino's",
-    "url": "https://www.dealnews.com/s2726/Dominos/?rss=1"
+    "url": "https://www.dealnews.com/s2726/Dominos/?rss=1",
+    "retailerUrl": "https://www.dominos.com/en"
   },
   {
     "retailerId": "dunkin",
     "name": "Dunkin Donuts Shop",
-    "url": "https://www.dealnews.com/s46625/Dunkin-Donuts-Shop/?rss=1"
+    "url": "https://www.dealnews.com/s46625/Dunkin-Donuts-Shop/?rss=1",
+    "retailerUrl": "https://www.dunkindonuts.com/"
   },
   {
     "retailerId": "starbucks",
     "name": "Starbucks Store",
-    "url": "https://www.dealnews.com/s828/Starbucks-Store/?rss=1"
+    "url": "https://www.dealnews.com/s828/Starbucks-Store/?rss=1",
+    "retailerUrl": "https://www.starbucks.com/"
   }
 ]

@@ -23,7 +23,10 @@ export const observationSchema=z.object({
   if(!(expires>observed&&expires<=observed+LOCAL_REPORT_LIFETIME_MS))issue('An observation expires within six hours of being seen');
   if(o.productUrl!==null){
     try{const url=new URL(o.productUrl),store=retailerDirectory.find(s=>s.id===o.retailerId),host=store?new URL(store.url).hostname.replace(/^www\./,''):'';
-      if(!host||url.protocol!=='https:'||url.username||url.password||url.port||url.hash||!(url.hostname===host||url.hostname.endsWith('.'+host))||/(?:^|\/)(?:account|checkout|cart|orders?|login|signin)(?:\/|$)/i.test(url.pathname))issue('Product URL must belong to a product page at the selected retailer');
+      let pathname=decodeURIComponent(url.pathname);
+      for(let pass=0;pass<3&&/%[0-9a-f]{2}/i.test(pathname);pass++)pathname=decodeURIComponent(pathname);
+      const invalidPath=/%[0-9a-f]{2}/i.test(pathname)||/[\u0000-\u001f\u007f-\u009f]/u.test(pathname)||/(?:^|[\/\\])(?:account|checkout|cart|orders?|login|signin)(?:[\/\\]|$)/i.test(pathname);
+      if(!host||url.protocol!=='https:'||url.username||url.password||url.port||url.hash||!(url.hostname===host||url.hostname.endsWith('.'+host))||invalidPath)issue('Product URL must belong to a product page at the selected retailer');
     }catch{issue('Invalid product URL');}
   }
 }).transform(o=>{

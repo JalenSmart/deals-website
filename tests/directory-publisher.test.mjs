@@ -7,6 +7,18 @@ const overlay='app/store-directory.tsx';
 const merchantsPath=path.join(process.cwd(),'lib/dealnews-merchants.json');
 const stores=compile('lib/stores.ts',{'./dealnews-merchants.json':{default:fs.existsSync(merchantsPath)?JSON.parse(fs.readFileSync(merchantsPath,'utf8')):[]}}),icons=new Proxy({},{get:(_target,key)=>String(key)});
 const source=(id,state,count=0)=>({id,name:id,state,count,checkedAt:'2026-09-13T23:30:00Z',lastSuccess:'2026-09-13T23:20:00Z',message:''});
+
+test('every listed retailer remains directly reachable when no deal or publisher report is current',()=>{
+ const h=reactHarness(),m=compile(overlay,{'react':h.react,'lucide-react':icons,'./modal':{default:'Modal'},'../lib/stores':stores});
+ h.render(()=>m.default({summary:{totalCurrent:0,categories:[],retailers:[],localZipCounts:[],sources:[],updatedAt:'',scanning:false},onSelect(){},onClose(){}}));
+ for(const store of stores.retailerDirectory){
+  assert.ok(store.url,`Missing official website for ${store.name}`);
+  const link=find(h.view,node=>node.type==='a'&&node.props['aria-label']===`Visit ${store.name}`);
+  assert.ok(link,`Missing direct link for ${store.name}`);assert.equal(link.props.href,store.url);assert.equal(link.props.target,'_blank');
+  const url=new URL(link.props.href);assert.equal(url.protocol,'https:');assert.notEqual(url.hostname,'www.dealnews.com');
+ }
+ h.unmount();
+});
 function render(count,sources){const calls=[],h=reactHarness(),m=compile(overlay,{'react':h.react,'lucide-react':icons,'./modal':{default:'Modal'},'../lib/stores':stores});h.render(()=>m.default({summary:{totalCurrent:count,categories:[],retailers:count?[{id:'walmart',name:'Walmart',count}]:[],localZipCounts:[],sources,updatedAt:'',scanning:false},onSelect:id=>calls.push(id),onClose:()=>calls.push('closed')}));const row=find(h.view,n=>n.props?.className==='directory-row'&&[...nodes(n)].some(c=>c.type==='strong'&&textOf(c)==='Walmart'));return{h,row,calls,text:textOf(row)};}
 test('Publisher-only live offers do not inherit direct collector failure as offer freshness',()=>{const r=render(12,[source('walmart','error'),source('dealnews-walmart','live',12)]);assert.match(r.text,/12 publisher-reported offers · DealNews/);assert.match(r.text,/Direct store collection is temporarily unavailable/);assert.doesNotMatch(r.text,/latest check unavailable|12 current offers/);assert.match(r.text,/Last direct store check/);assert.match(r.text,/Last publisher refresh/);r.h.unmount();});
 test('Publisher coverage stays browsable using canonical retailer ID',()=>{const r=render(12,[source('walmart','needs-key'),source('dealnews-walmart','live',12)]);assert.match(r.text,/A direct retailer feed is not connected/);find(r.row,n=>n.props?.['aria-label']==='Browse Walmart deals').props.onClick();assert.deepEqual(r.calls,['walmart','closed']);r.h.unmount();});
