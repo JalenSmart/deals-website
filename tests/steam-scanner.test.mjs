@@ -10,6 +10,8 @@ const steam=await import(pathToFileURL(path.join(site,'lib/steam-featured.ts')).
 const core=await import(pathToFileURL(path.join(site,'lib/retailer-core.ts')).href);
 const lanes=await import(pathToFileURL(path.join(site,'lib/scan-lanes.ts')).href);
 const images=await import(pathToFileURL(path.join(site,'lib/public-images.ts')).href);
+const directModules={};
+for(const name of ['grocery-sources','skechers-promotions','walgreens-promotions','jcpenney-promotions','staples-promotions','officedepot-promotions','kohls-promotions','harborfreight-coupons'])directModules['./'+name]=await import(pathToFileURL(path.join(site,'lib',name+'.ts')).href);
 const NOW=Date.parse('2026-09-13T12:00:00Z');
 const item=(patch={})=>({id:123,type:0,name:'Example game',discounted:true,currency:'USD',original_price:1999,final_price:999,discount_percent:50,...patch});
 const envelope=(rows=[],extra={})=>({status:1,specials:{items:rows},top_sellers:{items:[]},new_releases:{items:[]},...extra});
@@ -19,6 +21,7 @@ function harness(initial){
  class FixedDate extends Date{static now(){return now;}}
  const unused=()=>{throw new Error('Unrelated provider was unexpectedly invoked');};
  const providers=compile('lib/providers.ts',{
+  ...directModules,
   'cheerio':{load:unused},'./retailer-core':{...core,request:async url=>{calls.push(url);return Response.json(input);}},
   './coupons':{discoverPromotions:unused},'./retailers':{additionalProviders:()=>[]},'./retail-source-integrity.js':{collectNeweggPages:unused},
   './amazon-public':{amazonPublic:unused,parseAmazon:unused},'./cheapshark-progressive':{CHEAPSHARK:{intervalMs:300000},createCheapSharkCollector:()=>unused},
@@ -28,7 +31,8 @@ function harness(initial){
  });
  const steamProvider=providers.getProviders({}).find(provider=>provider.id==='steam');assert.equal(steamProvider.run,providers.steam);assert.equal(steamProvider.intervalMs,300000);assert.equal(steamProvider.configured,true);
  const storage={config:()=>({}),getRecord:async key=>records.get(key),putRecord:async(key,_type,value)=>records.set(key,plain(value)),claim:async(key,owner)=>{if(locks.has(key))return false;locks.set(key,owner);return true;},release:async(key,owner)=>{if(locks.get(key)===owner)locks.delete(key);},writeDeals:async(rows,ttl)=>writes.push({rows:plain(rows),ttl}),withdrawDeals:async ids=>withdrawals.push(Array.from(ids)),consumeLimit:unused,readWatchedDeals:unused,listRecords:async()=>[],readDeals:async()=>[],storageName:()=> 'audit',cleanup:unused};
- const scanner=compile('lib/scanner.ts',{'./scan-lanes':lanes,'./providers':{...providers,getProviders:config=>providers.getProviders(config).filter(provider=>provider.id==='steam')},'./storage':storage,'./public-collector':{collectorPublicStatus:value=>value},'./public-images':images},{Date:FixedDate,crypto:webcrypto});
+ storage.readSourceSummaries=async()=>Array.from(records,([key,value])=>key.startsWith('source:')?{...value,id:value.id??key.slice(7)}:null).filter(Boolean).map(({scopeIds,cursor,...status})=>status);
+ const scanner=compile('lib/scanner.ts',{'./harborfreight-coupons':directModules['./harborfreight-coupons'],'./scan-lanes':lanes,'./providers':{...providers,getProviders:config=>providers.getProviders(config).filter(provider=>provider.id==='steam')},'./storage':storage,'./public-collector':{collectorPublicStatus:value=>value},'./public-images':images},{Date:FixedDate,crypto:webcrypto});
  return{calls,writes,withdrawals,records,locks,provider:steamProvider,scan:()=>scanner.scan('fast'),setInput:value=>{input=value;},advance:ms=>{now+=ms;},old(){records.set('source:steam',{id:'steam',name:'Steam',state:'live',count:2,checkedAt:new Date(NOW-300000).toISOString(),lastSuccess:new Date(NOW-300000).toISOString(),nextCheck:0,failures:0,scopeIds:['steam-0-123','steam-0-999']});}};
 }
 test('actual provider registration and scanner accept expanded snapshot without changing cadence or cart scope',async()=>{

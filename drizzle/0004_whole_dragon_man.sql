@@ -1,0 +1,1 @@
+CREATE INDEX `price_records_expiry_key` ON `price_records` (`expires_at`,`key`) WHERE "price_records"."expires_at" IS NOT NULL;

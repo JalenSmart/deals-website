@@ -1,6 +1,6 @@
 import { fastSource, type ScanLane } from "./scan-lanes";
 import { getProviders, validDeal, SourceError, bestbuyRefresh } from "./providers";
-import { claim, release, config, getRecord, putRecord, writeDeals, readSourceSummaries, readPublisherExpiries, readDeals, storageName, cleanup, withdrawDeals, consumeLimit, readWatchedDeals,completeHostedPromotion,completeHostedDiscoveries } from "./storage";
+import { claim, release, config, getRecord, putRecord, writeDeals, readSourceSummaries, readPublisherExpiries, readDeals, storageName, cleanup, cleanupRecords, withdrawDeals, consumeLimit, readWatchedDeals,completeHostedPromotion,completeHostedDiscoveries } from "./storage";
 import type { Catalog, SourceStatus } from "./catalog";
 import {collectorPublicStatus} from "./public-collector";
 import {publicImages} from "./public-images";
@@ -14,11 +14,16 @@ export async function scan(lane:ScanLane="all") {
   const isFast=(id:string)=>fastSource(id,!!settings.KEEPA_API_KEY,!!settings.BESTBUY_API_KEY);
   const providers=getProviders(settings).filter(p=>lane==="all"||(lane==="fast"?isFast(p.id):!isFast(p.id)));
   const results:ScanStatus[]=[];
+  // One projected schedule read avoids a database request for every sleeping store.
+  // Due sources still reload their full state before and after taking their lease.
+  const schedule=new Map((await readSourceSummaries()).map(status=>[status.id,status]));
   // Keep large HTML parse jobs from exhausting a 128 MB Worker. Independent lightweight APIs run concurrently.
   const execute=async(p:ReturnType<typeof getProviders>[number])=>{
-    let old=await getRecord<ScanStatus>(`source:${p.id}`);
+    let old:ScanStatus|undefined=schedule.get(p.id);
     if(p.external){if(old)results.push(old);return;}
     if(!p.configured){const status:ScanStatus={id:p.id,name:p.name,state:"needs-key",count:0,checkedAt:null,message:p.setup||"Connection required",nextCheck:Date.now()+60000,failures:0};if(!old||old.state!=="needs-key")await putRecord(`source:${p.id}`,"source",status);results.push(status);return;}
+    if(old&&old.nextCheck>Date.now()&&!canRetryHarborRuntimeFix(old)){results.push(old);return;}
+    old=await getRecord<ScanStatus>(`source:${p.id}`)??undefined;
     if(old&&old.nextCheck>Date.now()&&!canRetryHarborRuntimeFix(old)){results.push(old);return;}
     if(!await claim(`scanner:${p.id}`,owner,90000)){if(old)results.push(old);return;}
     const started=Date.now();
@@ -34,7 +39,7 @@ export async function scan(lane:ScanLane="all") {
       const stored=won?status:await getRecord<ScanStatus>(`source:${p.id}`);if(stored)results.push(stored);
     };
     try {
-      old=await getRecord<ScanStatus>(`source:${p.id}`);
+      old=await getRecord<ScanStatus>(`source:${p.id}`)??undefined;
       if(old&&old.nextCheck>Date.now()&&!canRetryHarborRuntimeFix(old)){results.push(old);return;}
       if(p.id.startsWith('dealnews-')){
         const pause=await getRecord<{until:number}>('publisher:dealnews:cooldown');
@@ -92,13 +97,14 @@ export async function scan(lane:ScanLane="all") {
       await putRecord(`source:${p.id}`,"source",status);await changed();results.push(status);
     } finally {await release(`scanner:${p.id}`,owner);}
   };
-  const heavy=await Promise.all(providers.filter(p=>!isFast(p.id)).map(async p=>{const status=await getRecord<ScanStatus>(`source:${p.id}`);return {p,next:canRetryHarborRuntimeFix(status)?0:status?.nextCheck||0};}));
+  const heavy=providers.filter(p=>!isFast(p.id)).map(p=>{const status=schedule.get(p.id);return {p,next:canRetryHarborRuntimeFix(status)?0:status?.nextCheck||0};});
   heavy.sort((a,b)=>a.next-b.next);let remainingNext=Date.now()+30000;
   await Promise.all([
     Promise.all(providers.filter(p=>isFast(p.id)).map(execute)),
     (async()=>{const began=Date.now();for(let i=0;i<heavy.length;i++){if(Date.now()-began>20000){remainingNext=Math.min(remainingNext,...heavy.slice(i).map(x=>x.next));break;}await execute(heavy[i].p);}})()
   ]);
   await putRecord("scanner:heartbeat","system",{at:new Date().toISOString()});
+  if(lane!=="fast"&&storageName()==='D1'&&await claim('cleanup:records',owner,30000))await cleanupRecords();
   if(lane!=="fast"&&await claim("cleanup",owner,3600000)){await cleanup();const {cleanupProducts}=await import('./product-repository');await cleanupProducts();}
   const scheduled=results.filter(s=>providers.some(p=>p.id===s.id&&p.configured&&!p.external));
   return {sources:results.map(({scopeIds,cursor,...s})=>s),nextCheck:Math.max(Date.now(),Math.min(remainingNext,Date.now()+30000,...scheduled.map(s=>s.nextCheck)))};

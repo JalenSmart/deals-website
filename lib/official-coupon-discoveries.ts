@@ -4,6 +4,7 @@ import {calendarBounds} from './retailer-promotions';
 export const OFFICIAL_DISCOVERY_TTL=30*60_000;
 export const OFFICIAL_DISCOVERY_KIND='official-coupon-discovery-feed';
 export const HARBOR_COUPON_FEED='https://go.harborfreight.com/feed/';
+export const HARBOR_COUPON_PAGE2='https://go.harborfreight.com/feed/?paged=2';
 const label=z.string().min(1).max(1000).refine(value=>value.trim().length>0&&!/[\x00-\x1f\x7f]/.test(value));
 const digits=z.string().regex(/^\d{4,8}$/);
 export function officialDiscoveryUrl(value:string,kind:'coupon'|'campaign'|'artwork'|'product'){
@@ -18,7 +19,7 @@ const link=(kind:Parameters<typeof officialDiscoveryUrl>[1])=>z.string().max(204
 export const officialCouponDiscovery=z.object({
   kind:z.literal('official-coupon-discovery'),id:z.string().regex(/^harborfreight-discovery:[1-9]\d{0,15}$/),
   retailerId:z.literal('harborfreight'),retailer:z.literal('Harbor Freight'),sourceTitle:label,reportedProductName:label,
-  sourceUrl:link('coupon'),discoveryUrl:z.literal(HARBOR_COUPON_FEED),campaignUrl:link('campaign'),
+  sourceUrl:link('coupon'),discoveryUrl:z.union([z.literal(HARBOR_COUPON_FEED),z.literal(HARBOR_COUPON_PAGE2)]),campaignUrl:link('campaign'),
   sourcePublishedAt:z.string().datetime(),observedAt:z.string().datetime(),validUntil:z.number().int().positive(),
   validFromDate:z.null(),validThroughDate:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),datePrecision:z.literal('date-only'),sourceTimezone:z.null(),
   publishedCode:z.string().regex(/^\d{8}$/),reportedCouponPriceCents:z.number().int().positive().max(100_000_000),currency:z.literal('USD'),

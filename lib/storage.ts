@@ -150,7 +150,19 @@ export async function consumeLimit(key:string,max:number,windowMs:number):Promis
 }
 export async function cleanup() {
   if(supabase()){await rpc("pd_cleanup",{p_now:Date.now()});return;}
-  const now=Date.now();await db().batch([db().prepare("DELETE FROM price_deals WHERE expires_at<?").bind(now-48*3600000),db().prepare("DELETE FROM price_records WHERE expires_at IS NOT NULL AND expires_at<?").bind(now),db().prepare("DELETE FROM price_limits WHERE expires_at<?").bind(now),db().prepare("DELETE FROM price_locks WHERE until<?").bind(now),db().prepare("DELETE FROM price_history_points WHERE id IN (SELECT id FROM price_history_points WHERE observed_at<? ORDER BY observed_at LIMIT 5000)").bind(now-HISTORY_WINDOW_MS),db().prepare("DELETE FROM price_history_series WHERE series_key IN (SELECT series_key FROM price_history_series WHERE last_recorded_at<? ORDER BY last_recorded_at LIMIT 1000)").bind(now-HISTORY_WINDOW_MS)]);
+  const now=Date.now();await db().batch([db().prepare("DELETE FROM price_deals WHERE expires_at<?").bind(now-48*3600000),db().prepare("DELETE FROM price_limits WHERE expires_at<?").bind(now),db().prepare("DELETE FROM price_locks WHERE until<?").bind(now),db().prepare("DELETE FROM price_history_points WHERE id IN (SELECT id FROM price_history_points WHERE observed_at<? ORDER BY observed_at LIMIT 5000)").bind(now-HISTORY_WINDOW_MS),db().prepare("DELETE FROM price_history_series WHERE series_key IN (SELECT series_key FROM price_history_series WHERE last_recorded_at<? ORDER BY last_recorded_at LIMIT 1000)").bind(now-HISTORY_WINDOW_MS)]);
+}
+export async function cleanupRecords(){
+  if(supabase())return;
+  const started=Date.now();let rows=0,passes=0,budgetExhausted=false;
+  for(;passes<4;){
+    const result=await db().prepare("DELETE FROM price_records WHERE key IN (SELECT key FROM price_records WHERE expires_at IS NOT NULL AND expires_at<? ORDER BY expires_at,key LIMIT 8)").bind(Date.now()).run();
+    rows+=result.meta.changes;passes++;
+    // Separate small transactions let reads proceed between large blob removals.
+    budgetExhausted=result.meta.changes===8&&Date.now()-started>=1000;
+    if(result.meta.changes<8||budgetExhausted)break;
+  }
+  if(rows||Date.now()-started>=1000)console.info('record_cleanup',{v:1,rows,passes,wallMs:Date.now()-started,budgetExhausted});
 }
 export async function withdrawDeals(ids:string[]) {
   if(!ids.length)return;

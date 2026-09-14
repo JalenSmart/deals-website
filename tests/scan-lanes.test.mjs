@@ -8,6 +8,7 @@ import {webcrypto} from 'node:crypto';
 const root=(process.env.PRICE_DEALS_SITE||process.cwd()).replace(/[\\/]$/,'')+'/';
 const {collectorPublicStatus}=await import(pathToFileURL(root+'lib/public-collector.ts'));
 const {publicImages}=await import(pathToFileURL(root+'lib/public-images.ts'));
+const harbor=await import(pathToFileURL(root+'lib/harborfreight-coupons.ts'));
 const require=createRequire(process.env.PRICE_DEALS_TEST_DEPENDENCY_PACKAGE || root+'package.json');
 const ts=require('typescript');
 function compile(file,imports={}){
@@ -24,7 +25,8 @@ function harness(providers,{keepa=false,bestbuy=true}={}){
  const storage={config:()=>({SCANNER_TOKEN:'local-test-scanner-token-long',...(keepa?{KEEPA_API_KEY:'test-keepa-not-real'}:{}),...(bestbuy?{BESTBUY_API_KEY:'test-bestbuy-not-real'}:{})}),getRecord:async k=>records.get(k),putRecord:async(k,type,v)=>{events.push({kind:'record',key:k,value:plain(v)});return records.set(k,v);},claim:async(k,owner,ms)=>{claims.push(k);if(locks.has(k))return false;locks.set(k,owner);return true;},release:async(k,owner)=>{releases.push(k);if(locks.get(k)===owner)locks.delete(k);},consumeLimit:async(...args)=>{budgets.push(args);return true;},writeDeals:async d=>{events.push({kind:'deals'});writes.push(d);},withdrawDeals:async()=>{},readWatchedDeals:async()=>[],listRecords:async()=>[],readDeals:async()=>[],storageName:()=> 'test',cleanup:async()=>cleanups.push(true)};
  const productRepository={writeProductObservations:async observations=>{events.push({kind:'products'});productWrites.push(observations);},cleanupProducts:async()=>productCleanups.push(true)};
  class SourceError extends Error{}
- const scanner=compile('lib/scanner.ts',{'./scan-lanes':lanes,'./public-collector':{collectorPublicStatus},'./public-images':{publicImages},'./providers':{getProviders:()=>providers,validDeal:()=>true,SourceError,bestbuyRefresh:async()=>({deals:[],withdraw:[]})},'./storage':storage,'./product-repository':productRepository});
+ storage.readSourceSummaries=async()=>Array.from(records,([key,value])=>key.startsWith('source:')?{...value,id:value.id??key.slice(7)}:null).filter(Boolean).map(({scopeIds,cursor,...status})=>status);
+ const scanner=compile('lib/scanner.ts',{'./scan-lanes':lanes,'./public-collector':{collectorPublicStatus},'./public-images':{publicImages},'./harborfreight-coupons':harbor,'./providers':{getProviders:()=>providers,validDeal:()=>true,SourceError,bestbuyRefresh:async()=>({deals:[],withdraw:[]})},'./storage':storage,'./product-repository':productRepository});
  return{...scanner,storage,records,claims,releases,locks,budgets,writes,cleanups,productWrites,productCleanups,productRepository,events,SourceError};
 }
 const provider=(id,run=async()=>[])=>({id,name:id,configured:true,intervalMs:30000,run});
@@ -40,6 +42,41 @@ test('slow HTML does not prevent a separate fast scan completing',async()=>{cons
 test('all and fast share source lease and budget, preventing duplicate source work',async()=>{const gate=deferred(),started=deferred();let count=0;const h=harness([provider('bestbuy',async()=>{count++;started.resolve();await gate.promise;return [];})]);const all=h.scan();await started.promise;await h.scan('fast');assert.equal(count,1);assert.equal(h.budgets.length,1);assert.match(h.budgets[0][0],/^source-budget:bestbuy:/);assert.equal(h.claims.filter(k=>k==='scanner:bestbuy').length,2);assert(!h.claims.some(k=>/^scanner:(all|fast|heavy):/.test(k)));gate.resolve();await all;assert.equal(h.releases.filter(k=>k==='scanner:bestbuy').length,1);});
 test('fast scheduling ignores earlier heavy nextCheck and preserves provider backoff',async()=>{let calls=0;const h=harness([provider('bestbuy',async()=>{calls++;return [];}),provider('walmart')]);const next=Date.now()+20000;h.records.set('source:bestbuy',{id:'bestbuy',name:'bestbuy',state:'error',nextCheck:next});h.records.set('source:walmart',{id:'walmart',name:'walmart',state:'live',nextCheck:Date.now()});const out=await h.scan('fast');assert.equal(calls,0);assert.equal(out.nextCheck,next);});
 test('invalid internal lane fails before claiming or consuming quota',async()=>{const h=harness([provider('bestbuy')]);await assert.rejects(h.scan('other'),/Invalid scan lane/);assert.equal(h.claims.length,0);assert.equal(h.budgets.length,0);});
+
+test('80 sleeping sources share one projected schedule read without loading private state',async()=>{
+ const h=harness(Array.from({length:80},(_,i)=>provider('shop-'+i,async()=>assert.fail('Sleeping source ran'))));
+ for(let i=0;i<80;i++)h.records.set('source:shop-'+i,{id:'shop-'+i,name:'Shop',state:'live',count:4,nextCheck:Date.now()+600000,cursor:'private-cursor',scopeIds:['private-id']});
+ let summaries=0,points=0;const read=h.storage.readSourceSummaries;
+ h.storage.readSourceSummaries=async()=>{summaries++;return read();};
+ h.storage.getRecord=async()=>{points++;assert.fail('Sleeping state was reloaded');};
+ const result=await h.scan('heavy');assert.equal(summaries,1);assert.equal(points,0);assert.equal(result.sources.length,80);
+ assert(result.sources.every(row=>!('cursor'in row)&&!('scopeIds'in row)));
+});
+
+test('a cooldown advanced after schedule read prevents even claiming the source',async()=>{
+ const h=harness([provider('walmart',async()=>assert.fail('Cooling source ran'))]);
+ const old={id:'walmart',name:'Walmart',state:'live',count:1,nextCheck:0};h.records.set('source:walmart',old);
+ const read=h.storage.readSourceSummaries;h.storage.readSourceSummaries=async()=>{const view=await read();h.records.set('source:walmart',{...old,nextCheck:Date.now()+600000,cursor:'new'});return view;};
+ const result=await h.scan('heavy');assert.equal(result.sources[0].nextCheck,h.records.get('source:walmart').nextCheck);assert(!h.claims.includes('scanner:walmart'));
+});
+
+test('post-claim state still prevents a source refreshed by a competing scanner',async()=>{
+ const h=harness([provider('walmart',async()=>assert.fail('Source ran after a competing refresh'))]);
+ const old={id:'walmart',name:'Walmart',state:'live',count:1,nextCheck:0};h.records.set('source:walmart',old);
+ const claim=h.storage.claim;h.storage.claim=async(key,...args)=>{const won=await claim(key,...args);if(key==='scanner:walmart')h.records.set('source:walmart',{...old,nextCheck:Date.now()+600000,cursor:'new',scopeIds:['new-id']});return won;};
+ const result=await h.scan('heavy');assert.equal(result.sources[0].nextCheck,h.records.get('source:walmart').nextCheck);assert(h.releases.includes('scanner:walmart'));assert(!('cursor'in result.sources[0]));assert.deepEqual(h.records.get('source:walmart').scopeIds,['new-id']);
+});
+
+test('unavailable scheduler storage fails before issuing store requests',async()=>{
+ const h=harness([provider('walmart',async()=>assert.fail('Source ran without its schedule'))]);h.storage.readSourceSummaries=async()=>{throw Error('Database unavailable');};
+ await assert.rejects(h.scan('heavy'),/Database unavailable/);assert.equal(h.claims.length,0);
+});
+
+test('D1 record housekeeping runs only on a cleanup-owning heavy or all lane',async()=>{
+ const h=harness([]);let cleanups=0;h.storage.storageName=()=> 'D1';h.storage.cleanupRecords=async()=>{cleanups++;};
+ await h.scan('fast');assert.equal(cleanups,0);await h.scan('heavy');assert.equal(cleanups,1);await h.scan('all');assert.equal(cleanups,1);
+ assert.equal(h.claims.filter(key=>key==='cleanup:records').length,2);
+});
 test('route authorizes every lane before parsing or executing it',async()=>{
  const calls=[];const secret='local-test-scanner-token-long';const route=compile('app/api/scan/route.ts',{'cloudflare:workers':{waitUntil(){}},'../../../lib/feed-object-cleanup':{cleanupFeedObjects:async()=>{}},'../../../lib/scan-lanes':lanes,'../../../lib/security':security,'../../../lib/storage':{config:()=>({SCANNER_TOKEN:secret})},'../../../lib/scanner':{scan:async lane=>{calls.push(lane);return{sources:[],nextCheck:Date.now()+1000};}}});
  for(const query of ['','?lane=fast','?lane=heavy','?lane=bad']){const r=await route.POST(new Request('https://example.test/api/scan'+query,{method:'POST'}));assert.equal(r.status,401);}assert.equal(calls.length,0);
