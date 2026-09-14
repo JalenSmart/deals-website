@@ -4,6 +4,7 @@ import type { Deal } from "./catalog";
 import {buildPublicCollectorCompletion,publicCollectorCompletionWon,DB_NOW_SQL} from "./public-collector-atomic.mjs";
 import {publicLeaseKey,type PublicLease} from "./public-collector";
 import type {ScanStatus} from "./scanner";
+import {SOURCE_SUMMARIES_SQL,PUBLISHER_EXPIRIES_SQL,publisherExpiryValues,type PublisherExpiries} from "./catalog-records";
 import {historySeriesKey} from "./price-history-key.mjs";
 import {emptyHistory,presentHistory,HISTORY_WINDOW_MS,type PriceHistory,type HistorySeries,type HistoryPoint} from "./price-history";
 export function config(): Record<string,string|undefined> { return { ...process.env, ...env } as unknown as Record<string,string|undefined>; }
@@ -67,6 +68,17 @@ export async function putRecord(key:string,kind:string,value:unknown,expiresAt:n
 export async function listRecords<T>(kind:string):Promise<T[]> {
   if(supabase())return rpc<T[]>("pd_list_records",{p_kind:kind,p_now:Date.now()});
   const rows=await db().prepare("SELECT value FROM price_records WHERE kind=? AND (expires_at IS NULL OR expires_at>?) LIMIT 1000").bind(kind,Date.now()).all<{value:string}>();return rows.results.map(r=>JSON.parse(r.value));
+}
+export async function readSourceSummaries():Promise<Omit<ScanStatus,'scopeIds'|'cursor'>[]> {
+  if(supabase())return (await listRecords<ScanStatus>('source')).map(({scopeIds,cursor,...status})=>status);
+  const rows=await db().prepare(SOURCE_SUMMARIES_SQL).bind(Date.now()).all<{value:string}>();
+  return rows.results.map(row=>JSON.parse(row.value));
+}
+export async function readPublisherExpiries():Promise<PublisherExpiries[]> {
+  if(supabase())return (await listRecords<{retailerId:string;entries:{validUntil:string}[]}>('publisher-feed'))
+    .map(feed=>({retailerId:feed.retailerId,expiries:publisherExpiryValues(feed.entries)}));
+  const rows=await db().prepare(PUBLISHER_EXPIRIES_SQL).bind(Date.now()).all<{retailer_id:string;expiries:string}>();
+  return rows.results.map(row=>({retailerId:row.retailer_id,expiries:JSON.parse(row.expiries)}));
 }
 export async function claim(name:string,owner:string,ttl=60000):Promise<boolean> {
   if(supabase())return rpc<boolean>("pd_claim",{p_name:name,p_owner:owner,p_now:Date.now(),p_until:Date.now()+ttl});

@@ -5,6 +5,17 @@ import {offsetPromotionTime,PROMOTION_TTL_MS,retailerPromotionUrl,type RetailerP
 export const JCPENNEY_PROMOTIONS={url:'https://www.jcpenney.com/m/jcpenney-coupons',intervalMs:15*60*1000};
 const clean=(value:string)=>value.replace(/\s+/g,' ').trim();
 const record=(value:unknown):value is Record<string,any>=>!!value&&typeof value==='object'&&!Array.isArray(value);
+type JCPenneyResponseMeta={status:number;contentType:string|null};
+function recognitionDiagnostics(html:string,$:ReturnType<typeof load>,response?:JCPenneyResponseMeta){
+  const count=(value:number)=>Math.min(value,99);
+  const rawMedia=response?.contentType?.split(';',1)[0].trim().toLowerCase();
+  const media=!rawMedia?'missing':['text/html','application/xhtml+xml','application/json','text/plain'].includes(rawMedia)?rawMedia:'other';
+  const status=Number.isInteger(response?.status)&&response!.status>=100&&response!.status<=599?response!.status:'unknown';
+  const canonical=$('link[rel="canonical"]'),titles=$('title');
+  const stateScripts=$('script').toArray().filter(node=>/window\.__PRELOADED_STATE__\s*=/.test($(node).html()||'')).length;
+  // Only fixed labels, booleans and bounded counts are safe to publish in source status.
+  return `status=${status} media=${media} chars=${Math.min(html.length,8*1024*1024)} titles=${count(titles.length)} titleMatch=${clean(titles.text())==='JCPenney Coupons & Promo Codes'} canonicals=${count(canonical.length)} canonicalMatch=${canonical.length===1&&canonical.attr('href')===JCPENNEY_PROMOTIONS.url} stateScripts=${count(stateScripts)}`;
+}
 function objectLiteral(source:string,start:number){
   if(source[start]!=='{')throw new Error('JCPenney state format changed');
   let depth=0,quoted=false,escaped=false;
@@ -21,9 +32,9 @@ function publicationTime(value:unknown){
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}[+-]\d{2}:\d{2}$/.test(value))throw new Error('JCPenney publication dates changed');
   offsetPromotionTime(value.replace(/\.\d{3}/,''));return Date.parse(value);
 }
-export function parseJCPenneyPromotions(html:string,now=Date.now()):RetailerPromotionFeed{
+export function parseJCPenneyPromotions(html:string,now=Date.now(),response?:JCPenneyResponseMeta):RetailerPromotionFeed{
   const $=load(html),canonical=$('link[rel="canonical"]');
-  if(canonical.length!==1||canonical.attr('href')!==JCPENNEY_PROMOTIONS.url||clean($('title').text())!=='JCPenney Coupons & Promo Codes')throw new Error('JCPenney did not return the recognized coupon page');
+  if(canonical.length!==1||canonical.attr('href')!==JCPENNEY_PROMOTIONS.url||clean($('title').text())!=='JCPenney Coupons & Promo Codes')throw new Error(`JCPenney did not return the recognized coupon page [${recognitionDiagnostics(html,$,response)}]`);
   const scripts=$('script').toArray().map(node=>$(node).html()||'').filter(text=>/window\.__PRELOADED_STATE__\s*=/.test(text));
   if(scripts.length!==1)throw new Error('JCPenney coupon state is missing or ambiguous');
   const script=scripts[0],assignments=[...script.matchAll(/window\.__PRELOADED_STATE__\s*=\s*/g)];
@@ -72,6 +83,6 @@ export function parseJCPenneyPromotions(html:string,now=Date.now()):RetailerProm
 }
 export async function collectJCPenneyPromotions(){
   const response=await request(JCPENNEY_PROMOTIONS.url,{redirect:'manual'});
-  const promotionFeed=parseJCPenneyPromotions(await response.text());
+  const promotionFeed=parseJCPenneyPromotions(await response.text(),Date.now(),{status:response.status,contentType:response.headers.get('content-type')});
   return {deals:[],promotionFeed,message:`${promotionFeed.entries.length} official online coupon offers observed; product and payment restrictions apply`};
 }

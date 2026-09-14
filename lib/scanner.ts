@@ -1,6 +1,6 @@
 import { fastSource, type ScanLane } from "./scan-lanes";
 import { getProviders, validDeal, SourceError, bestbuyRefresh } from "./providers";
-import { claim, release, config, getRecord, putRecord, writeDeals, listRecords, readDeals, storageName, cleanup, withdrawDeals, consumeLimit, readWatchedDeals } from "./storage";
+import { claim, release, config, getRecord, putRecord, writeDeals, readSourceSummaries, readPublisherExpiries, readDeals, storageName, cleanup, withdrawDeals, consumeLimit, readWatchedDeals } from "./storage";
 import type { Catalog, SourceStatus } from "./catalog";
 import {collectorPublicStatus} from "./public-collector";
 import {publicImages} from "./public-images";
@@ -79,15 +79,19 @@ export async function scan(lane:ScanLane="all") {
   return {sources:results.map(({scopeIds,cursor,...s})=>s),nextCheck:Math.max(Date.now(),Math.min(remainingNext,Date.now()+30000,...scheduled.map(s=>s.nextCheck)))};
 }
 export async function catalog():Promise<Catalog> {
-  const [storedDeals,sources,heartbeat,publisherFeeds]=await Promise.all([readDeals(),listRecords<ScanStatus>("source"),getRecord<{at:string}>("scanner:heartbeat"),listRecords<{retailerId:string;entries:{validUntil:string}[]}>('publisher-feed')]);
+  const [storedDeals,sources,heartbeat,publisherFeeds]=await Promise.all([readDeals(),readSourceSummaries(),getRecord<{at:string}>("scanner:heartbeat"),readPublisherExpiries()]);
   const settings=config(),imagesAllowed=new Set((settings.IMAGE_SOURCE_PERMISSIONS||"").split(",").map(s=>s.trim()));
   const deals=storedDeals.map(d=>publicImages(d,imagesAllowed));
+  const now=Date.now(),dealCounts=new Map<string,number>(),sourceById=new Map<string,typeof sources[number]>(),reportCounts=new Map<string,number>();
+  for(const deal of deals)dealCounts.set(deal.source,(dealCounts.get(deal.source)||0)+1);
+  for(const source of sources)if(!sourceById.has(source.id))sourceById.set(source.id,source);
+  for(const feed of publisherFeeds)if(!reportCounts.has(feed.retailerId))reportCounts.set(feed.retailerId,feed.expiries.filter(until=>until!==null&&Date.parse(until)>now).length);
   const ordered=getProviders(settings).map(p=>{
-    const s=sources.find(s=>s.id===p.id);
+    const s=sourceById.get(p.id);
     if(!p.configured&&!p.external)return {id:p.id,name:p.name,state:"needs-key",count:0,checkedAt:null,message:p.setup||"Connection required"} as SourceStatus;
     if(!s)return {id:p.id,name:p.name,state:p.configured?"pending":"needs-key",count:0,checkedAt:null,message:p.configured?"Waiting for first scan":p.setup||"Connection required"} as SourceStatus;
-    const {scopeIds,cursor,...publicStatus}=s;return collectorPublicStatus({...publicStatus,name:p.name,count:deals.filter(d=>d.source===p.id).length,...(p.id.startsWith('dealnews-')?{reportCount:publisherFeeds.find(feed=>`dealnews-${feed.retailerId}`===p.id)?.entries.filter(entry=>Date.parse(entry.validUntil)>Date.now()).length||0}:{})},!!p.external,Date.now());
+    return collectorPublicStatus({...s,name:p.name,count:dealCounts.get(p.id)||0,...(p.id.startsWith('dealnews-')?{reportCount:reportCounts.get(p.id.slice('dealnews-'.length))||0}:{})},!!p.external,now);
   });
   const checked=sources.map(s=>s.lastSuccess|| (s.state==="live"?s.checkedAt:null)).filter(Boolean).sort();
-  return {deals,sources:ordered,updatedAt:checked.at(-1)||"",storage:storageName(),scanning:!!heartbeat&&Date.now()-Date.parse(heartbeat.at)<120000};
+  return {deals,sources:ordered,updatedAt:checked.at(-1)||"",storage:storageName(),scanning:!!heartbeat&&now-Date.parse(heartbeat.at)<120000};
 }
