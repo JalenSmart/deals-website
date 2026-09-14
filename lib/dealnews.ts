@@ -14,7 +14,7 @@ const merchants=[...DEALNEWS_MERCHANT_FEEDS,...extraMerchants];
 const nameKey=(value:string)=>value.trim().replace(/[’‘]/g,"'").toLowerCase();
 function merchantId(name:string){return dealNewsRetailerId(name)||extraMerchants.find(merchant=>nameKey(merchant.name)===nameKey(name))?.retailerId;}
 export async function collectPublisherFeed(merchant:{retailerId:string;name:string;url:string},read=request,now=Date.now()){
-  const response=await read(merchant.url,{headers:{Accept:'application/rss+xml,application/xml;q=0.9'}});
+  const response=await read(merchant.url,{headers:{Accept:'application/rss+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.1'}});
   const parsed=parse(await response.text(),{feedUrl:merchant.url,observedAt:now,maxAgeMs:PUBLISHER_TTL});
   // A merchant feed can contain unrelated promotions; never relabel another merchant's item.
   const entries=parsed.entries.filter((entry:PublisherEntry)=>merchantId(entry.retailer)===merchant.retailerId).map((entry:PublisherEntry)=>({...entry,retailerId:merchant.retailerId})) as PublisherEntry[];
