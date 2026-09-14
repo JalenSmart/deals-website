@@ -12,13 +12,13 @@ const epoch=Date.now(),iso=new Date(epoch).toISOString();
 const rows=Array.from({length:900},(_,i)=>({id:'item-'+i,source:'fixture',retailer:'Fixture',retailerId:'fixture',title:'Product '+randomBytes(1200).toString('base64'),category:'electronics',price:i+1,originalPrice:(i+1)*2,currency:'USD',discount:50,image:'',url:'https://example.test/'+i,condition:'new',availability:'unknown',firstSeen:iso,lastChecked:iso,endsAt:null,coupon:null,note:null,validUntil:epoch+120000}));
 const params=value=>new URLSearchParams(value);
 function harness(){
- let now=epoch,builds=0,releases=0;const records=new Map(),objects=new Map(),events=[],hooks={};
+ let now=epoch,builds=0,releases=0;const records=new Map(),objects=new Map(),events=[],hooks={},owned=[],logs=[];
  class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
  const bucket={put:async(key,data,options)=>{events.push('object-start');await hooks.object?.();const o={key,size:Buffer.byteLength(data),etag:'fixture-etag',customMetadata:options.customMetadata,data};objects.set(key,o);events.push('object-finish');return o;},get:async key=>{events.push('object-get');await hooks.get?.();const o=objects.get(key);return o?{...o,body:new ReadableStream({start(c){c.enqueue(new TextEncoder().encode(o.data));c.close();}})}:null;},delete:async()=>{throw Error('Must not eagerly delete snapshots');}};
  const env={BUCKET:bucket,FEED_SNAPSHOT_R2:'1'};
- const storage={claim:async()=>true,release:async()=>{releases++;events.push('release');},getRecord:async key=>records.get(key)?.value??null,putRecord:async(key,kind,value,expiresAt)=>{events.push(kind+'-start');await hooks.record?.(kind);records.set(key,{kind,value,expiresAt});events.push(kind+'-finish');}};
- function instance(){return compile('lib/feed.ts',{'./feed-timing':feedTiming,'cloudflare:workers':{env,waitUntil(){}},'./feed-object':objectModule,'./feed-codec':codec,'./feed-query':queryModule,'./catalog':catalog,'./coupons':coupons,'./stores':{retailerDirectory:[],nearbyBrands:[]},'./security':{digest:async s=>createHash('sha256').update(s).digest('hex')},'./storage':storage,'./scanner':{revision:async()=> 'r2-test',catalog:async()=>{builds++;return {deals:rows,sources:[],updatedAt:iso,scanning:false};}}},{Date:Clock,AbortController,crypto:webcrypto,setTimeout,clearTimeout});}
- return {instance,env,objects,records,events,hooks,advance:ms=>now+=ms,get builds(){return builds;},get releases(){return releases;}};
+ const storage={claim:async()=>true,release:async()=>{releases++;events.push('release');await hooks.release?.();},getRecord:async key=>records.get(key)?.value??null,putRecord:async(key,kind,value,expiresAt)=>{events.push(kind+'-start');await hooks.record?.(kind);records.set(key,{kind,value,expiresAt});events.push(kind+'-finish');}};
+ function instance(){return compile('lib/feed.ts',{'./feed-timing':feedTiming,'cloudflare:workers':{env,waitUntil:p=>owned.push(p)},'./feed-object':objectModule,'./feed-codec':codec,'./feed-query':queryModule,'./catalog':catalog,'./coupons':coupons,'./stores':{retailerDirectory:[],nearbyBrands:[]},'./security':{digest:async s=>createHash('sha256').update(s).digest('hex')},'./storage':storage,'./scanner':{revision:async()=> 'r2-test',catalog:async()=>{builds++;return {deals:rows,sources:[],updatedAt:iso,scanning:false};}}},{Date:Clock,AbortController,crypto:webcrypto,setTimeout,clearTimeout,console:{error:message=>logs.push(message)}});}
+ return {instance,env,objects,records,events,hooks,owned,logs,advance:ms=>now+=ms,get builds(){return builds;},get releases(){return releases;}};
 }
 test('object and manifest durability precede pointer publication and successful memo',async()=>{
  const h=harness(),put=deferred(),manifest=deferred(),started=deferred(),manifestStarted=deferred();h.hooks.object=()=>{started.resolve();return put.promise;};h.hooks.record=kind=>{if(kind==='feed-snapshot'){manifestStarted.resolve();return manifest.promise;}};
@@ -55,4 +55,18 @@ test('mismatched prepared expiry cannot extend object snapshot life',async()=>{
  const decoded=await codec.decodeSnapshot({encoding:'gzip-base64',data:o.data,rawBytes:m.rawBytes},'parts');decoded.expiresAt+=60000;
  const changed=await codec.encodeSnapshot(decoded,'parts');o.data=changed.data;o.size=changed.data.length;m.dataLength=o.size;m.rawBytes=changed.rawBytes;o.customMetadata.dataLength=String(o.size);o.customMetadata.rawBytes=String(m.rawBytes);
  const out=await h.instance().feed(params({cursor:first.nextCursor}));assert.equal(out.code,'RESET_REQUIRED');
+});
+test('successful D1 and R2 feeds return before lock release and survive its later failure',{timeout:3000},async()=>{
+ for(const enabled of ['0','1']){
+  const h=harness(),gate=deferred();h.env.FEED_SNAPSHOT_R2=enabled;h.hooks.release=()=>gate.promise;
+  const owner=h.instance(),first=await owner.feed(params());assert.equal(first.ok,true);assert.equal(h.releases,1);
+  const peer=await h.instance().feed(params());assert.equal(peer.snapshot.id,first.snapshot.id);assert.equal(h.builds,1);
+  gate.reject(Error('release storage failure'));await Promise.all(h.owned);assert.deepEqual(h.logs,['feed_lease_release_failed']);
+  assert.equal((await owner.feed(params())).ok,true);assert.equal(h.builds,1);
+ }
+});
+test('failed publication still owns and awaits its release before rejecting',{timeout:3000},async()=>{
+ const h=harness(),gate=deferred(),started=deferred();h.hooks.object=async()=>{throw Error('write failure');};h.hooks.release=()=>{started.resolve();return gate.promise;};
+ let settled=false;const work=h.instance().feed(params());work.then(()=>settled=true,()=>settled=true);await started.promise;await Promise.resolve();assert.equal(settled,false);
+ gate.resolve();await assert.rejects(work,/write failure/);assert.equal(h.records.size,0);
 });

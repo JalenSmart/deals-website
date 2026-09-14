@@ -173,11 +173,12 @@ async function loadLatest(rev:string,version:string,timing:FeedTiming):Promise<R
   }
   timing.path('owner');
   const leaseCurrent=()=>{if(Date.now()>=claimedAt+20000)throw busy('owner_expired');};
+  let usable=false;
   try{
     leaseCurrent();
     const completed=await readPointer(pointerKey,rev,undefined,timing);
     leaseCurrent();
-    if(completed){timing.path('shared_pointer');recent={version,value:completed};return completed;}
+    if(completed){timing.path('shared_pointer');recent={version,value:completed};usable=true;return completed;}
     const data=await timing.async('catalog',()=>catalog()),asOf=Date.now();
     leaseCurrent();
     const storageExpiresAt=new Map(data.deals.map(d=>{
@@ -195,8 +196,14 @@ async function loadLatest(rev:string,version:string,timing:FeedTiming):Promise<R
     await timing.async('pointer_write',()=>putRecord(pointerKey,"feed-pointer",{id,expiresAt:prepared.expiresAt},prepared.expiresAt));
     leaseCurrent();
     const value={id,prepared};recent={version,value};
+    usable=true;
     return value;
-  }finally{await timing.async('release',()=>release(lock,owner));}
+  }finally{
+    const releasing=timing.async('release',()=>release(lock,owner));
+    // A complete durable pointer is usable before its expiring build lock is removed.
+    if(usable)waitUntil(releasing.catch(()=>{try{console.error('feed_lease_release_failed');}catch{}}));
+    else await releasing;
+  }
 }
 async function latest(timing?:FeedTiming):Promise<Retained>{
   const rev=await (timing?timing.async('revision',()=>revision()):revision()),version=`${rev}:${Math.floor(Date.now()/10000)}`;
