@@ -55,6 +55,11 @@ export default function CouponsPage(){
     return()=>{matchGeneration.current++;matchRef.current=null;clearInterval(timer);window.removeEventListener('storage',changed);for(const controller of requests.values())controller.abort();requests.clear();};
   },[]);
   const search=useObservedProducts(query,ready);
+  useEffect(()=>{
+    if(!ready||typeof location==='undefined')return;
+    const section=location.hash.slice(1);
+    if(['wcp-search-title','wcp-basket-title','coupon-library-title','official-promotions-title','store-offers','publisher-shelf-title','wcp-summary-title','wcp-addon-title','wcp-manual-offers-title'].includes(section))document.getElementById(section)?.scrollIntoView({block:'start',behavior:'auto'});
+  },[ready]);
   const products:SavedProduct[]=search.results.filter(row=>row.validUntil>now).map(row=>({...row,listing:row,adding:adding.includes(row.id),message:productMessages[row.id],conditionLabel:row.condition==='unknown'?'Condition unknown':row.condition}));
   const listingIds=[...new Set(cart.items.map(item=>catalogListingIdFromReferences(item.referenceIds)).filter(Boolean))].sort().join(',');
   const itemIds=[...new Set(cart.items.filter(item=>!catalogListingIdFromReferences(item.referenceIds)).map(item=>item.itemId).filter(Boolean))].sort().map(id=>`walmart-${id}`).join(',');

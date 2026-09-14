@@ -101,6 +101,14 @@ test('collector uses one canonical request, honors upstream failure, and emits n
   failure=Object.assign(new Error('Source returned HTTP 429'),{retryAfterMs:600000,status:429});await assert.rejects(module.collectOfficeDepotPromotions(),error=>error===failure);assert.equal(calls.length,2);
 });
 
+test('recognition diagnostics describe response shape without leaking page content or header values',()=>{
+  const body='<html><head><title>private-title-value</title><link rel="canonical" href="https://example.test/?secret=private-url-value"></head><body>private-body-value</body></html>';
+  assert.throws(()=>parser.parseOfficeDepotPromotions(body,NOW,{status:200,contentType:'text/html; token=private-header-value'}),error=>{
+    assert.match(error.message,/status=200 media=text\/html/);assert.match(error.message,/titleMatch=false/);assert.match(error.message,/stateScripts=0/);assert.doesNotMatch(error.message,/private-|example\.test|token=/);return true;
+  });
+  assert.throws(()=>parser.parseOfficeDepotPromotions(body,NOW,{status:999,contentType:'private-custom-value'}),/status=unknown media=other/);
+});
+
 test('the coupon shelf renders Eastern Time and print restrictions with its existing copy and source controls',()=>{
   const h=reactHarness(),rows=parse().entries;
   const module=compile('app/coupon-library.tsx',{react:h.react,'lucide-react':new Proxy({},{get:(_,name)=>name}),'./use-coupon-feed':{useCouponFeed:()=>({data:{rows:[],retailers:[],total:0,totalPages:1},loading:false,error:''})},'./use-retailer-promotions':{useRetailerPromotions:()=>({data:{rows,stores:[{id:'officedepot',name:'Office Depot',count:1}]},loading:false,error:''})},'../lib/retailer-promotions':domain},{location:{href:'https://site.test/coupons?store=officedepot'}});

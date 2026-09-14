@@ -19,10 +19,10 @@ const listingId=id=>'wm1_'+String(id).padStart(64,'0');
 const observed=(id,patch={})=>({id:listingId(id),retailerId:'walmart',itemId:id,sellerId:'fixture-seller',sellerName:'Fixture seller',variantId:null,listingOfferId:'fixture-offer',title:'Synthetic product '+id,productUrl:'https://www.walmart.com/ip/'+id,priceCents:500,originalPriceCents:null,currency:'USD',condition:'unknown',availability:'unknown',checkedAt:new Date().toISOString(),validUntil:Date.now()+60000,...patch});
 const product=(id,patch={})=>{const listing=observed(id,patch);return {...listing,listing};};
 
-function harness(initialItems=[item('100')]){
+function harness(initialItems=[item('100')],hash=''){
   const slots=[];let cursor=0,dirty=true,view,uuid=0;let effects=[];
   const memory={raw:JSON.stringify({version:1,retailer:'walmart',items:initialItems}),writes:0,getItem(){return this.raw;},setItem(_key,value){this.raw=value;this.writes++;},removeItem(){this.raw=null;this.writes++;}};
-  const pages=new Map(),fetches=[],couponRequests=[],timeouts=new Map();let timeoutId=0;
+  const pages=new Map(),fetches=[],couponRequests=[],scrolls=[],timeouts=new Map();let timeoutId=0;
   const react={
     useState(initial){const at=cursor++;slots[at]??={value:typeof initial==='function'?initial():initial};return [slots[at].value,next=>{const value=typeof next==='function'?next(slots[at].value):next;if(!Object.is(value,slots[at].value)){slots[at].value=value;dirty=true;}}];},
     useRef(initial){const at=cursor++;return slots[at]??(slots[at]={current:initial});},
@@ -35,13 +35,13 @@ function harness(initialItems=[item('100')]){
     './use-coupon-feed':{useCouponFeed(params,enabled){const key=[params.get('listingIds'),params.get('dealIds')].filter(Boolean).join('|')+':'+params.get('page');couponRequests.push({key,enabled,listingIds:params.get('listingIds'),dealIds:params.get('dealIds')});return {data:enabled?pages.get(key)??null:null,error:'',loading:false};}},
     './use-cart-calculator':{useCartCalculator:()=>({result:null,dirty:true,calculating:false,error:'',calculate(){}})},
   };
-  const env={window:{localStorage:memory,addEventListener(){},removeEventListener(){}},document:{documentElement:{dataset:{theme:'dark'}},getElementById:()=>null},requestAnimationFrame:fn=>{fn();return 1;},localStorage:memory,navigator:{clipboard:{writeText:async()=>{}}},setInterval:()=>1,clearInterval(){},setTimeout:(callback,delay)=>{const id=++timeoutId;timeouts.set(id,{callback,delay});return id;},clearTimeout:id=>timeouts.delete(id),crypto:{randomUUID:()=>`synthetic-${++uuid}`},
+  const env={location:{hash},window:{localStorage:memory,addEventListener(){},removeEventListener(){}},document:{documentElement:{dataset:{theme:'dark'}},getElementById:id=>id===hash.slice(1)?{scrollIntoView:options=>scrolls.push({id,options,viewType:view.type})}:null},requestAnimationFrame:fn=>{fn();return 1;},localStorage:memory,navigator:{clipboard:{writeText:async()=>{}}},setInterval:()=>1,clearInterval(){},setTimeout:(callback,delay)=>{const id=++timeoutId;timeouts.set(id,{callback,delay});return id;},clearTimeout:id=>timeouts.delete(id),crypto:{randomUUID:()=>`synthetic-${++uuid}`},
     fetch(url,options){const pending=gate();fetches.push({url,options,pending});return pending.promise;},
   };
   const exports={};Function('require','exports',...Object.keys(env),compiled)(name=>{if(!(name in dependencies))throw Error('Unmocked dependency '+name);return dependencies[name];},exports,...Object.values(env));
   function render(){let rounds=0;do{assert(++rounds<30,'hook render loop');dirty=false;cursor=0;view=exports.default();const pending=effects;effects=[];for(const run of pending)run();}while(dirty);return view.props;}
   function click(root,text){const button=find(root,n=>n.type==='button'&&words(n).trim()===text);assert(button,'button '+text);button.props.onClick();return render();}
-  render();return {render,memory,pages,fetches,couponRequests,click,search:fakePagedFeed,timeouts,fireDeadline(){const due=[...timeouts].filter(([,timer])=>timer.delay===12000);assert.equal(due.length,1);for(const [id,timer] of due){timeouts.delete(id);timer.callback();}},get view(){return view.props;},
+  render();return {render,memory,pages,fetches,couponRequests,scrolls,click,search:fakePagedFeed,timeouts,fireDeadline(){const due=[...timeouts].filter(([,timer])=>timer.delay===12000);assert.equal(due.length,1);for(const [id,timer] of due){timeouts.delete(id);timer.callback();}},get view(){return view.props;},
     async respond(index,id,patch={}){fetches[index].pending.resolve({ok:true,json:async()=>({product:observed(id,patch)})});await settle();return render();},
     unmount(){for(const slot of slots)slot?.cleanup?.();},
   };
@@ -51,6 +51,16 @@ const startMatch=(h,key='line-list')=>{h.view.onFindProduct(key);h.render();};
 
 const shelfRequest=h=>find(h.view.library,n=>n.type==='PublisherShelf').props.searchRequest;
 const manualDraft={title:'Fixture coupon estimate',code:'SAVEFIXTURE',kind:'amount',amountCents:200,mechanism:'code',scope:{kind:'items',itemIds:['100']},channel:'any',expiresAt:null};
+
+test('direct section links scroll after the restored planner mounts and never jump again on later edits',()=>{
+ for(const id of ['official-promotions-title','coupon-library-title','store-offers','wcp-basket-title']){
+  const h=harness([],`#${id}`);assert.deepEqual(h.scrolls,[{id,options:{block:'start',behavior:'auto'},viewType:'Planner'}]);
+  h.view.onSearch('coffee');h.render();h.view.onChannel('pickup');h.render();assert.equal(h.scrolls.length,1);h.unmount();
+ }
+});
+test('normal visits and unrelated URL fragments do not move the planner',()=>{
+ for(const hash of ['', '#unrelated-section']){const h=harness([],hash);assert.deepEqual(h.scrolls,[]);h.unmount();}
+});
 
 test('report handoff preserves the cart, session coupon estimates, selection and direct search',()=>{
  const h=harness([unknown()]);h.view.onAddOffer(manualDraft);h.render();h.view.onSearch('oat milk');h.view.onChannel('pickup');h.render();

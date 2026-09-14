@@ -34,11 +34,17 @@ function description(html:string){
   return {text:clean($.root().text()),paragraphs:$.root().children('p').toArray().map(node=>clean($(node).text())),children:$.root().children().length};
 }
 
-export function parseOfficeDepotPromotions(html:string,now=Date.now()):RetailerPromotionFeed{
+export function parseOfficeDepotPromotions(html:string,now=Date.now(),response?:{status:number;contentType:string|null}):RetailerPromotionFeed{
   if(typeof html!=='string'||html.length>4*1024*1024)throw new Error('Office Depot coupon page exceeds its expected size');
   const $=load(html),canonical=$('link[rel="canonical"]'),titles=$('head > title'),main=$('main #OdContentPublishPage');
   const scripts=$('main script').toArray().filter(node=>$(node).text().trimStart().startsWith(assignment));
-  if(canonical.length!==1||canonical.attr('href')!==OFFICEDEPOT_PROMOTIONS.url||titles.length!==1||clean(titles.text())!=='Global Coupon | Office Depot'||main.length!==1||scripts.length!==1)throw new Error('Office Depot did not return its complete coupon page');
+  if(canonical.length!==1||canonical.attr('href')!==OFFICEDEPOT_PROMOTIONS.url||titles.length!==1||clean(titles.text())!=='Global Coupon | Office Depot'||main.length!==1||scripts.length!==1){
+    const rawMedia=response?.contentType?.split(';',1)[0].trim().toLowerCase();
+    const media=!rawMedia?'missing':['text/html','application/xhtml+xml','application/json','text/plain'].includes(rawMedia)?rawMedia:'other';
+    const status=Number.isInteger(response?.status)&&response!.status>=100&&response!.status<=599?response!.status:'unknown';
+    // Never include upstream text, URLs or response headers in the public source status.
+    throw new Error(`Office Depot did not return its complete coupon page [status=${status} media=${media} chars=${html.length} titles=${Math.min(titles.length,99)} titleMatch=${clean(titles.text())==='Global Coupon | Office Depot'} canonicals=${Math.min(canonical.length,99)} canonicalMatch=${canonical.length===1&&canonical.attr('href')===OFFICEDEPOT_PROMOTIONS.url} roots=${Math.min(main.length,99)} stateScripts=${Math.min(scripts.length,99)}]`);
+  }
   const state=initialState($(scripts[0]).text()),attr=field(state,'pageAttr'),root=field(attr,'cqItems','root'),grid=field(root,':items','responsivegrid'),component=field(grid,':items','simplecardlist'),cards=field(component,'simpleCardListData');
   if(field(attr,'metaData','title')!=='Global Coupon | Office Depot'||field(attr,'cqPath')!=='/content/odp/us/en/www/global-coupon'||field(attr,'aemPath')!=='/global-coupon'||field(attr,'templateName')!=='www-template-page'||field(attr,'ssrModelFailed')!==false||field(attr,'isDefaultGuest')!==true||field(attr,'preLoginPage')!==false||field(root,':type')!=='wcm/foundation/components/responsivegrid'||field(grid,':type')!=='wcm/foundation/components/responsivegrid'||field(component,':type')!=='odp/components/simplecardlist'||field(component,'renderInCsrMode')!==false||!Array.isArray(cards)||!cards.length||cards.length>100)throw new Error('Office Depot coupon publication changed');
   const descriptions=main.find('.simplecard-style-div .description-aem').toArray();
@@ -78,6 +84,6 @@ export function parseOfficeDepotPromotions(html:string,now=Date.now()):RetailerP
 
 export async function collectOfficeDepotPromotions(){
   const response=await request(OFFICEDEPOT_PROMOTIONS.url,{redirect:'manual'});
-  const promotionFeed=parseOfficeDepotPromotions(await response.text());
+  const promotionFeed=parseOfficeDepotPromotions(await response.text(),Date.now(),{status:response.status,contentType:response.headers.get('content-type')});
   return {deals:[],promotionFeed,message:`${promotionFeed.entries.length} official coupon offers observed; confirm eligible products and exclusions at the store`};
 }
