@@ -6,7 +6,9 @@ export function createCartMatchTarget(line:CartLine):CartMatchTarget{
   const checked=normalize({version:1,retailer:'walmart',items:[line]});if(!checked.ok)throw new Error('Review this list item before matching it.');
   const item=checked.value.items[0],words=item.title.normalize('NFKC').match(/[\p{L}\p{N}]+/gu)||[];
   const terms:string[]=[];for(const word of words){if(word.length>40)continue;if(terms.length===6||[...terms,word].join(' ').length>160)break;terms.push(word);}
-  const query=item.itemId||terms.join(' ');if(!query)throw new Error('Edit this item to include a searchable product name.');
+  const nameQuery=terms.join(' ');
+  // Keep numeric names out of the product API's exact item-ID lookup.
+  const query=item.itemId||(/^[1-9]\d{0,19}$/.test(nameQuery)?`"${nameQuery}"`:nameQuery);if(!query)throw new Error('Edit this item to include a searchable product name.');
   return {key:item.key,basis:JSON.stringify(item),title:item.title,query};
 }
 /** A chosen listing replaces one unchanged request, never an additional basket line. */

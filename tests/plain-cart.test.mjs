@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {load} from './plain-cart-harness.mjs';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync,readdirSync} from 'node:fs';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {load,site} from './plain-cart-harness.mjs';
 const {parseShoppingList,prepareShoppingListAppend,IMPORT_LIMITS}=load('lib/shopping-list-import.ts');
 const {createCartMatchTarget,replaceCartProductMatch}=load('lib/cart-product-match.ts');
 const {normalizeProductQuery,productFtsQuery}=load('lib/product-sql.ts');
@@ -27,6 +31,46 @@ test('plain URL validation rejects wrong stores and malformed paths atomically',
 
 test('long valid product links do not hit the item-name limit and numeric names stay names',()=>{
  const result=parseShoppingList('https://www.walmart.com/ip/123?tracking='+'a'.repeat(700)+'\n1984',{delimiter:'lines'});assert.equal(result.ok,true);assert.equal(result.rows[0].itemId,'123');assert.equal(result.rows[0].title,'Walmart item 123');assert.equal(result.rows[1].title,'1984');assert.equal(result.rows[1].itemId,null);
+});
+
+test('numeric list names resolve saved titles and their scoped coupons without becoming item IDs',async()=>{
+ const actual=file=>import(pathToFileURL(path.join(site,'lib',file)));
+ const [{productFilters,presentProduct},{buildProductWrite,buildProductPage,finishProductPage},{createProductObservation,observationFingerprint},{normalize:normalizeDeal},{projectCouponCandidates},{cartOfferFromCandidate},{scopedCouponMatch}]=await Promise.all([
+  actual('product-api.ts'),actual('product-sql.ts'),actual('product-domain.ts'),actual('retailer-core.ts'),actual('coupon-catalog.ts'),actual('cart-offers.ts'),actual('product-selection.ts')
+ ]);
+ const migration=readdirSync(path.join(site,'drizzle')).filter(name=>name.endsWith('.sql')).map(name=>path.join(site,'drizzle',name)).find(file=>/CREATE TABLE\s+["`]?price_products["`]?\s*\(/i.test(readFileSync(file,'utf8')));
+ assert(migration);const db=new DatabaseSync(':memory:');
+ const observedAt=Date.now(),stamp=new Date(observedAt).toISOString();
+ try{
+  db.exec(readFileSync(migration,'utf8'));
+  async function add(itemId,title){
+   const product=normalizeDeal({id:'walmart-'+itemId,source:'walmart',retailerId:'walmart',retailer:'Walmart',title,category:'other',price:12,originalPrice:null,currency:'USD',image:'',url:'https://www.walmart.com/ip/'+itemId,condition:'new',availability:'in-stock',firstSeen:stamp,lastChecked:stamp,productIdentity:{itemId,sellerId:'walmart',offerId:'offer-'+itemId},couponCandidates:[{id:'coupon-'+itemId,title:'Conditional extra saving',code:null,requirements:['Confirm this exact source listing'],additionalSavingCents:100}],coupon:'Conditional extra saving'});
+   const observation=await createProductObservation({state:'observed',product},{now:observedAt});
+   const statement=buildProductWrite([{observation,fingerprint:await observationFingerprint(observation)}],observedAt);
+   db.prepare(statement.sql).run(...statement.params);return observation;
+  }
+  const book=await add('123456789','1984 by George Orwell Paperback');
+  await add('1984','Unrelated storage bin');
+  const find=q=>{const query=productFilters(new URLSearchParams({q})).query,statement=buildProductPage(query,observedAt);return finishProductPage(db.prepare(statement.sql).all(...statement.params),query).observations;};
+  for(const title of ['1984','１９８４']){
+   const imported=prepareShoppingListAppend(title,cart([]),{delimiter:'lines'});assert(imported.ok);
+   assert.equal(imported.cart.items[0].itemId,null);
+   const target=createCartMatchTarget(imported.cart.items[0]),rows=find(target.query);
+   assert.deepEqual(rows.map(row=>row.listingKey),[book.listingKey]);
+   const detail=presentProduct(rows[0],observedAt),matched=replaceCartProductMatch(imported.cart,target,detail,detail,observedAt);
+   assert.equal(matched.items[0].itemId,'123456789');assert.equal(matched.items[0].unitPriceCents,1200);
+   const coupon=projectCouponCandidates([book.product],{now:observedAt})[0];assert(coupon);
+   const offer=cartOfferFromCandidate({...coupon,catalogListingId:book.listingKey},observedAt);assert(offer);
+   const scope={itemId:offer.scope.itemIds[0],sellerId:offer.sellerId,listingOfferId:offer.listingOfferId,catalogListingId:offer.catalogListingId};
+   assert.equal(scopedCouponMatch({...matched.items[0],catalogListingId:matched.items[0].referenceIds[0]},scope),'match');
+   assert.notEqual(scopedCouponMatch({...matched.items[0],itemId:'1984',catalogListingId:matched.items[0].referenceIds[0]},scope),'match');
+  }
+  const exact=prepareShoppingListAppend('https://www.walmart.com/ip/1984',cart([]),{delimiter:'lines'});assert(exact.ok);
+  assert.equal(createCartMatchTarget(exact.cart.items[0]).query,'1984');
+  assert.equal(find(createCartMatchTarget(exact.cart.items[0]).query)[0].product.title,'Unrelated storage bin');
+  assert.equal(productFilters(new URLSearchParams({q:'1984'})).query.itemId,'1984');
+  assert.equal(find(createCartMatchTarget(manual({title:'George Orwell'})).query)[0].listingKey,book.listingKey);
+ }finally{db.close();}
 });
 test('plain list preserves punctuation and package numbers without inventing quantity or price',()=>{
  const result=parseShoppingList('2% milk\nChips, salt & vinegar\n3M Command strips\nSocks 6 pack\nCereal $4.99',{delimiter:'lines'});assert.equal(result.ok,true);assert.deepEqual(result.rows.map(r=>r.title),['2% milk','Chips, salt & vinegar','3M Command strips','Socks 6 pack','Cereal $4.99']);assert(result.rows.every(r=>r.quantity===1&&r.unitPriceCents===null));
