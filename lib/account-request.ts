@@ -1,4 +1,4 @@
-import type {Account,AccountReadiness,AccountResponse} from './account-types';
+import type {Account,AccountDisabled,AccountReadiness,AccountResponse} from './account-types';
 
 export const ACCOUNT_REQUEST_TIMEOUT=12000;
 export class AccountRequestError extends Error{
@@ -11,7 +11,11 @@ export function isAccount(value:unknown):value is Account{
   const p=value.profile;
   return p===null||object(p)&&string(p.username,24)&&/^[a-z0-9_]{3,24}$/.test(p.username)&&Array.isArray(p.favoriteStores)&&p.favoriteStores.length<=30&&new Set(p.favoriteStores).size===p.favoriteStores.length&&p.favoriteStores.every(x=>string(x,64)&&/^[a-z][a-z0-9-]*$/.test(x))&&(p.phone===null||string(p.phone,16)&&/^\+[1-9]\d{7,14}$/.test(p.phone))&&typeof p.phoneVerified==='boolean';
 }
+export function isAccountDisabled(value:unknown):value is AccountDisabled{
+  return object(value)&&value.configured===false&&value.signInAvailable===false&&value.account===null&&object(value.captcha)&&value.captcha.required===false&&value.captcha.provider===null&&value.captcha.siteKey===null;
+}
 export function isAccountReadiness(value:unknown):value is AccountReadiness{
+  if(isAccountDisabled(value))return true;
   if(!object(value)||value.configured!==true||typeof value.signInAvailable!=='boolean'||!object(value.captcha))return false;
   const c=value.captcha;
   if(c.required===false)return value.signInAvailable===true&&c.provider===null&&c.siteKey===null;
@@ -47,7 +51,7 @@ export async function accountRequest(path:'readiness'|'session'|'start'|'verify'
     if(!object(data))throw invalid();
     if(!response.ok)throw new AccountRequestError(string(data.error,500)?data.error:'Account connection unavailable. Please try again.',response.status,string(data.code,100)?data.code:'ACCOUNT_UNAVAILABLE',accountRetryAt(response.headers));
     const optionalValid=(data.message===undefined||string(data.message,500))&&(data.configured===undefined||typeof data.configured==='boolean')&&(data.serverRevoked===undefined||typeof data.serverRevoked==='boolean')&&(data.expiresIn===undefined||Number.isInteger(data.expiresIn)&&Number(data.expiresIn)>0&&Number(data.expiresIn)<=2592000);
-    const valid=path==='readiness'?isAccountReadiness(data):path==='session'?data.configured===true&&(data.account===null||isAccount(data.account)):path==='start'?data.requested===true&&Number.isInteger(data.resendAfter)&&Number(data.resendAfter)>0&&Number(data.resendAfter)<=86400:path==='logout'?data.signedOut===true&&data.account===null: isAccount(data.account);
+    const valid=path==='readiness'?isAccountReadiness(data):path==='session'?(isAccountDisabled(data)||data.configured===true&&(data.account===null||isAccount(data.account))):path==='start'?data.requested===true&&Number.isInteger(data.resendAfter)&&Number(data.resendAfter)>0&&Number(data.resendAfter)<=86400:path==='logout'?data.signedOut===true&&data.account===null: isAccount(data.account);
     if(!optionalValid||!valid)throw invalid();
     options.signal.throwIfAborted();return data as AccountResponse&Partial<AccountReadiness>;
   }catch(error){

@@ -28,8 +28,14 @@ export default function AccountSetup({current,onClose,onAccount,onAlerts,onActiv
       }
       throw error;
     };
-    const ready=accountRequest('readiness',{signal:controller.signal}).catch(terminal);
-    void Promise.allSettled([ready,accountRequest('session',{signal:controller.signal}).catch(terminal)]).then(([ready,session])=>{
+    const receive=(data:AccountResponse&Partial<AccountReadiness>)=>{
+      if(data.configured===false&&active.current&&serial.current===id&&!controller.signal.aborted){
+        controller.abort();setConfigured(false);setChecking(false);busyRef.current=false;setReadiness(data as AccountReadiness);restore(null);setFailed(false);setMessage(data.message||'Account sign-in is not enabled yet. Browsing deals is available.');
+      }
+      return data;
+    };
+    const ready=accountRequest('readiness',{signal:controller.signal}).then(receive).catch(terminal);
+    void Promise.allSettled([ready,accountRequest('session',{signal:controller.signal}).then(receive).catch(terminal)]).then(([ready,session])=>{
       if(!active.current||serial.current!==id||controller.signal.aborted)return;
       if(ready.status==='fulfilled')setReadiness(ready.value as AccountReadiness);
       if(session.status==='fulfilled'){setConfigured(true);restore(session.value.account||null);}
@@ -58,12 +64,12 @@ export default function AccountSetup({current,onClose,onAccount,onAlerts,onActiv
   function verify(event:FormEvent){event.preventDefault();if(!configured||locked||!/^\d{6}$/.test(code))return;void submit('verify',{token:code},data=>{restore(data.account!);clearCaptcha();setMessage('Email verified. Finish your preferences below.');});}
   function save(event:FormEvent){event.preventDefault();if(!configured||locked)return;void submit('profile',{username,favoriteStores:favorites,phone:phoneOpen?phone:null},data=>{restore(data.account!);setMessage('Your account preferences are saved.');});}
   function close(){active.current=false;serial.current++;token.current=null;request.current?.abort();onClose();}
-  const choices=[...retailerDirectory,...nearbyBrands].filter(s=>s.name.toLowerCase().includes(search.toLowerCase()));
+  const choices=[...retailerDirectory,...nearbyBrands].filter((s,index,stores)=>stores.findIndex(other=>other.id===s.id)===index).filter(s=>s.name.toLowerCase().includes(search.toLowerCase()));
   const verification=challenge?.required&&challenge.provider==='turnstile'&&challenge.siteKey?<AccountCaptcha siteKey={challenge.siteKey} onToken={receiveToken} resetKey={captchaReset}/>:null;
   return <Modal title={account?'Your account':'Create your account'} className="account-modal" onClose={close}>
     <button className="modal-close icon-button" aria-label="Close account" onClick={close}><X size={22}/></button><span className="alert-hero-icon"><UserRound size={25}/></span><div className="eyebrow">YOUR NEXT GOOD FIND</div><h2>{account?'Make it yours.':'Good deals, your way.'}</h2><p className="alert-intro">Keep your favorite stores together and make room for your next good find.</p>
     {checking&&<p role="status">Checking account connection…</p>}
-    {!checking&&(!configured||!readiness)&&<div className="alert-setup-banner"><ShieldCheck size={20}/><div><strong>Account connection unavailable</strong><p>Email sign-in and saved preferences need an active account connection.</p><button type="button" className="secondary-cta" disabled={busy} onClick={()=>setConnectionAttempt(n=>n+1)}>Retry connection</button></div></div>}
+    {!checking&&(!configured||!readiness)&&<div className="alert-setup-banner"><ShieldCheck size={20}/><div><strong>{readiness?.configured===false?'Accounts are being connected':'Account connection unavailable'}</strong><p>{readiness?.configured===false?'You can keep browsing and saving deals in this browser.':'Email sign-in and saved preferences need an active account connection.'}</p><button type="button" className="secondary-cta" disabled={busy} onClick={()=>setConnectionAttempt(n=>n+1)}>{readiness?.configured===false?'Check availability':'Retry connection'}</button></div></div>}
     {!checking&&configured&&readiness&&!readiness.signInAvailable&&step!=='profile'&&<div className="alert-setup-banner"><ShieldCheck size={20}/><div><strong>Email verification is being connected</strong><p>Please try again later. Browsing deals is still available.</p></div></div>}
     {step==='start'&&<form onSubmit={start} aria-busy={locked}><label className="alert-field">Email address<input type="email" autoComplete="email" value={email} onChange={e=>{setEmail(e.target.value);if(token.current)clearCaptcha();}} disabled={locked} required maxLength={254} placeholder="you@example.com"/></label>{verification}<button className="primary-cta" disabled={!canRequest}>{busy?'Sending…':cooldown?`Try again in ${cooldown}s`:'Continue with email'}<ArrowRight size={17}/></button><p className="account-note"><Mail size={15}/> We send a six-digit sign-in code. No password to remember.</p></form>}
     {step==='verify'&&<form onSubmit={verify} aria-busy={locked}><p className="account-note account-code-destination">Check <strong>{email}</strong> for your sign-in code.</p><label className="alert-field">Six-digit code<input className="code-input" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,''))} disabled={locked} required/></label><button className="primary-cta" disabled={locked||!configured||code.length!==6}>{busy?'Verifying…':'Verify email'}<ShieldCheck size={17}/></button>{!cooldown&&verification}<div className="account-actions"><button type="button" onClick={()=>{clearCaptcha();setStep('start');setCode('');setMessage('');}} disabled={locked}>Change email</button><button type="button" onClick={()=>start()} disabled={!canRequest}>{cooldown?`Resend in ${cooldown}s`:'Resend code'}</button></div></form>}

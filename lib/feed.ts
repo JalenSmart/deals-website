@@ -9,7 +9,7 @@ import {createFeedEngine,cursorSnapshotId,type PreparedCatalog} from "./feed-que
 import {encodeSnapshot,decodeSnapshot,MAX_MULTIPART_ENCODED_BYTES,MAX_RAW_BYTES,type EncodedSnapshot} from "./feed-codec";
 
 // Version both the stored representation and cursor ordering when either changes.
-const FORMAT="feed-v6";
+const FORMAT="feed-v7";
 const SNAPSHOT_PART_BYTES=900_000;
 type SnapshotManifest={encoding:'gzip-base64-parts';parts:number;dataLength:number;rawBytes:number};
 type SnapshotPart={snapshot:string;index:number;data:string};

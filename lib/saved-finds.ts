@@ -3,7 +3,7 @@ import {historySeriesKey} from './price-history-key.mjs';
 export const SAVED_FINDS = Object.freeze({version:1,storageKey:'price-deals:saved-finds:v1',lockName:'price-deals:saved-finds:v1:write',maxItems:50,maxBytes:600_000,maxPriceCents:100_000_000,maxKeyLength:8192,maxReceiptAgeMs:60_000,maxObservationAgeMs:7*86400000} as const);
 export const SAVED_FINDS_KEY=SAVED_FINDS.storageKey;
 export type SavedTarget=Readonly<{currency:'USD';priceCents:number}>;
-export type SavedFind=Readonly<{id:string;identityKey:string;title:string;retailer:string;priceCents:number;currency:'USD';condition:'new'|'used'|'open-box'|'refurbished'|'unknown';observedAt:number;savedAt:number;target:SavedTarget|null}>;
+export type SavedFind=Readonly<{id:string;identityKey:string;title:string;retailer:string;priceUnit?:string;priceCents:number;currency:'USD';condition:'new'|'used'|'open-box'|'refurbished'|'unknown';observedAt:number;savedAt:number;target:SavedTarget|null}>;
 export type SavedState=Readonly<{version:1;revision:number;items:readonly SavedFind[]}>;
 export type SavedError=Readonly<{code:string;message:string}>;
 export type Result<T>=Readonly<{ok:true;value:T}>|Readonly<{ok:false;error:SavedError}>;
@@ -73,11 +73,11 @@ export function validateSavedIdentity(value:unknown):Result<readonly unknown[]>{
 });}
 function unbox<T>(result:Result<T>):T{if(!result.ok)invalid(result.error.code,result.error.message);return result.value;}
 function savedItem(input:unknown,now:number):SavedFind{
- const v=object(input,itemFields);for(const key of itemFields)if(!Object.hasOwn(v,key))invalid('missing_field','A saved-find field is missing.');
+ const v=object(input,[...itemFields,'priceUnit']);for(const key of itemFields)if(!Object.hasOwn(v,key))invalid('missing_field','A saved-find field is missing.');
  const id=text(v.id,200),identityKey=text(v.identityKey,SAVED_FINDS.maxKeyLength),tuple=unbox(validateSavedIdentity(identityKey));
  if(id!==v.id||id!==tuple[3]||v.currency!=='USD'||tuple[5]!==v.currency||tuple[6]!==v.condition||!conditions.includes(String(v.condition)))invalid('identity_mismatch','Saved listing fields do not match its captured offer identity.');
  const savedAt=timestamp(v.savedAt,now),observedAt=timestamp(v.observedAt,now);if(observedAt>savedAt+300_000)invalid('invalid_time','Source observation cannot be later than the saved timestamp.');
- return Object.freeze({id,identityKey,title:text(v.title,500),retailer:text(v.retailer,120),priceCents:cents(v.priceCents),currency:'USD',condition:v.condition as SavedFind['condition'],observedAt,savedAt,target:priceTarget(v.target)});
+ return Object.freeze({id,identityKey,...(v.priceUnit===undefined?{}:{priceUnit:text(v.priceUnit,160)}),title:text(v.title,500),retailer:text(v.retailer,120),priceCents:cents(v.priceCents),currency:'USD',condition:v.condition as SavedFind['condition'],observedAt,savedAt,target:priceTarget(v.target)});
 }
 export function emptySavedFinds():SavedState{return Object.freeze({version:1,revision:0,items:Object.freeze([])});}
 function stateOf(value:unknown,now:number):SavedState{
@@ -95,7 +95,7 @@ export function createSavedFind(deal:unknown,options:Options&{target?:SavedTarge
  if(d.availability==='out-of-stock'||!['in-stock','unknown'].includes(String(d.availability)))invalid('unavailable','This offer is unavailable.');
  if(!Number.isSafeInteger(d.validUntil)||(d.validUntil as number)<=now||(d.validUntil as number)>now+SAVED_FINDS.maxObservationAgeMs)invalid('expired','Refresh this offer before saving it.');
  if(d.endsAt!=null&&calendarTime(d.endsAt)<=now)invalid('expired','This offer has expired.');
- return savedItem({id:d.id,identityKey,title:d.title,retailer:d.retailer,priceCents:dollarCents(d.price),currency:d.currency,condition:d.condition,observedAt,savedAt:now,target:options.target??null},now);
+ return savedItem({id:d.id,identityKey,...(d.priceUnit===undefined?{}:{priceUnit:d.priceUnit}),title:d.title,retailer:d.retailer,priceCents:dollarCents(d.price),currency:d.currency,condition:d.condition,observedAt,savedAt:now,target:options.target??null},now);
 });}
 export function restoreSavedFinds(raw:string|null,options:Options={}):Result<SavedState>{return attempt(()=>{
  const now=clock(options.now);if(raw===null)return emptySavedFinds();

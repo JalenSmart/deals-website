@@ -135,3 +135,5 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.card-prices .price-unit,.modal-price .price-unit,.spotlight-price .price-unit,.saved-prices .price-unit{font-size:.875rem;font-weight:500;line-height:1.35;white-space:normal;overflow-wrap:anywhere}.spotlight-price:has(.price-unit){flex-wrap:wrap}.saved-prices .price-unit{display:block}

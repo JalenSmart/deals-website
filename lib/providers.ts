@@ -13,6 +13,7 @@ import {gamerpower} from './gamerpower';
 import {createSteamCollector} from './steam-featured';
 import {ULTA,createUltaCollector} from './ulta-progressive';
 import {dealNewsProviders} from './dealnews';
+import {GROCERY,groceryCollectors} from './grocery-sources';
 export {gamerpower} from './gamerpower';
 export {parseAmazon,amazonPublic} from "./amazon-public";
 export const steam=createSteamCollector({request,normalize});
@@ -115,6 +116,8 @@ export type Provider = { id: string; name: string; intervalMs: number; ttlMs?:nu
 export function getProviders(config: Record<string,string|undefined> = {}): Provider[] { const result:Provider[]=[
   ...additionalProviders(),
   ...dealNewsProviders(),
+  {id:'aldi',name:'ALDI · Price Drops',configured:true,...GROCERY.aldi,run:groceryCollectors.aldi},
+  {id:'lidl',name:'Lidl · Weekly Deals',configured:true,...GROCERY.lidl,run:groceryCollectors.lidl},
   {id:'ebay',name:'eBay',configured:config.EBAY_FEATURED_ACCESS_CONFIRMED==='true',intervalMs:600000,ttlMs:1800000,
     setup:'Featured deals importer ready; eBay data access is not connected',run:async()=> (await import('./ebay-collector')).ebayFeaturedSales()},
   { id: "steam", name: "Steam", intervalMs:300000, run: steam, configured:true },

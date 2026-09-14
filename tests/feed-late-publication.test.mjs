@@ -38,7 +38,7 @@ function harness(){
   './feed-codec':{encodeSnapshot:async value=>{encodes++;await hooks.encode?.();return value;},decodeSnapshot:async value=>{decodes++;await hooks.decode?.();return value;}},
  };vm.runInNewContext(code,{exports,require:key=>{if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,
   setTimeout:(fn,ms)=>{const timer=setTimeout(()=>{activeTimers.delete(timer);fn();},ms);activeTimers.add(timer);return timer;},clearTimeout:timer=>{assert.notEqual(timer,undefined);activeTimers.delete(timer);clearTimeout(timer);}});return exports;}
- return {instance,records,locks,events,hooks,rows,activeTimers,advance:ms=>now+=ms,setRevision:value=>rev=value,get builds(){return builds;},get decodes(){return decodes;},get prepares(){return prepares;},get encodes(){return encodes;},lock:()=>`feed-v6:build:${rev}:${Math.floor(now/10000)}`};
+ return {instance,records,locks,events,hooks,rows,activeTimers,advance:ms=>now+=ms,setRevision:value=>rev=value,get builds(){return builds;},get decodes(){return decodes;},get prepares(){return prepares;},get encodes(){return encodes;},lock:()=>`feed-v7:build:${rev}:${Math.floor(now/10000)}`};
 }
 for(const publishAfter of [1450,2100])test(`Cold peer accepts publication after ${publishAfter} ms plus 180 ms decode without a second build`,async()=>{
  const h=harness(),began=gate(),a=h.instance(),b=h.instance();h.hooks.catalog=async()=>{began.resolve();await pause(publishAfter);};h.hooks.decode=()=>pause(180);

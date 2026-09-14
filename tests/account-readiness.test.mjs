@@ -99,7 +99,7 @@ test('CAPTCHA proof does not permit a cross-origin OTP request', async () => {
 });
 
 test('absent base account setup keeps readiness unavailable with no leaked configuration', async () => {
-  for (const config of [{ ACCOUNTS_ENABLED: 'false' }, { SUPABASE_URL: undefined }, { ABUSE_HMAC_KEY: 'short' }]) {
+  for (const config of [{ ACCOUNTS_ENABLED: 'TRUE' }, { SUPABASE_URL: undefined }, { ABUSE_HMAC_KEY: 'short' }]) {
     const f = fixture({ ...widget, ...config }), response = await f.api.readiness(request('readiness'));
     assert.equal(response.status, 503); const body = await response.json(); assert.equal(body.configured, false);
     assert.doesNotMatch(JSON.stringify(body), /sb_publishable|test-only-secret|project\.supabase|public-widget-test-key/);

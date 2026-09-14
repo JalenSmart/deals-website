@@ -11,7 +11,7 @@ export type Deal = {
   price:number;originalPrice:number|null;currency:string;discount:number|null;image:string;url:string;
   condition:Condition;availability:'in-stock'|'unknown'|'out-of-stock';firstSeen:string;lastChecked:string;
   availableAt:string|null;endsAt:string|null;coupon:string|null;note:string|null;reference:string;
-  priceChangedAt?:string;imageFallbacks?:string[];membershipRequired?:boolean;
+  priceChangedAt?:string;imageFallbacks?:string[];membershipRequired?:boolean;priceUnit?:string;
   giveawayType?:'game'|'loot'|'playtest';giveawayEndsText?:string;
   priceContext?:'source-location'|'warehouse-advertised'|'online-advertised';
   sourceLocation?:{postalCode?:string;city?:string;state?:string;storeId?:string};
@@ -23,7 +23,7 @@ export type CouponPlan = {price:number;savings:number;requirements:string[];prom
 export type PriceContextFilter='all'|'online-advertised'|'warehouse-advertised'|'source-location'|'unspecified';
 export type FeedQuery = {query:string;category:string;retailer:string;condition:Condition|'all';maxPrice:number|null;minDiscount:number;sort:Sort;includeCoupons:boolean;sourceZip:string|null;priceContext?:PriceContextFilter;preferredStores?:readonly string[]} & ShoppingFilters;
 export type CouponSummary = {price:number;savings:number;requiresEligibility:true;requirements:readonly string[]};
-export type ListingDeal = Pick<Deal,'id'|'source'|'retailer'|'retailerId'|'title'|'category'|'price'|'originalPrice'|'currency'|'discount'|'image'|'condition'|'availability'|'firstSeen'|'lastChecked'|'endsAt'|'priceChangedAt'|'membershipRequired'|'priceContext'|'giveawayType'|'giveawayEndsText'> & {imageFallbacks?:readonly string[]};
+export type ListingDeal = Pick<Deal,'id'|'source'|'retailer'|'retailerId'|'title'|'category'|'price'|'originalPrice'|'currency'|'discount'|'image'|'condition'|'availability'|'firstSeen'|'lastChecked'|'endsAt'|'priceChangedAt'|'membershipRequired'|'priceUnit'|'priceContext'|'giveawayType'|'giveawayEndsText'> & {imageFallbacks?:readonly string[]};
 export type ListingRow = ListingDeal & {
   coupon:CouponSummary|null;couponText:string|null;
   filterPrice:number;filterDiscount:number|null;filterOriginalPrice:number|null;filterSavings:number;
@@ -186,7 +186,7 @@ export function createFeedEngine({categoryIds,bestCouponPlan,storeIds=[]}:Depend
         price:deal.price,originalPrice:deal.originalPrice,currency:deal.currency,discount:deal.discount,image:deal.image,condition:deal.condition,availability:deal.availability,
         firstSeen:deal.firstSeen,lastChecked:deal.lastChecked,endsAt:deal.endsAt,
         ...(deal.imageFallbacks?.length?{imageFallbacks:Object.freeze([...new Set(deal.imageFallbacks.filter(url=>typeof url==='string'&&url.length>0&&url.length<=2048&&url!==deal.image))].slice(0,4))}:{}),
-        ...(deal.priceChangedAt?{priceChangedAt:deal.priceChangedAt}:{}),...(deal.membershipRequired?{membershipRequired:true}:{}),...(deal.priceContext?{priceContext:deal.priceContext}:{}),
+        ...(typeof deal.priceUnit==='string'&&deal.priceUnit.length<=160?{priceUnit:deal.priceUnit}:{}),...(deal.priceChangedAt?{priceChangedAt:deal.priceChangedAt}:{}),...(deal.membershipRequired?{membershipRequired:true}:{}),...(deal.priceContext?{priceContext:deal.priceContext}:{}),
         ...(deal.source==='gamerpower'&&deal.giveawayType?{giveawayType:deal.giveawayType}:{}),...(deal.source==='gamerpower'&&deal.giveawayEndsText?{giveawayEndsText:deal.giveawayEndsText}:{})};
       const postalCode=/^\d{5}$/.test(deal.sourceLocation?.postalCode||'')?deal.sourceLocation!.postalCode!:null;
       const facets=extractShoppingFacets(deal);

@@ -15,6 +15,7 @@ export type Deal = {
   giveawayEndsText?:string;
   imageFallbacks?: string[];
   membershipRequired?:boolean;
+  priceUnit?:string;
   priceContext?:"source-location"|"warehouse-advertised"|"online-advertised";
   publisherOffer?:import('./publisher-markup').PublisherOffer;
   promotionStartsOn?:string; promotionEndsOn?:string; promotionDatePrecision?:"date"; promotionCalendarPolicy?:string;
