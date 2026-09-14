@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FeedCoordinator,feedQueryKey,readFeedState,type FeedPage} from '../lib/feed-coordinator';
+import {FeedCoordinator,feedQueryKey,readFeedState,feedRetryAt,type FeedPage} from '../lib/feed-coordinator';
 import type {FeedQuery,ListingRow} from '../lib/feed-query';
 
 const query:FeedQuery={query:'',category:'all',retailer:'all',condition:'all',maxPrice:null,minDiscount:0,sort:'best',includeCoupons:true,sourceZip:null};
@@ -100,9 +100,9 @@ test('refresh rebuilds all previously loaded pages in a buffer and swaps atomica
 });
 
 test('failed later rebuild page retains prior complete snapshot and provides retry',async()=>{
-  const {feed}=setup([response(page('a',['a1'],0,'a2')),response(page('a',['a2'],24)),response(page('b',['b1'],0,'b2')),response({error:'down'},undefined,503),response(page('c',['c1'],0,'c2')),response(page('c',['c2'],24))]);
+  let now=2000;const {feed}=setup([response(page('a',['a1'],0,'a2')),response(page('a',['a2'],24)),response(page('b',['b1'],0,'b2')),response({error:'down'},undefined,503),response(page('c',['c1'],0,'c2')),response(page('c',['c2'],24))],{now:()=>now});
   await feed.setQuery(query);await feed.loadMore();const prior=feed.getState().data;await feed.refresh();
-  assert.equal(feed.getState().data,prior);assert.match(feed.getState().error!,/503/);await feed.refresh();assert.deepEqual(feed.getState().results.map(d=>d.id),['c1','c2']);assert.equal(feed.getState().error,null);
+  assert.equal(feed.getState().data,prior);assert.match(feed.getState().error!,/503/);now+=3000;await feed.refresh();assert.deepEqual(feed.getState().results.map(d=>d.id),['c1','c2']);assert.equal(feed.getState().error,null);
 });
 
 test('RESET_REQUIRED during load-more rebuilds the desired page count from a new snapshot',async()=>{
@@ -132,8 +132,61 @@ test('refresh stops at end of shorter new snapshot without unnecessary extra req
 });
 
 test('initial failures can be retried by the poll refresh path',async()=>{
-  const {feed}=setup([response({error:'down'},undefined,503),response(page('a',['a']))]);
-  await feed.setQuery(query);assert.equal(feed.getState().data,null);assert.equal(feed.getState().loading,false);await feed.refresh();assert.equal(feed.getState().results[0].id,'a');assert.equal(feed.getState().error,null);
+  let now=2000;const {feed}=setup([response({error:'down'},undefined,503),response(page('a',['a']))],{now:()=>now});
+  await feed.setQuery(query);assert.equal(feed.getState().data,null);assert.equal(feed.getState().loading,false);now+=3000;await feed.refresh();assert.equal(feed.getState().results[0].id,'a');assert.equal(feed.getState().error,null);
+});
+
+test('Retry-After seconds and HTTP dates are honored; malformed busy responses retain a fallback delay',()=>{
+  const now=Date.parse('2026-09-14T10:00:00Z'),at=(status:number,value?:string)=>feedRetryAt({status,headers:new Headers(value===undefined?{}:{'Retry-After':value})},now);
+  assert.equal(at(503,'30'),now+30000);assert.equal(at(429,'Mon, 14 Sep 2026 10:02:00 GMT'),now+120000);
+  assert.equal(at(503,'0'),now+200);assert.equal(at(503,'9999999999999999999999'),Number.MAX_SAFE_INTEGER);
+  for(const value of [undefined,'','-1','1.5','tomorrow'])assert.equal(at(503,value),now+3000);
+  assert.equal(at(200,'30'),null);assert.equal(at(400,'30'),null);
+});
+
+test('polls, manual retry, load-more and filter changes respect the same received endpoint cooldown',async()=>{
+  let now=2000;
+  const busy=new Response('busy',{status:503,headers:{'Retry-After':'10'}});
+  const {feed,calls}=setup([response(page('a',['a'],0,'next')),busy,response(page('b',['b']))],{now:()=>now});
+  await feed.setQuery(query);const previous=feed.getState().data;await feed.refresh();
+  for(let i=0;i<3;i++){await feed.refresh();await feed.loadMore();}assert.equal(calls.length,2);assert.equal(feed.getState().data,previous);
+  await feed.setQuery({...query,query:'b'});assert.equal(calls.length,2);assert.equal(feed.getState().pending,false);assert.equal(feed.getState().data,null);assert.match(feed.getState().error!,/503/);
+  now=11999;await feed.refresh();assert.equal(calls.length,2);
+  now=12000;await feed.refresh();assert.equal(calls.length,3);assert.equal(new URL(calls[2].url,'https://example.test').searchParams.get('q'),'b');assert.deepEqual(feed.getState().results.map(row=>row.id),['b']);
+});
+
+test('late canceled-query cooldown cannot overwrite new results or be bypassed by cancel/restart',async()=>{
+  let now=2000;const late=deferred<Response>(),{feed,calls}=setup([late.promise,response(page('b',['b'])),response(page('c',['c']))],{now:()=>now});
+  const old=feed.setQuery(query);await feed.setQuery({...query,query:'b'});
+  late.resolve(new Response(null,{status:429,headers:{'Retry-After':'60'}}));await old;
+  assert.deepEqual(feed.getState().results.map(row=>row.id),['b']);assert.equal(feed.getState().error,null);
+  feed.cancel();await feed.refresh();assert.equal(calls.length,2);assert.match(feed.getState().error!,/429/);
+  now=62000;await feed.refresh();assert.equal(calls.length,3);
+});
+
+test('a shorter late cooldown never shortens a longer received wait',async()=>{
+  let now=2000;const late=deferred<Response>(),{feed,calls}=setup([late.promise,new Response(null,{status:503,headers:{'Retry-After':'60'}}),response(page('b',['b']))],{now:()=>now});
+  const old=feed.setQuery(query);await feed.setQuery({...query,query:'b'});now=3000;
+  late.resolve(new Response(null,{status:503,headers:{'Retry-After':'1'}}));await old;
+  now=61999;await feed.refresh();assert.equal(calls.length,2);now=62000;await feed.refresh();assert.equal(calls.length,3);
+});
+
+test('busy response body cleanup cannot stall the feed or replace its known HTTP status',async()=>{
+  for(const cancel of [()=>Promise.reject(new Error('cleanup failed')),()=>new Promise<void>(()=>{})]){
+    const body=new ReadableStream({cancel}),{feed,calls}=setup([new Response(body,{status:503,headers:{'Retry-After':'30'}})],{timeoutMs:10});
+    await feed.setQuery(query);assert.equal(feed.getState().pending,false);assert.match(feed.getState().error!,/HTTP 503/);assert.doesNotMatch(feed.getState().error!,/cleanup|timed out/);
+    await feed.refresh();assert.equal(calls.length,1);
+  }
+});
+
+test('late cooldown stops a continuation without publishing a partial replacement snapshot',async()=>{
+  let now=2000;const late=deferred<Response>(),firstPage=deferred<Response>();
+  const {feed,calls}=setup([late.promise,firstPage.promise,response(page('b',['b']))],{now:()=>now});
+  const old=feed.setQuery(query);const next=feed.setQuery({...query,query:'b'});
+  late.resolve(new Response(null,{status:503,headers:{'Retry-After':'10'}}));await old;
+  firstPage.resolve(response(page('b',['b'],0,'next')));await next;
+  await feed.loadMore();assert.equal(calls.length,2);assert.deepEqual(feed.getState().results.map(row=>row.id),['b']);
+  assert.equal(feed.getState().pending,false);feed.cancel();assert.equal(feed.getState().loadingMore,false);
 });
 
 test('timeout settles busy state even when injected transport ignores abort',async()=>{

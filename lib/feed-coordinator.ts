@@ -15,6 +15,17 @@ type Options = {fetch?:FeedTransport;pageSize?:number;timeoutMs?:number;maxRespo
 const initialState=():FeedState=>({query:null,queryKey:'',data:null,results:[],pending:false,loading:false,refreshing:false,loadingMore:false,error:null,loadedPages:0,desiredPages:1});
 class ResetRequired extends Error {}
 
+export function feedRetryAt(response:Pick<Response,'headers'|'status'>,now:number):number|null {
+  if(response.status!==429&&response.status!==503)return null;
+  const value=response.headers.get('Retry-After')?.trim();
+  if(value&&/^\d+$/.test(value)){
+    const at=now+Number(value)*1000;
+    return Number.isSafeInteger(at)?Math.max(now+200,at):Number.MAX_SAFE_INTEGER;
+  }
+  const at=value?Date.parse(value):NaN;
+  return Number.isFinite(at)&&new Date(at).toUTCString()===value?Math.max(now+200,at):now+3000;
+}
+
 /** Canonical wire query; never persisted to storage or sent to a third-party origin. */
 export function feedQueryParams(query:FeedQuery, pageSize=24):URLSearchParams {
   const params=new URLSearchParams({q:query.query,category:query.category,retailer:query.retailer,
@@ -55,6 +66,8 @@ export class FeedCoordinator {
   readonly pageSize:number;
   private timeoutMs:number;
   private maxBytes:number;
+  private retryAt=0;
+  private retryMessage='The deal feed is busy. It will retry shortly.';
 
   constructor(options:Options={}) {
     this.transport=options.fetch??((input,init)=>fetch(input,init));
@@ -100,6 +113,10 @@ export class FeedCoordinator {
 
   private start(kind:'refresh'|'more',desired:number):Promise<void> {
     if(this.active)return this.active.promise;
+    if(this.retryAt>this.now()){
+      this.emit({error:this.retryMessage,pending:false,loading:false,refreshing:false,loadingMore:false,desiredPages:Math.max(1,this.pages.length)});
+      return Promise.resolve();
+    }
     const op:Operation={generation:this.generation,controller:new AbortController(),promise:Promise.resolve(),kind};
     this.active=op;
     this.emit({error:null,pending:true,loading:!this.state.data,refreshing:kind==='refresh'&&!!this.state.data,loadingMore:kind==='more',desiredPages:desired});
@@ -112,6 +129,7 @@ export class FeedCoordinator {
   }
 
   private async request(op:Operation,cursor:string|null,cached?:CachedPage):Promise<CachedPage> {
+    if(this.retryAt>this.now())throw new Error(this.retryMessage);
     const params=feedQueryParams(this.state.query!,this.pageSize);if(cursor)params.set('cursor',cursor);
     const controller=new AbortController();
     const abort=()=>controller.abort();op.controller.signal.addEventListener('abort',abort,{once:true});
@@ -123,6 +141,14 @@ export class FeedCoordinator {
     try {
       return await Promise.race([timedOut,(async()=>{
         const response=await this.transport(`/api/feed?${params}`,{method:'GET',signal:controller.signal,headers,cache:'no-store',redirect:'error',credentials:'same-origin'});
+        // Endpoint cooldowns also apply when an older query returns late.
+        const retryAt=feedRetryAt(response,this.now());
+        if(retryAt!==null){
+          this.retryAt=Math.max(this.retryAt,retryAt);
+          this.retryMessage=`The deal feed is temporarily unavailable (HTTP ${response.status}). It will retry shortly.`;
+          void response.body?.cancel().catch(()=>{});
+          throw new Error(this.retryMessage);
+        }
         if(response.status===304){
           if(!cached||!headers['If-None-Match']||cached.body.snapshot.expiresAt<=this.now())throw new ResetRequired('The cached feed expired.');
           return cached;
