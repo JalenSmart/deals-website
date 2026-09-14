@@ -27,6 +27,35 @@ function removeUnmodeledSelections(selected:string[],rows:CouponCandidateRow[],m
   const next=selected.filter(id=>!corrected.has(id));return next.length===selected.length?selected:next;
 }
 
+function restoreInitialSection(section:string){
+  const target=document.getElementById(section);if(!target)return;
+  target.scrollIntoView({block:'start',behavior:'auto'});
+  if(typeof ResizeObserver==='undefined')return;
+  const expectedHash=location.hash,intents=['pointerdown','touchstart','wheel','keydown','click','hashchange'];
+  let active=true,frame:number|undefined,deadline:ReturnType<typeof setTimeout>|undefined;
+  const stop=()=>{
+    if(!active)return;active=false;observer.disconnect();
+    if(frame!==undefined)cancelAnimationFrame(frame);clearTimeout(deadline);
+    for(const event of intents)window.removeEventListener(event,stop,true);
+    document.removeEventListener('visibilitychange',visibility);
+  };
+  const correct=()=>{
+    frame=undefined;
+    if(!active)return;
+    if(document.hidden||location.hash!==expectedHash||!target.isConnected){stop();return;}
+    const margin=Number.parseFloat(getComputedStyle(target).scrollMarginTop)||0;
+    if(Math.abs(target.getBoundingClientRect().top-margin)>1)target.scrollIntoView({block:'start',behavior:'auto'});
+  };
+  const observer=new ResizeObserver(()=>{if(active&&frame===undefined)frame=requestAnimationFrame(correct);});
+  const visibility=()=>{if(document.hidden)stop();};
+  for(const event of intents)window.addEventListener(event,stop,{capture:true,passive:true});
+  document.addEventListener('visibilitychange',visibility);
+  // Saved sections load independently; anchor only the initial, untouched visit.
+  for(let node:Element|null=target;node;node=node.parentElement)observer.observe(node);
+  deadline=setTimeout(stop,20000);
+  return stop;
+}
+
 export default function CouponsPage(){
   const [cart,setCart]=useState<CartState>(emptyCart),cartRef=useRef(cart);cartRef.current=cart;
   const storage=useRef(createStorageAdapter(()=>window.localStorage));
@@ -62,7 +91,7 @@ export default function CouponsPage(){
   useEffect(()=>{
     if(!ready||typeof location==='undefined')return;
     const section=location.hash.slice(1);
-    if(['wcp-search-title','wcp-basket-title','coupon-library-title','official-promotions-title','official-store-promotions','official-coupon-discoveries','product-coupon-discoveries','store-offers','publisher-shelf-title','wcp-summary-title','wcp-addon-title','wcp-manual-offers-title'].includes(section))document.getElementById(section)?.scrollIntoView({block:'start',behavior:'auto'});
+    if(['wcp-search-title','wcp-basket-title','coupon-library-title','official-promotions-title','official-store-promotions','official-coupon-discoveries','product-coupon-discoveries','store-offers','publisher-shelf-title','wcp-summary-title','wcp-addon-title','wcp-manual-offers-title'].includes(section))return restoreInitialSection(section);
   },[ready]);
   const products:SavedProduct[]=search.results.filter(row=>row.validUntil>now).map(row=>({...row,listing:row,adding:adding.includes(row.id),message:productMessages[row.id],conditionLabel:row.condition==='unknown'?'Condition unknown':row.condition}));
   const listingIds=[...new Set(cart.items.map(item=>catalogListingIdFromReferences(item.referenceIds)).filter(Boolean))].sort().join(',');

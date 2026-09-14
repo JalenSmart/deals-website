@@ -64,6 +64,53 @@ test('normal visits and unrelated URL fragments do not move the planner',()=>{
  for(const hash of ['', '#unrelated-section']){const h=harness([],hash);assert.deepEqual(h.scrolls,[]);h.unmount();}
 });
 
+function sectionRestoration({observerAvailable=true}={}){
+ const listeners=new Map(),frames=new Map(),timers=new Map(),scrolls=[],observed=[];let sequence=0,top=900,disconnected=false,callback,clock=0;
+ const main={id:'main',parentElement:null};
+ const target={id:'product-coupon-discoveries',parentElement:main,isConnected:true,getBoundingClientRect:()=>({top}),scrollIntoView:options=>{scrolls.push(options);top=24;}};
+ const on=(event,fn)=>{if(!listeners.has(event))listeners.set(event,new Set());listeners.get(event).add(fn);},off=(event,fn)=>listeners.get(event)?.delete(fn);
+ const document={hidden:false,getElementById:id=>id===target.id?target:null,addEventListener:on,removeEventListener:off};
+ const location={hash:'#'+target.id};
+ const env={document,location,window:{addEventListener:on,removeEventListener:off},getComputedStyle:()=>({scrollMarginTop:'24px'}),
+  requestAnimationFrame:fn=>{const id=++sequence;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id),
+  setTimeout:(fn,delay)=>{const id=++sequence;timers.set(id,{fn,at:clock+delay});return id;},clearTimeout:id=>timers.delete(id),
+  ResizeObserver:observerAvailable?class{constructor(fn){callback=fn;}observe(node){observed.push(node.id);}disconnect(){disconnected=true;}}:undefined};
+ const exports={};Function('require','exports',...Object.keys(env),compiled+'\nexports.restoreForTest=restoreInitialSection;')(key=>modules[key]||{},exports,...Object.values(env));
+ const cleanup=exports.restoreForTest(target.id);
+ return{scrolls,observed,frames,timers,target,location,document,cleanup,get disconnected(){return disconnected;},get listenerCount(){return [...listeners.values()].reduce((n,set)=>n+set.size,0);},layout:value=>{top=value;callback?.();},flush:()=>{for(const [id,fn] of [...frames]){frames.delete(id);fn();}},event:name=>{for(const fn of [...(listeners.get(name)||[])])fn();},advance:ms=>{clock+=ms;for(const [id,timer] of [...timers])if(timer.at<=clock){timers.delete(id);timer.fn();}}};
+}
+
+test('initial fragment remains anchored through delayed async layout and coalesces resize corrections',()=>{
+ const s=sectionRestoration();assert.equal(s.scrolls.length,1);assert.deepEqual(s.observed,['product-coupon-discoveries','main']);
+ s.advance(5000);s.layout(2000);s.layout(3000);assert.equal(s.frames.size,1);s.flush();assert.equal(s.scrolls.length,2);
+ s.layout(24.5);s.flush();assert.equal(s.scrolls.length,2,'stable target should not be scrolled again');
+ s.advance(9000);s.layout(5000);s.flush();assert.equal(s.scrolls.length,3,'a quiet period must not end restoration before slower sources arrive');
+ assert(s.scrolls.every(options=>options.block==='start'&&options.behavior==='auto'));s.cleanup();assert(s.disconnected);assert.equal(s.listenerCount,0);assert.equal(s.timers.size,0);
+});
+
+test('fragment restoration stops permanently on each shopper intent without refocusing or restarting',()=>{
+ for(const intent of ['pointerdown','touchstart','wheel','keydown','click','hashchange']){
+  const s=sectionRestoration();s.layout(2000);s.event(intent);s.flush();s.layout(3000);s.flush();
+  assert.equal(s.scrolls.length,1,intent);assert(s.disconnected);assert.equal(s.listenerCount,0);assert.equal(s.frames.size,0);assert.equal(s.timers.size,0);
+ }
+});
+
+test('fragment restoration ends on hiding, detached target, changed hash, deadline or unmount',()=>{
+ for(const reason of ['hidden','detached','hash','deadline','unmount']){
+  const s=sectionRestoration();
+  if(reason==='hidden'){s.document.hidden=true;s.event('visibilitychange');s.document.hidden=false;s.event('visibilitychange');}
+  if(reason==='detached')s.target.isConnected=false;
+  if(reason==='hash')s.location.hash='#another-section';
+  if(reason==='deadline')s.advance(20000);
+  if(reason==='unmount')s.cleanup();
+  s.layout(4000);s.flush();assert.equal(s.scrolls.length,1,reason);assert(s.disconnected);assert.equal(s.listenerCount,0);assert.equal(s.frames.size,0);assert.equal(s.timers.size,0);
+ }
+});
+
+test('fragment restoration keeps its initial scroll when ResizeObserver is unavailable',()=>{
+ const s=sectionRestoration({observerAvailable:false});assert.equal(s.scrolls.length,1);assert.equal(s.cleanup,undefined);assert.equal(s.listenerCount,0);assert.equal(s.timers.size,0);
+});
+
 test('report handoff preserves the cart, session coupon estimates, selection and direct search',()=>{
  const h=harness([unknown()]);h.view.onAddOffer(manualDraft);h.render();h.view.onSearch('oat milk');h.view.onChannel('pickup');h.render();
  const before={cart:h.memory.raw,writes:h.memory.writes,items:JSON.stringify(h.view.items),offers:JSON.stringify(h.view.offers),selected:JSON.stringify(h.view.selectedOfferIds),channel:h.view.channel,query:h.view.search};
