@@ -4,6 +4,7 @@ import { claim, release, config, getRecord, putRecord, writeDeals, readSourceSum
 import type { Catalog, SourceStatus } from "./catalog";
 import {collectorPublicStatus} from "./public-collector";
 import {publicImages} from "./public-images";
+import {canRetryHarborRuntimeFix} from './harborfreight-coupons';
 export type ScanStatus = SourceStatus & {nextCheck:number; failures:number; lastSuccess?:string; cursor?:string; scopeIds?:string[];};
 export async function revision(){return (await getRecord<{value:string}>("catalog:revision"))?.value||"initial";}
 export async function changed(){await putRecord("catalog:revision","system",{value:crypto.randomUUID()});}
@@ -18,7 +19,7 @@ export async function scan(lane:ScanLane="all") {
     let old=await getRecord<ScanStatus>(`source:${p.id}`);
     if(p.external){if(old)results.push(old);return;}
     if(!p.configured){const status:ScanStatus={id:p.id,name:p.name,state:"needs-key",count:0,checkedAt:null,message:p.setup||"Connection required",nextCheck:Date.now()+60000,failures:0};if(!old||old.state!=="needs-key")await putRecord(`source:${p.id}`,"source",status);results.push(status);return;}
-    if(old&&old.nextCheck>Date.now()){results.push(old);return;}
+    if(old&&old.nextCheck>Date.now()&&!canRetryHarborRuntimeFix(old)){results.push(old);return;}
     if(!await claim(`scanner:${p.id}`,owner,90000)){if(old)results.push(old);return;}
     const started=Date.now();
     const fencedPromotion=['officedepot','jcpenney','kohls'].includes(p.id)&&storageName()==='D1';
@@ -33,7 +34,7 @@ export async function scan(lane:ScanLane="all") {
     };
     try {
       old=await getRecord<ScanStatus>(`source:${p.id}`);
-      if(old&&old.nextCheck>Date.now()){results.push(old);return;}
+      if(old&&old.nextCheck>Date.now()&&!canRetryHarborRuntimeFix(old)){results.push(old);return;}
       if(p.id.startsWith('dealnews-')){
         const pause=await getRecord<{until:number}>('publisher:dealnews:cooldown');
         if(pause&&pause.until>Date.now()||!await consumeLimit('publisher:dealnews:minute',10,60000)){
@@ -90,7 +91,7 @@ export async function scan(lane:ScanLane="all") {
       await putRecord(`source:${p.id}`,"source",status);await changed();results.push(status);
     } finally {await release(`scanner:${p.id}`,owner);}
   };
-  const heavy=await Promise.all(providers.filter(p=>!isFast(p.id)).map(async p=>({p,next:(await getRecord<ScanStatus>(`source:${p.id}`))?.nextCheck||0})));
+  const heavy=await Promise.all(providers.filter(p=>!isFast(p.id)).map(async p=>{const status=await getRecord<ScanStatus>(`source:${p.id}`);return {p,next:canRetryHarborRuntimeFix(status)?0:status?.nextCheck||0};}));
   heavy.sort((a,b)=>a.next-b.next);let remainingNext=Date.now()+30000;
   await Promise.all([
     Promise.all(providers.filter(p=>isFast(p.id)).map(execute)),

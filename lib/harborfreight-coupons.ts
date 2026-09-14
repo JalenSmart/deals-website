@@ -3,6 +3,10 @@ import {request} from './retailer-core';
 import {calendarBounds} from './retailer-promotions';
 import {HARBOR_COUPON_FEED,OFFICIAL_DISCOVERY_TTL,officialDiscoveryUrl,validateOfficialDiscoveryFeed,type OfficialDiscoveryFeed,type OfficialCouponDiscovery} from './official-coupon-discoveries';
 export const HARBOR_COUPONS={url:HARBOR_COUPON_FEED,intervalMs:15*60_000};
+// This runtime exception happened before fetch, so its old backoff can be retried after the redirect fix.
+export function canRetryHarborRuntimeFix(status:{id:string;state:string;message?:string}|null){
+  return status?.id==='harborfreight'&&status.state==='error'&&status.message?.startsWith('Invalid redirect value, must be one of "follow" or "manual" ("error" won\'t be implemented')===true;
+}
 const clean=(value:string)=>value.replace(/\s+/g,' ').trim();
 const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function fail():never{throw new Error('Harbor Freight coupon evidence changed; a complete source check is needed');}
@@ -68,7 +72,7 @@ export function parseHarborCouponCampaign(html:string,campaign:Campaign,products
   return validateOfficialDiscoveryFeed({sourceId:'harborfreight',campaignId:campaign.id,campaignUrl:campaign.url,observedAt,retailerInventoryComplete:false,entries},observed);
 }
 export async function collectHarborCoupons(read=request,now=Date.now()){
-  const observedAt=new Date(now).toISOString(),rss=await read(HARBOR_COUPON_FEED,{redirect:'error',headers:{Accept:'application/rss+xml,application/xml;q=0.9'}}),parsed=parseHarborCouponRss(await rss.text(),now),discoveryFeeds:OfficialDiscoveryFeed[]=[];
+  const observedAt=new Date(now).toISOString(),rss=await read(HARBOR_COUPON_FEED,{redirect:'manual',headers:{Accept:'application/rss+xml,application/xml;q=0.9'}}),parsed=parseHarborCouponRss(await rss.text(),now),discoveryFeeds:OfficialDiscoveryFeed[]=[];
   for(const campaign of parsed.campaigns)discoveryFeeds.push(parseHarborCouponCampaign(campaign.content,campaign,parsed.products,observedAt,true));
   return {deals:[],discoveryFeeds,snapshot:false,message:`${new Set(discoveryFeeds.flatMap(feed=>feed.entries.map(row=>row.id))).size} official coupon discoveries · read original coupon conditions`};
 }

@@ -2,16 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {load} from 'cheerio';
-import {collectHarborCoupons,parseHarborCouponRss,parseHarborCouponCampaign} from '../lib/harborfreight-coupons';
+import {collectHarborCoupons,parseHarborCouponRss,parseHarborCouponCampaign,canRetryHarborRuntimeFix} from '../lib/harborfreight-coupons';
 import {officialDiscoveryQuery,validateOfficialDiscoveryFeed,validateOfficialDiscoveryPage} from '../lib/official-coupon-discoveries';
 const observed=Date.parse('2026-09-14T07:04:11.903Z'),rss=readFileSync(new URL('./fixtures/harborfreight-coupons.xml',import.meta.url),'utf8');
 const parsed=parseHarborCouponRss(rss,observed);
 const feeds=parsed.campaigns.map(c=>parseHarborCouponCampaign(c.content,c,parsed.products,new Date(observed).toISOString(),true));
+test('the pre-fetch redirect exception can recover without bypassing retailer response cooldowns',()=>{
+  const message='Invalid redirect value, must be one of "follow" or "manual" ("error" won\'t be implemented since it does not make sense at the edge; use "manual" and check the response status code).';
+  assert.equal(canRetryHarborRuntimeFix({id:'harborfreight',state:'error',message}),true);
+  for(const message of ['Source returned HTTP 429','Source returned HTTP 403','Source returned HTTP 503','timeout','Harbor Freight coupon evidence changed'])assert.equal(canRetryHarborRuntimeFix({id:'harborfreight',state:'error',message}),false);
+  assert.equal(canRetryHarborRuntimeFix({id:'officedepot',state:'error',message}),false);assert.equal(canRetryHarborRuntimeFix({id:'harborfreight',state:'live',message}),false);
+});
 
 test('official source supplies all 94 coupons in one request, with original evidence and unknown checkout eligibility',async()=>{
   const calls:unknown[]=[];
   const batch=await collectHarborCoupons(async(url,init)=>{calls.push([url,init]);return new Response(rss);},observed);
-  assert.equal(calls.length,1);assert.equal(batch.deals.length,0);assert.equal(batch.snapshot,false);
+  assert.equal(calls.length,1);assert.equal((calls[0] as any[])[1].redirect,'manual');assert.equal(batch.deals.length,0);assert.equal(batch.snapshot,false);
   assert.equal(feeds.length,1);assert.equal(feeds[0].entries.length,94);
   for(const row of feeds[0].entries){assert.equal(row.cartCalculationAllowed,false);assert.equal(row.checkoutVerified,false);assert.equal(row.redemptionChannel,'unknown');assert.equal(row.stacking,'unknown');assert.equal(row.quantityLimit,null);assert(row.couponArtwork.url.includes(row.publishedCode));}
   const gordon=feeds[0].entries.find(row=>row.primaryItemId==='03359')!;
