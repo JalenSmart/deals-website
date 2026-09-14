@@ -1,5 +1,5 @@
 import {createFeedTiming,type FeedTiming,type FeedFailure} from "./feed-timing";
-import {waitUntil} from "cloudflare:workers";
+import {waitUntil,env} from "cloudflare:workers";
 import {catalog,revision} from "./scanner";
 import {claim,release,getRecord,putRecord} from "./storage";
 import {digest} from "./security";
@@ -8,10 +8,10 @@ import {categoryIds} from "./catalog";
 import {retailerDirectory,nearbyBrands} from './stores';
 import {createFeedEngine,cursorSnapshotId,type PreparedCatalog} from "./feed-query";
 import {encodeSnapshot,decodeSnapshot,MAX_MULTIPART_ENCODED_BYTES,MAX_RAW_BYTES,type EncodedSnapshot} from "./feed-codec";
+import {SNAPSHOT_PART_BYTES,writeSnapshotObject,readSnapshotObject,type ObjectSnapshotManifest} from './feed-object';
 
 // Version both the stored representation and cursor ordering when either changes.
 const FORMAT="feed-v7";
-const SNAPSHOT_PART_BYTES=900_000;
 type SnapshotManifest={encoding:'gzip-base64-parts';parts:number;dataLength:number;rawBytes:number};
 type SnapshotPart={snapshot:string;index:number;data:string};
 const SHARED_WAIT_MS=5000;
@@ -29,10 +29,19 @@ export class FeedBusy extends Error {
 }
 function busy(reason:FeedFailure='busy'){return new FeedBusy("The feed is updating. Try again in a moment.",reason);}
 function snapshotKey(id:string){return `${FORMAT}:snapshot:${id}`;}
-async function storeSnapshot(id:string,encoded:EncodedSnapshot,expiresAt:number,leaseCurrent:()=>void){
+async function storeSnapshot(id:string,encoded:EncodedSnapshot,expiresAt:number,leaseCurrent:()=>void,timing:FeedTiming){
   if(encoded.encoding!=='gzip-base64'||encoded.data.length<=SNAPSHOT_PART_BYTES){
+    timing.storage('d1-inline',encoded.data?.length??0,encoded.rawBytes);
     await putRecord(snapshotKey(id),'feed-snapshot',encoded,expiresAt);return;
   }
+  if(env?.BUCKET&&env.FEED_SNAPSHOT_R2==='1'){
+    timing.storage('r2-object',encoded.data.length,encoded.rawBytes);
+    const manifest=await writeSnapshotObject(env.BUCKET,id,encoded,expiresAt,leaseCurrent);
+    leaseCurrent();
+    await putRecord(snapshotKey(id),'feed-snapshot',manifest,expiresAt);
+    return;
+  }
+  timing.storage('d1-parts',encoded.data.length,encoded.rawBytes);
   const parts=Math.ceil(encoded.data.length/SNAPSHOT_PART_BYTES);
   for(let start=0;start<parts;start+=4){
     leaseCurrent();
@@ -49,7 +58,16 @@ async function storeSnapshot(id:string,encoded:EncodedSnapshot,expiresAt:number,
   // Publish the manifest only after every immutable part is durable.
   await putRecord(snapshotKey(id),'feed-snapshot',manifest,expiresAt);
 }
-async function readSnapshot(id:string,record:EncodedSnapshot|SnapshotManifest,cancelled?:()=>boolean,timing?:FeedTiming):Promise<PreparedCatalog|null>{
+async function readSnapshot(id:string,record:EncodedSnapshot|SnapshotManifest|ObjectSnapshotManifest,cancelled?:()=>boolean,timing?:FeedTiming,signal?:AbortSignal):Promise<PreparedCatalog|null>{
+  if(record.encoding==='gzip-base64-r2'){
+    timing?.storage('r2-object',record.dataLength,record.rawBytes);
+    const read=()=>readSnapshotObject(env?.BUCKET,id,record,cancelled,signal,waitUntil);
+    const encoded=await (timing?timing.async('snapshot_read',read):read());
+    if(!encoded||cancelled?.()||signal?.aborted)return null;
+    const decode=()=>decodeSnapshot(encoded,'parts');
+    const prepared=await (timing?timing.async('snapshot_decode',decode):decode()) as PreparedCatalog;
+    return prepared?.expiresAt===record.expiresAt?prepared:null;
+  }
   if(record.encoding!=='gzip-base64-parts')return await (timing?timing.async('snapshot_decode',()=>decodeSnapshot(record)):decodeSnapshot(record)) as PreparedCatalog;
   const {parts,dataLength,rawBytes}=record;
   if(Object.keys(record).length!==4||!Number.isSafeInteger(dataLength)||dataLength<=SNAPSHOT_PART_BYTES||dataLength>MAX_MULTIPART_ENCODED_BYTES||
@@ -71,23 +89,23 @@ async function readSnapshot(id:string,record:EncodedSnapshot|SnapshotManifest,ca
   const decode=()=>decodeSnapshot({encoding:'gzip-base64',data:chunks.join(''),rawBytes},'parts');
   return await (timing?timing.async('snapshot_decode',decode):decode()) as PreparedCatalog;
 }
-async function retained(id:string,cancelled?:()=>boolean,timing?:FeedTiming):Promise<Retained|null>{
+async function retained(id:string,cancelled?:()=>boolean,timing?:FeedTiming,signal?:AbortSignal):Promise<Retained|null>{
   if(cancelled?.())return null;
   if(!/^[0-9a-f-]{36}$/.test(id))throw new TypeError("Invalid feed snapshot");
   if(recent?.value.id===id&&recent.value.prepared.expiresAt>Date.now())return recent.value;
-  const read=()=>getRecord<EncodedSnapshot|SnapshotManifest>(snapshotKey(id));
+  const read=()=>getRecord<EncodedSnapshot|SnapshotManifest|ObjectSnapshotManifest>(snapshotKey(id));
   const encoded=await (timing?timing.async('snapshot_read',read):read());
   if(cancelled?.()||!encoded)return null;
-  const prepared=await readSnapshot(id,encoded,cancelled,timing);
+  const prepared=await readSnapshot(id,encoded,cancelled,timing,signal);
   if(cancelled?.()||!prepared||!Array.isArray(prepared.rows)||!Number.isSafeInteger(prepared.expiresAt)||prepared.expiresAt<=Date.now())return null;
   return {id,prepared};
 }
-async function readPointer(key:string,rev:string,cancelled?:()=>boolean,timing?:FeedTiming):Promise<Retained|null>{
+async function readPointer(key:string,rev:string,cancelled?:()=>boolean,timing?:FeedTiming,signal?:AbortSignal):Promise<Retained|null>{
   if(cancelled?.())return null;
   const read=()=>getRecord<Pointer>(key);
   const pointer=await (timing?timing.async('pointer_read',read):read());
   if(cancelled?.()||!pointer||!Number.isSafeInteger(pointer.expiresAt)||pointer.expiresAt<=Date.now())return null;
-  const value=await retained(pointer.id,cancelled,timing);
+  const value=await retained(pointer.id,cancelled,timing,signal);
   return !cancelled?.()&&value?.prepared.revision===rev?value:null;
 }
 function fallbackCandidate(value:Retained|null|undefined,rev:string):Retained|null{
@@ -95,13 +113,13 @@ function fallbackCandidate(value:Retained|null|undefined,rev:string):Retained|nu
   if(!value||value.prepared.revision!==rev||typeof asOf!=="number"||!Number.isSafeInteger(asOf)||asOf>now||now-asOf>=MAX_CONTENTION_AGE_MS||value.prepared.expiresAt<=now)return null;
   return {...value,fallbackUntil:Math.min(asOf+MAX_CONTENTION_AGE_MS,value.prepared.expiresAt)};
 }
-async function contentionFallback(key:string,rev:string,cancelled:()=>boolean,timing?:FeedTiming):Promise<Retained|null>{
+async function contentionFallback(key:string,rev:string,cancelled:()=>boolean,timing?:FeedTiming,signal?:AbortSignal):Promise<Retained|null>{
   if(cancelled())return null;
   let value=fallbackCandidate(recent?.value,rev);
   if(!value){
     const split=key.lastIndexOf(":"),bucket=Number(key.slice(split+1));
     if(!Number.isSafeInteger(bucket)||bucket<1)return null;
-    value=fallbackCandidate(await readPointer(key.slice(0,split+1)+(bucket-1),rev,cancelled,timing),rev);
+    value=fallbackCandidate(await readPointer(key.slice(0,split+1)+(bucket-1),rev,cancelled,timing,signal),rev);
   }
   if(cancelled()||!value)return null;
   // A revision can change while a cold isolate loads the previous bucket.
@@ -109,6 +127,7 @@ async function contentionFallback(key:string,rev:string,cancelled:()=>boolean,ti
   return fallbackCandidate(value,rev);
 }
 async function waitForPointer(key:string,rev:string,timing:FeedTiming):Promise<Retained|null>{
+  const controller=new AbortController();
   let ended=false,timer:ReturnType<typeof setTimeout>|undefined,delayTimer:ReturnType<typeof setTimeout>|undefined;
   let settleDelay:(()=>void)|undefined;
   const delayFor=(ms:number)=>new Promise<void>(resolve=>{
@@ -121,19 +140,20 @@ async function waitForPointer(key:string,rev:string,timing:FeedTiming):Promise<R
     for(const delay of [0,100,200,400,800,1000,1000,1000]){
       if(delay)await delayFor(delay);
       if(ended)return null;
-      const value=await readPointer(key,rev,()=>ended,timing);
+      const value=await readPointer(key,rev,()=>ended,timing,controller.signal);
       if(ended)return null;
       if(value)return value;
-      if(delay===0){const fallback=await contentionFallback(key,rev,()=>ended,timing);if(ended)return null;if(fallback)return fallback;}
+      if(delay===0){const fallback=await contentionFallback(key,rev,()=>ended,timing,controller.signal);if(ended)return null;if(fallback)return fallback;}
     }
     return null;
   })();
   try{
     return await Promise.race([attempts,new Promise<null>(resolve=>{
-      timer=setTimeout(()=>{ended=true;resolve(null);},SHARED_WAIT_MS);
+      timer=setTimeout(()=>{ended=true;controller.abort();resolve(null);},SHARED_WAIT_MS);
     })]);
   }finally{
     ended=true;
+    controller.abort();
     if(timer!==undefined)clearTimeout(timer);
     if(delayTimer!==undefined)clearTimeout(delayTimer);
     settleDelay?.();
@@ -170,7 +190,7 @@ async function loadLatest(rev:string,version:string,timing:FeedTiming):Promise<R
     const id=crypto.randomUUID();
     const encoded=await timing.async('encode',()=>encodeSnapshot(prepared,'parts'));
     leaseCurrent();
-    await timing.async('snapshot_write',()=>storeSnapshot(id,encoded,prepared.expiresAt,leaseCurrent));
+    await timing.async('snapshot_write',()=>storeSnapshot(id,encoded,prepared.expiresAt,leaseCurrent,timing));
     leaseCurrent();
     await timing.async('pointer_write',()=>putRecord(pointerKey,"feed-pointer",{id,expiresAt:prepared.expiresAt},prepared.expiresAt));
     leaseCurrent();

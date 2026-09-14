@@ -1,3 +1,4 @@
+import * as feedObject from '../lib/feed-object.ts';
 import {feedTiming} from './feed-timing-harness.mjs';
 import * as shoppingFacets from '../lib/shopping-facets.ts';
 import * as shoppingFilters from '../lib/shopping-filters.ts';
@@ -29,7 +30,7 @@ function harness(){
   './stores':{retailerDirectory:[],nearbyBrands:[]},'./catalog':{categoryIds:['electronics']},'./feed-query':engineExports,
   './coupons':{bestCouponPlan:(d,time)=>d.id==='coupon'&&time<start+11000?{price:5,savings:5,requirements:[],promotions:[]}:null},
   './feed-codec':{encodeSnapshot:async value=>value,decodeSnapshot:async value=>value},
- };vm.runInNewContext(code,{exports,require:key=>key==='./feed-timing'?feedTiming:key==='cloudflare:workers'?{waitUntil:()=>{}}:dependencies[key],Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout,clearTimeout});return exports;}
+ };vm.runInNewContext(code,{exports,require:key=>key==='./feed-object'?feedObject:key==='./feed-timing'?feedTiming:key==='cloudflare:workers'?{waitUntil:()=>{}}:dependencies[key],AbortController,Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout,clearTimeout});return exports;}
  return {instance,get builds(){return builds;},advance:ms=>now+=ms,contend:()=>locks.set('feed-v7:build:'+rev+':'+Math.floor(now/10000),'foreign'),rev:value=>rev=value};
 }
 const query=s=>new URLSearchParams(s);

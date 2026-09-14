@@ -1,3 +1,4 @@
+import * as feedObject from '../lib/feed-object.ts';
 import {feedTiming} from './feed-timing-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,7 +30,7 @@ function harness(){
       prepareCatalog:(_data,options)=>({rows:[],expiresAt:time+120000,revision:options.revision,asOf:time}),
       createQuerySnapshot:(prepared,query,{id})=>({prepared,query,id}),page:value=>({ok:true,id:value.id,revision:value.prepared.revision,asOf:value.prepared.asOf}),
     })},'./feed-codec':{encodeSnapshot:async x=>x,decodeSnapshot:async x=>{decodes++;events.push(['decode']);return onDecode?await onDecode(x):x;}},};
-    vm.runInNewContext(compiled,{exports,require:key=>{if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(Object.hasOwn(stubs,key),key);return stubs[key];},Date:Clock,Error,TypeError,Promise,Map,Set,URLSearchParams,crypto:webcrypto,
+    vm.runInNewContext(compiled,{exports,require:key=>{if(key==='./feed-object')return feedObject;if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(Object.hasOwn(stubs,key),key);return stubs[key];},AbortController,Date:Clock,Error,TypeError,Promise,Map,Set,URLSearchParams,crypto:webcrypto,
       setTimeout:(fn,delay)=>{timers.push(delay);const handle=setTimeout(()=>{activeTimers.delete(handle);fn();},delay);activeTimers.set(handle,delay);return handle;},
       clearTimeout:handle=>{assert.notEqual(handle,undefined,'Do not pass undefined to the Worker timer API');if(activeTimers.has(handle)){clearedTimers.push(activeTimers.get(handle));activeTimers.delete(handle);}clearTimeout(handle);}});return exports;}
   return {instance,records,locks,events,timers,activeTimers,clearedTimers,get builds(){return builds;},get decodes(){return decodes;},advance:ms=>{time+=ms;},rev:value=>{revision=value;},fail:value=>{fail=value;},onBuild:value=>{onBuild=value;},onRead:value=>{onRead=value;},onDecode:value=>{onDecode=value;},

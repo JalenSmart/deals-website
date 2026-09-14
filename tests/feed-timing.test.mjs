@@ -53,3 +53,7 @@ test('Only the first failed stage is retained through nested wrappers',async()=>
   await assert.rejects(h.t.async('shared_wait',()=>h.t.async('snapshot_decode',async()=>{h.advance(17);throw e;})),x=>x===e);
   h.t.finish(503);assert.equal(h.entries[0].fields.failedStage,'snapshot_decode');assert.equal(h.entries[0].fields.stageMs.shared_wait,17);
 });
+test('snapshot storage diagnostics accept only fixed modes and bounded byte counts',()=>{
+ const h=harness();h.t.storage('r2-object',2000000,5000000);h.t.storage('private-query',2,3);h.t.storage('d1-parts',Infinity,1);h.t.finish(200);
+ const f=h.entries[0].fields;assert.equal(f.storage,'r2-object');assert.equal(f.encodedBytes,2000000);assert.equal(f.rawBytes,5000000);assert.equal(JSON.stringify(f).includes('private-query'),false);
+});

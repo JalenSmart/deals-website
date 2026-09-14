@@ -1,3 +1,4 @@
+import * as feedObject from '../lib/feed-object.ts';
 import {feedTiming} from './feed-timing-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,7 +37,7 @@ test('a stale pointer read cannot duplicate the completed shared catalog build',
   };
   const instance=()=>{
     const exported={};
-    vm.runInNewContext(compiled,{exports:exported,require:key=>{if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='cloudflare:workers')return {waitUntil:()=>{}};if(!(key in stubs))throw Error(key);return stubs[key];},crypto,Date,Map,Set,URLSearchParams,setTimeout,clearTimeout});
+    vm.runInNewContext(compiled,{exports:exported,require:key=>{if(key==='./feed-object')return feedObject;if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='cloudflare:workers')return {waitUntil:()=>{}};if(!(key in stubs))throw Error(key);return stubs[key];},crypto,AbortController,Date,Map,Set,URLSearchParams,setTimeout,clearTimeout});
     return exported;
   };
   const first=instance(),second=instance();

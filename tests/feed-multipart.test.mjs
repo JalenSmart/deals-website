@@ -1,3 +1,4 @@
+import * as feedObject from '../lib/feed-object.ts';
 import {feedTiming} from './feed-timing-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,12 +14,12 @@ function harness(){
  const records=new Map(),events=[],locks=new Map();let writes=()=>{},reads=()=>{},builds=0;
  class Clock extends Date{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}}
  function instance(){return compile('lib/feed.ts',{
-  './feed-timing':feedTiming,'cloudflare:workers':{waitUntil(){}},'./scanner':{revision:async()=> 'same-revision',catalog:async()=>{builds++;return {deals:rows,sources:[],updatedAt:iso,scanning:false};}},
+  './feed-object':feedObject,'./feed-timing':feedTiming,'cloudflare:workers':{waitUntil(){}},'./scanner':{revision:async()=> 'same-revision',catalog:async()=>{builds++;return {deals:rows,sources:[],updatedAt:iso,scanning:false};}},
   './storage':{claim:async(key,owner)=>{if(locks.has(key))return false;locks.set(key,owner);return true;},release:async(key,owner)=>{if(locks.get(key)===owner)locks.delete(key);},
    getRecord:async key=>{events.push(['read',key]);await reads(key);return records.get(key)?.value??null;},
    putRecord:async(key,kind,value,expiresAt)=>{events.push(['write',key,kind]);await writes(key,kind,value);records.set(key,{kind,value,expiresAt});}},
   './feed-codec':codec,'./feed-query':engine,'./catalog':catalog,'./coupons':coupons,'./stores':{retailerDirectory:[],nearbyBrands:[]},'./security':{digest:async value=>createHash('sha256').update(value).digest('hex')},
- },{Date:Clock,crypto:webcrypto,setTimeout,clearTimeout});}
+ },{AbortController,Date:Clock,crypto:webcrypto,setTimeout,clearTimeout});}
  return {instance,records,events,locks,get builds(){return builds;},onWrite:fn=>{writes=fn;},onRead:fn=>{reads=fn;}};
 }
 const query=value=>new URLSearchParams(value);
