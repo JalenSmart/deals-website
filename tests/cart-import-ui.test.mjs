@@ -26,6 +26,15 @@ function harness(){
   unmount(){for(const cleanup of cleanups)cleanup?.();}};
 }
 
+test('uploaded Name-only CSV and Name/Qty TSV preview and commit without price fields',async()=>{
+ for(const [name,body,delimiter] of [['list.csv','Name\nMilk\nEggs','auto'],['list.tsv','Name\tQty\nMilk\t3','\t']]){
+  const h=harness();h.read({name,size:body.length,arrayBuffer:()=>Promise.resolve(bytes(body))});await settle();h.preview();
+  assert.equal(h.control(n=>n.type==='h3'&&n.props.id==='wcp-import-preview-title').props.children,'Ready to review');
+  const add=h.control(n=>n.type==='button'&&n.props.onClick&&n.props.children?.some?.(c=>typeof c==='string'&&c.includes('Add ')));assert(add);add.props.onClick();
+  assert.equal(h.calls.length,1);assert.equal(h.calls[0][0],body);assert.equal(h.calls[0][1],delimiter);assert.equal(h.closed,1);h.unmount();
+ }
+});
+
 test('manual edits supersede a pending file read without old text overwriting them',async()=>{
  const h=harness(),pending=gate();h.read({name:'a.csv',size:100,arrayBuffer:()=>pending.promise});h.type(text);pending.resolve(bytes('Name,Unit price,Qty\nOld file,9,1'));await settle();
  assert.equal(h.control(n=>n.type==='textarea').props.value,text);h.unmount();

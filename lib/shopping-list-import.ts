@@ -9,7 +9,7 @@ export type ImportPreview={ok:boolean;delimiter:ImportDelimiter|null;rows:Import
 type RecordRow={rowNumber:number;cells:string[]};
 type Column='name'|'price'|'qty'|'url'|'itemId';
 const aliases:Record<string,Column>={'name':'name','unit price':'price','qty':'qty','url':'url','walmart url':'url','item id':'itemId','itemid':'itemId'};
-const required:Column[]=['name','price','qty'];
+const required:Column[]=['name'];
 const issue=(rowNumber:number,field:string,code:string,message:string):ImportIssue=>({rowNumber,field,code,message});
 const controls=/[\u0000-\u001f\u007f]/;
 const blank=():ImportPreview=>({ok:false,delimiter:null,rows:[],errors:[],totalUnits:0,unknownPriceRows:0});
@@ -53,7 +53,7 @@ function tokenize(text:string,delimiter:ImportDelimiter):{records:RecordRow[];er
 }
 
 function headers(record:RecordRow|undefined):{columns:(Column|null)[];errors:ImportIssue[];score:number}{
-  if(!record)return {columns:[],errors:[issue(1,'header','missing_header','Start with Name, Unit price, Qty and optional URL or Item ID headers.')],score:0};
+  if(!record)return {columns:[],errors:[issue(1,'header','missing_header','Start with a Name header. Unit price, Qty, URL and Item ID columns are optional.')],score:0};
   const seen=new Set<Column>(),errors:ImportIssue[]=[],columns=record.cells.map(value=>{
     const name=value.trim().toLowerCase().replace(/ +/g,' '),column=!controls.test(value)&&Object.hasOwn(aliases,name)?aliases[name]:null;
     if(!column)errors.push(issue(record.rowNumber,'header','unknown_header',`Unknown header “${value.slice(0,70)}”. Use Name, Unit price, Qty, URL/Walmart URL, or Item ID/itemId.`));
@@ -61,7 +61,7 @@ function headers(record:RecordRow|undefined):{columns:(Column|null)[];errors:Imp
     else seen.add(column);
     return column;
   });
-  for(const key of required)if(!seen.has(key))errors.push(issue(record.rowNumber,'header','missing_header',`The ${key==='name'?'Name':key==='price'?'Unit price':'Qty'} header is required. Prices must be per unit, not line totals.`));
+  for(const key of required)if(!seen.has(key))errors.push(issue(record.rowNumber,'header','missing_header',`The Name header is required. Unit price and Qty columns are optional.`));
   return {columns,errors,score:required.filter(key=>seen.has(key)).length};
 }
 
@@ -101,11 +101,16 @@ export function parseShoppingList(input:unknown,options:ImportOptions={}):Import
   const candidates=delimiters.map(delimiter=>{const parsed=tokenize(text,delimiter);return {delimiter,...parsed,header:headers(parsed.records[0])};});
   const valid=candidates.filter(candidate=>!candidate.header.errors.length);
   let candidate=valid[0];
-  if(valid.length>1){add(issue(1,'delimiter','ambiguous_delimiter','Choose a delimiter explicitly; the header has more than one interpretation.'));return result;}
+  if(valid.length>1){
+    // A one-column Name sheet needs no separator. Accept ties only when every
+    // candidate preserves the exact same records and parse errors.
+    const interpretation=(value:typeof valid[number])=>JSON.stringify({records:value.records,errors:value.errors});
+    if(!valid.every(value=>interpretation(value)===interpretation(candidate))){add(issue(1,'delimiter','ambiguous_delimiter','Choose a delimiter explicitly; this sheet has more than one interpretation. Quote names containing the selected delimiter.'));return result;}
+  }
   if(!candidate){
     const highest=Math.max(...candidates.map(item=>item.header.score));const best=candidates.filter(item=>item.header.score===highest);
     candidate=best[0];
-    if(highest===0&&delimiters.length>1){add(issue(1,'header','missing_header','Use Name, Unit price, Qty and optional URL or Item ID headers, separated by commas, tabs or pipes. Full cart-page text and line totals are not supported.'));return result;}
+    if(highest===0&&delimiters.length>1){add(issue(1,'header','missing_header','Use a Name header with optional Unit price, Qty, URL or Item ID columns, separated by commas, tabs or pipes. Full cart-page text and line totals are not supported.'));return result;}
   }
   result.delimiter=candidate.delimiter;
   candidate.header.errors.forEach(add);candidate.errors.forEach(add);
@@ -120,9 +125,9 @@ export function parseShoppingList(input:unknown,options:ImportOptions={}):Import
     const fields:Partial<Record<Column,string>>={};candidate.header.columns.forEach((column,index)=>{if(column)fields[column]=record.cells[index];});
     const title=fields.name!.trim();
     if(!title||title.length>CART_SCHEMA.maxTitleLength||controls.test(fields.name!))rowError('Name','invalid_name',`Enter a name of 1–${CART_SCHEMA.maxTitleLength} characters without tabs or newlines.`);
-    const unitPriceCents=parseImportMoney(fields.price!);
+    const unitPriceCents=parseImportMoney(fields.price??'');
     if(unitPriceCents===undefined)rowError('Unit price','invalid_money','Enter a nonnegative unit price such as 12.34 or $12.34 (up to $1,000,000.00), or leave it blank for unknown. Ranges, formulas and line totals are not supported.');
-    const qty=fields.qty!.trim();const quantity=!controls.test(fields.qty!)&&/^[1-9]\d?$/.test(qty)?Number(qty):0;
+    const rawQty=fields.qty??'1',qty=rawQty.trim();const quantity=!controls.test(rawQty)&&/^[1-9]\d?$/.test(qty)?Number(qty):0;
     if(quantity<1||quantity>CART_SCHEMA.maxQuantity)rowError('Qty','invalid_quantity','Enter a whole quantity from 1 to 99.');
     let itemId:string|null=null,productUrl:string|null=null;
     const suppliedId=fields.itemId?.trim()||'',suppliedUrl=fields.url?.trim()||'';

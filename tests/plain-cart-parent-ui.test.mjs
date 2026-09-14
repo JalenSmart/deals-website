@@ -49,6 +49,41 @@ function harness(initialItems=[item('100')]){
 const unknown=(key='line-list',title='Milk',quantity=1)=>({...item('100'),key,title,itemId:null,unitPriceCents:null,quantity});
 const startMatch=(h,key='line-list')=>{h.view.onFindProduct(key);h.render();};
 
+const shelfRequest=h=>find(h.view.library,n=>n.type==='PublisherShelf').props.searchRequest;
+const manualDraft={title:'Fixture coupon estimate',code:'SAVEFIXTURE',kind:'amount',amountCents:200,mechanism:'code',scope:{kind:'items',itemIds:['100']},channel:'any',expiresAt:null};
+
+test('report handoff preserves the cart, session coupon estimates, selection and direct search',()=>{
+ const h=harness([unknown()]);h.view.onAddOffer(manualDraft);h.render();h.view.onSearch('oat milk');h.view.onChannel('pickup');h.render();
+ const before={cart:h.memory.raw,writes:h.memory.writes,items:JSON.stringify(h.view.items),offers:JSON.stringify(h.view.offers),selected:JSON.stringify(h.view.selectedOfferIds),channel:h.view.channel,query:h.view.search};
+ h.view.onBrowseReports();h.render();const request=shelfRequest(h);assert.equal(request.store,'walmart');assert.equal(request.query,'oat milk');assert.equal(typeof request.id,'string');
+ assert.equal(h.memory.raw,before.cart);assert.equal(h.memory.writes,before.writes);assert.equal(JSON.stringify(h.view.items),before.items);assert.equal(JSON.stringify(h.view.offers),before.offers);assert.equal(JSON.stringify(h.view.selectedOfferIds),before.selected);assert.equal(h.view.channel,before.channel);assert.equal(h.view.search,before.query);assert.equal(h.fetches.length,0);h.unmount();
+});
+
+test('identity searches hand off the matching item title without altering the matching target',()=>{
+ const h=harness([{...unknown(),itemId:'12345',title:'Whole milk'}]);startMatch(h);assert.equal(h.view.search,'12345');const before=h.view.matchingItem;
+ h.view.onBrowseReports();h.render();assert.equal(shelfRequest(h).query,'Whole milk');assert.equal(h.view.search,'12345');assert.equal(h.view.matchingItem,before);assert.equal(h.memory.writes,0);h.unmount();
+});
+
+test('raw IDs and product URLs never become publisher text searches without a named basket target',()=>{
+ for(const query of ['12345','https://www.walmart.com/ip/12345','http://www.walmart.com/ip/12345']){
+  const h=harness([]);h.view.onSearch(query);h.render();h.view.onBrowseReports();h.render();assert.equal(shelfRequest(h).query,'');assert.equal(h.view.search,query);assert.equal(h.memory.writes,0);h.unmount();
+ }
+});
+
+test('report requests bound text and repeated handoffs carry a new request identity',()=>{
+ const h=harness([]);h.view.onSearch('x'.repeat(250));h.render();h.view.onBrowseReports();h.render();const first=shelfRequest(h);assert.equal(first.query.length,160);
+ h.view.onBrowseReports();h.render();assert.notEqual(shelfRequest(h).id,first.id);assert.equal(h.memory.writes,0);h.unmount();
+});
+
+test('matching handoff respects a shopper-refined visible product search',()=>{
+ const h=harness([unknown()]);startMatch(h);h.view.onSearch('almond milk unsweetened');h.render();h.view.onBrowseReports();h.render();
+ assert.equal(shelfRequest(h).query,'almond milk unsweetened');assert.equal(h.view.search,'almond milk unsweetened');assert.equal(h.view.matchingItem.title,'Milk');assert.equal(h.memory.writes,0);h.unmount();
+});
+
+test('clearing a matching product search hands off all Walmart reports without restoring old words',()=>{
+ const h=harness([unknown()]);startMatch(h);h.view.onSearch('');h.render();h.view.onBrowseReports();h.render();assert.equal(shelfRequest(h).query,'');assert.equal(h.view.matchingItem.title,'Milk');assert.equal(h.memory.writes,0);h.unmount();
+});
+
 test('plain import -> exact observed match replaces the row and starts listing-scoped coupon lookup',async()=>{
  const h=harness([]);h.view.onImport('Milk\nEggs','lines');h.render();const key=h.view.items[0].key;assert.equal(h.view.items[0].unitPriceCents,null);assert(!h.couponRequests.some(r=>r.enabled));
  h.view.onUpdateItem(key,{title:'Milk',quantity:3,unitPriceCents:null});h.render();startMatch(h,key);assert.equal(h.view.matchingItem.key,key);assert.equal(h.view.search,'Milk');
@@ -92,4 +127,10 @@ test('unmount invalidates a pending match before product body completion',async(
 
 test('matched product feedback retains the dollar currency symbol',async()=>{
  const h=harness([unknown()]);h.search.results=[observed('200')];startMatch(h);h.view.onAddProduct(product('200'));h.render();await h.respond(0,'200',{priceCents:725});assert.equal(h.view.products[0].message,'Matched at $7.25 per item.');h.unmount();
+});
+
+test('rechecking an older catalog row updates its price and coupon scope without adding a duplicate',async()=>{
+ const prior={...item('200'),unitPriceCents:500,quantity:4,entrySource:'catalog',sellerId:'fixture-seller',listingOfferId:'fixture-offer',checkedAt:new Date(Date.now()-7200000).toISOString(),referenceIds:[listingId('200')]};
+ const h=harness([prior]);startMatch(h,'line-200');assert.equal(h.view.search,'200');h.view.onAddProduct(product('200'));h.render();await h.respond(0,'200',{priceCents:650});
+ assert.equal(h.view.items.length,1);assert.equal(h.view.items[0].quantity,4);assert.equal(h.view.items[0].unitPriceCents,650);assert.equal(h.view.items[0].catalogListingId,listingId('200'));assert.equal(h.memory.writes,1);h.unmount();
 });

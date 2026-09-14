@@ -40,6 +40,22 @@ test('shared reports paginate, filter codes and exclude expiry or future records
  const result=await collect(Array.from({length:15},(_,i)=>offer({id:String(i)})));let data=publisherQuery([result.publisherFeed],new URLSearchParams(),now);assert.equal(data.total,15);assert.equal(data.rows.length,12);assert.equal(data.nextPage,2);data=publisherQuery([result.publisherFeed],new URLSearchParams('page=2&codes=yes&store=walmart&q=headphone'),now);assert.equal(data.rows.length,3);assert.equal(data.stores[0].count,15);assert.equal(publisherQuery([result.publisherFeed],new URLSearchParams(),now+1800000).total,0);assert.equal(publisherQuery([{...result.publisherFeed,observedAt:new Date(now+60000).toISOString()}],new URLSearchParams(),now).total,0);
 });
 test('invalid publisher queries fail before storage access',()=>{for(const query of ['x=1','page=-1','page=2&page=1','store=bad!','codes=no'])assert.throws(()=>publisherQuery([],new URLSearchParams(query),now));});
+
+test('publisher search matches separated words across report fields and requires every word',async()=>{
+ const result=await collect([offer({title:'Almond unsweetened milk for $20',description:'<p>Use coupon code "SAVE20".</p>'})]);
+ const search=q=>publisherQuery([result.publisherFeed],new URLSearchParams({store:'walmart',q}),now);
+ assert.equal(search('almond milk').total,1);
+ assert.equal(search('walmart milk SAVE20').total,1);
+ assert.equal(search('milk chocolate').total,0);
+ assert.equal(search('target milk').total,0);
+ assert.equal(publisherQuery([result.publisherFeed],new URLSearchParams({store:'target',q:'milk'}),now).total,0);
+});
+
+test('publisher search normalizes Unicode width, case and repeated whitespace',async()=>{
+ const result=await collect([offer({title:'Almond unsweetened milk for $20'})]);
+ const data=publisherQuery([result.publisherFeed],new URLSearchParams({q:'  ＡＬＭＯＮＤ\t\nＭＩＬＫ  '}),now);
+ assert.equal(data.total,1);
+});
 test('publisher outbound rules preserve referral and reject alternate hosts or port tricks',()=>{for(const url of ['https://www.dealnews.com.evil.example/x','https://www.dealnews.com:444/x','https://www.dealnews.com\\@evil.example/x'])assert.equal(outbound({source:'dealnews-walmart',url},undefined),null);});
 function scannerHarness({limit=true,failure=false}={}){
  const records=new Map(),calls=[],writes=[];class FixedDate extends Date{static now(){return now;}}

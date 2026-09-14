@@ -13,13 +13,15 @@ function validPage(value:unknown):value is Data{
   if(value.stores.some(s=>!record(s)||!text(s.id,80)||!/^[a-z0-9-]{1,80}$/.test(s.id)||!text(s.name,200)||!integer(s.count,0,1000000)))return false;
   return value.rows.every(row=>record(row)&&text(row.id,2500)&&row.publisher==='DealNews'&&text(row.title,1000)&&text(row.retailer,200)&&text(row.retailerId,80)&&text(row.descriptionHtml,100000)&&text(row.descriptionText,100000)&&publisherUrl(row.url)!==null&&time(row.validUntil)&&time(row.publishedAt)&&time(row.observedAt)&&(row.expiresAt===null||time(row.expiresAt))&&(row.reportedPriceCents===null||integer(row.reportedPriceCents,0,99999900))&&Array.isArray(row.couponCodes)&&row.couponCodes.length<=50&&row.couponCodes.every(code=>text(code,40)));
 }
-export default function PublisherShelf(){
+export type PublisherSearchRequest={id:string;store:string;query:string};
+export default function PublisherShelf({searchRequest}:{searchRequest?:PublisherSearchRequest|null}={}){
   const [store,setStore]=useState('all'),[query,setQuery]=useState(''),[codes,setCodes]=useState(false),[page,setPage]=useState(1),[retry,setRetry]=useState(0);
   const [state,setState]=useState<{key:string;data:Data|null;error:string;loading:boolean}>({key:'',data:null,error:'',loading:true});
   const [knownStores,setKnownStores]=useState<Data['stores']>([]);
   const [now,setNow]=useState(Date.now()),[expanded,setExpanded]=useState<string|null>(null);
   const key=JSON.stringify([store,query,codes,page]);
   useEffect(()=>{const chosen=new URL(location.href).searchParams.get('store');if(chosen&&/^[a-z0-9-]{1,80}$/.test(chosen))setStore(chosen);},[]);
+  useEffect(()=>{if(!searchRequest)return;setStore(searchRequest.store);setQuery(searchRequest.query);setCodes(false);setPage(1);setExpanded(null);},[searchRequest]);
   useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
   useEffect(()=>{
     let disposed=false,pending=false;let controller:AbortController|null=null;
@@ -37,7 +39,7 @@ export default function PublisherShelf(){
   const data=state.key===key?state.data:null,rows=data?.rows.filter(row=>Date.parse(row.validUntil)>now)||[];
   const storeOptions=data?.stores||knownStores,selectedStore=knownStores.find(s=>s.id===store);
   return <section id="store-offers" className="publisher-shelf" aria-labelledby="publisher-shelf-title">
-    <div className="publisher-shelf-heading"><div><span className="publisher-attribution">More ways to save</span><h2 id="publisher-shelf-title">Store offers & coupon reports</h2><p>Browse shared DealNews reports, including storewide sales and coupon instructions. Open the full report for conditions; these are not automatically matched to your basket.</p></div>{data&&<span className="publisher-count">{data.total} reports</span>}</div>
+    <div className="publisher-shelf-heading"><div><span className="publisher-attribution">More ways to save</span><h2 id="publisher-shelf-title" tabIndex={-1}>Store offers & coupon reports</h2><p>Browse shared DealNews reports, including storewide sales and coupon instructions. Open the full report for conditions; these are not automatically matched to your basket.</p></div>{data&&<span className="publisher-count">{data.total} reports</span>}</div>
     <div className="publisher-filters"><label>Search reports<input value={query} maxLength={160} placeholder="Shoes, headphones, coupon…" onChange={e=>{setQuery(e.target.value);setPage(1);}}/></label><label>Store<select value={store} onChange={e=>{setStore(e.target.value);setPage(1);}}><option value="all">All connected stores</option>{store!=='all'&&!storeOptions.some(s=>s.id===store)&&<option value={store}>{selectedStore?.name||store}{data?' — no current reports':' — loading reports'}</option>}{storeOptions.map(s=><option value={s.id} key={s.id}>{s.name} ({s.count})</option>)}</select></label><label className="publisher-code-toggle"><input type="checkbox" checked={codes} onChange={e=>{setCodes(e.target.checked);setPage(1);}}/>Has a reported coupon code</label></div>
     {state.error&&<p role="status">{state.error} <button type="button" onClick={()=>setRetry(v=>v+1)}>Retry</button></p>}
     {(state.loading||state.key!==key)&&<p role="status">Loading saved reports…</p>}

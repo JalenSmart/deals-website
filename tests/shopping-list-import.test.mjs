@@ -1,14 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pathToFileURL,fileURLToPath} from 'node:url';
-const root=fileURLToPath(new URL('..',import.meta.url));
-const {emptyCart,normalize,restore}=await import(pathToFileURL(root+'/lib/cart-state.ts'));
-const {parseShoppingList,parseImportMoney,prepareShoppingListAppend,IMPORT_LIMITS}=await import(process.env.IMPORT_MODULE?pathToFileURL(process.env.IMPORT_MODULE):new URL('../lib/shopping-list-import.ts',import.meta.url));
+import {load} from './plain-cart-harness.mjs';
+const {emptyCart,normalize,restore}=load('lib/cart-state.ts');
+const {parseShoppingList,parseImportMoney,prepareShoppingListAppend,IMPORT_LIMITS}=load('lib/shopping-list-import.ts');
 const header='Name,Unit price,Qty';
 const one='Apple,1.25,2';
 const stored=(index,quantity=1)=>({key:'key-'+index,title:'Item '+index,itemId:null,sellerId:null,variantId:null,unitPriceCents:100,quantity,entrySource:'manual',checkedAt:null,referenceIds:[]});
 const cart=(count,qty=1)=>({version:1,retailer:'walmart',items:Array.from({length:count},(_,i)=>stored(i,qty))});
 const codes=result=>result.errors.map(error=>error.code);
+
+test('Name-only CSV imports unknown prices and quantity one without ambiguous separator failure',()=>{
+ for(const options of [{},{delimiter:','},{delimiter:'\t'},{delimiter:'|'}]){
+  const p=parseShoppingList('Name\nMilk\nEggs',options);assert.equal(p.ok,true);assert.equal(p.rows.length,2);assert.equal(p.totalUnits,2);assert.equal(p.unknownPriceRows,2);assert(p.rows.every(row=>row.quantity===1&&row.unitPriceCents===null));
+ }
+});
+
+test('Name plus Qty works across CSV, TSV and pipe without any price header',()=>{
+ for(const delimiter of [',','\t','|']){
+  const p=parseShoppingList(['Name','Qty'].join(delimiter)+'\n'+['Milk','3'].join(delimiter));assert.equal(p.ok,true);assert.equal(p.delimiter,delimiter);assert.equal(p.rows[0].quantity,3);assert.equal(p.rows[0].unitPriceCents,null);assert.equal(p.totalUnits,3);
+ }
+});
+
+test('omitted Qty defaults to one but explicit malformed Qty remains an error',()=>{
+ const priced=parseShoppingList('Name,Unit price\nMilk,2.59');assert.equal(priced.ok,true);assert.equal(priced.rows[0].quantity,1);assert.equal(priced.rows[0].unitPriceCents,259);
+ for(const qty of ['', '0', '2.5', 'many'])assert(codes(parseShoppingList('Name,Qty\nMilk,'+qty)).includes('invalid_quantity'));
+ assert.equal(parseShoppingList('Name,Unit price\nMilk,oops').ok,false);
+});
+
+test('single-column names keep quoted delimiters and reject genuinely different auto interpretations',()=>{
+ const quoted=parseShoppingList('Name\n"Milk, whole"\n"Towels | large"');assert.equal(quoted.ok,true);assert.deepEqual(quoted.rows.map(row=>row.title),['Milk, whole','Towels | large']);
+ const ambiguous='Name\nMilk, whole';assert(codes(parseShoppingList(ambiguous)).includes('ambiguous_delimiter'));
+ assert(codes(parseShoppingList(ambiguous,{delimiter:','})).includes('column_count'));
+ const literal=parseShoppingList(ambiguous,{delimiter:'|'});assert.equal(literal.ok,true);assert.equal(literal.rows[0].title,'Milk, whole');
+ assert.equal(parseShoppingList('Name\n"Unclosed').ok,false);
+});
+
+test('identity-only optional columns still check mismatches without requiring prices',()=>{
+ const valid=parseShoppingList('Name,Item ID\nMilk,12345');assert.equal(valid.ok,true);assert.equal(valid.rows[0].itemId,'12345');assert.equal(valid.rows[0].unitPriceCents,null);assert.equal(valid.rows[0].quantity,1);
+ assert(codes(parseShoppingList('Name,URL,Item ID\nMilk,https://www.walmart.com/ip/12345,54321')).includes('identity_mismatch'));
+});
+
+test('Name-only append retains capacity and manual provenance checks',()=>{
+ const next=prepareShoppingListAppend('Name\nMilk\nEggs',emptyCart());assert.equal(next.ok,true);assert(next.cart.items.every(row=>row.unitPriceCents===null&&row.quantity===1&&row.entrySource==='manual'&&row.checkedAt===null&&row.itemId===null));
+ assert.equal(prepareShoppingListAppend('Name\nMilk\nEggs',cart(49)).ok,false);
+ assert.equal(parseShoppingList('Name,Qty\nMilk,2',{existingUnits:499}).ok,false);
+});
 
 test('CSV / TSV / pipe are detected from required headers, with no line-total guessing',()=>{
  for(const d of [',','\t','|']){const p=parseShoppingList(['Name','Unit price','Qty'].join(d)+'\n'+['Apple','1.25','2'].join(d));assert.equal(p.ok,true);assert.equal(p.delimiter,d);assert.equal(p.totalUnits,2);assert.deepEqual(p.rows,[{rowNumber:2,title:'Apple',unitPriceCents:125,quantity:2,itemId:null,productUrl:null}]);}
@@ -37,7 +73,7 @@ test('unclosed/stray quotes and text after closing quote reject the batch with a
 
 test('unknown/missing/repeated headers and alias collisions fail before row interpretation',()=>{
  for(const first of ['Name,Price,Qty','Name,Unit price,Quantity','Name,Unit price,Qty,Tax','Name,Unit price,Qty,qty','Name,Unit price,Qty,URL,Walmart URL','Name,Unit price,Qty,__proto__','Name,Unit price,Qty,constructor'])assert.equal(parseShoppingList(first+'\nA,1,1').ok,false);
- assert.equal(parseShoppingList('Name,Unit price\nA,1').ok,false);assert.equal(parseShoppingList('"Name\n",Unit price,Qty\nA,1,1').ok,false);
+ assert.equal(parseShoppingList('Unit price,Qty\n1,1').ok,false);assert.equal(parseShoppingList('"Name\n",Unit price,Qty\nA,1,1').ok,false);
 });
 
 test('money is integer-cent arithmetic with exact grammar and bounded amount',()=>{

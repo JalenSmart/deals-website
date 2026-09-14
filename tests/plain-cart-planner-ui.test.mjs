@@ -11,6 +11,24 @@ const line=(key='a',patch={})=>({key,title:'Milk',quantity:1,unitPriceCents:null
 const selected={id:'fixture',title:'Exact requested milk, one gallon',priceCents:400,checkedAt:new Date().toISOString()};
 const searchProps=(patch={})=>({query:'milk',products:[],total:null,loading:false,hasMore:false,onQuery(){},onRetry(){},onMore(){},onAdd(){},atLimit:false,...patch});
 
+test('empty or failed product search exposes an in-place report action with accurate basket limitations',()=>{
+ for(const error of [undefined,'Collection unavailable']){
+  let reports=0,adds=0;const h=harness(),tree=h.SavedProductSearch(searchProps({error,onBrowseReports:()=>reports++,onAdd:()=>adds++}));
+  const button=find(tree,n=>n.type==='button'&&words(n).startsWith('Search Walmart deal reports'));assert(button);assert.equal(button.props.type,'button');button.props.onClick();assert.equal(reports,1);assert.equal(adds,0);assert.match(words(tree),/do not confirm an exact product, price or coupon match/);
+ }
+});
+
+test('report fallback is absent while product search loads or shows matching products',()=>{
+ const h=harness();for(const patch of [{loading:true},{products:[selected]}]){
+  const tree=h.SavedProductSearch(searchProps({...patch,onBrowseReports(){}}));assert.equal(find(tree,n=>n.type==='button'&&words(n).startsWith('Search Walmart deal reports')),undefined);
+ }
+});
+
+test('planner hands its report callback to product search even at full basket capacity',()=>{
+ const h=harness(),callback=()=>{},tree=h.default(props({items:Array.from({length:50},(_,i)=>line('row-'+i)),onBrowseReports:callback}));
+ assert.equal(find(tree,n=>n.type===h.SavedProductSearch).props.onBrowseReports,callback);
+});
+
 test('matching search names its target and exposes selection and cancel actions',()=>{
  const h=harness();let canceled=0,chosen;const tree=h.SavedProductSearch(searchProps({matchingTitle:'Requested milk',onCancelMatch:()=>canceled++,products:[selected],onAdd:p=>chosen=p}));assert.match(words(tree),/Choose a match for Requested milk/);assert.match(words(tree),/exact product, size and seller/);const match=find(tree,n=>n.type==='button'&&n.props['aria-label']==='Use '+selected.title+' for Requested milk');assert(match);assert.equal(words(match).includes('Use match'),true);match.props.onClick();assert.equal(chosen,selected);find(tree,n=>n.type==='button'&&words(n)==='Cancel matching').props.onClick();assert.equal(canceled,1);assert.equal(find(tree,n=>n.type==='input').props.id,'wcp-product-query');
 });
@@ -20,8 +38,13 @@ test('missing saved data keeps unknown prices and does not present a fabricated 
 test('matching existing row bypasses capacity disable and hides unrelated extra-item preview',()=>{
  const h=harness(),tree=h.default(props({items:Array.from({length:50},(_,i)=>line('row-'+i,{quantity:10})),matchingItem:{key:'row-0',title:'Milk'},onFindProduct(){},onPreviewProduct(){}}));const search=find(tree,n=>n.type===h.SavedProductSearch);assert.equal(search.props.atLimit,false);assert.equal(search.props.onPreview,undefined);const ordinary=h.default(props({items:Array.from({length:50},(_,i)=>line('row-'+i)),onPreviewProduct(){}}));assert.equal(find(ordinary,n=>n.type===h.SavedProductSearch).props.atLimit,true);
 });
-test('only rows without an exact catalog listing offer Find Walmart match',()=>{
- const h=harness(),keys=[],tree=h.default(props({items:[line('unknown'),line('id-only',{itemId:'123'}),line('observed',{itemId:'123',catalogListingId:'wm1_'+'a'.repeat(64)})],onFindProduct:key=>keys.push(key)}));const rows=[...nodes(tree)].filter(n=>n.type===h.__CartItemRow);assert.equal(rows.length,3);assert.equal(typeof rows[0].props.onFind,'function');assert.equal(typeof rows[1].props.onFind,'function');assert.equal(rows[2].props.onFind,undefined);rows[1].props.onFind();assert.deepEqual(keys,['id-only']);
+test('both unmatched and previously observed rows can select a current Walmart match',()=>{
+ const h=harness(),keys=[],tree=h.default(props({items:[line('unknown'),line('id-only',{itemId:'123'}),line('observed',{itemId:'123',catalogListingId:'wm1_'+'a'.repeat(64)})],onFindProduct:key=>keys.push(key)}));const rows=[...nodes(tree)].filter(n=>n.type===h.__CartItemRow);assert.equal(rows.length,3);assert.equal(typeof rows[0].props.onFind,'function');assert.equal(typeof rows[1].props.onFind,'function');assert.equal(typeof rows[2].props.onFind,'function');rows[1].props.onFind();rows[2].props.onFind();assert.deepEqual(keys,['id-only','observed']);
+});
+
+test('an older catalog row exposes a recheck action without requiring manual price editing',()=>{
+ const h=harness();let called=0;const tree=h.__CartItemRow({item:line('observed',{itemId:'123',catalogListingId:'wm1_'+'a'.repeat(64),unitPriceCents:500,checkedAt:'2026-08-01T00:00:00Z',origin:'saved'}),atUnitLimit:false,editing:false,onEdit(){},onCancel(){},onSave(){},onQuantity(){},onRemove(){},onFind:()=>called++});
+ const recheck=find(tree,n=>n.type==='button'&&words(n)==='Recheck Walmart match');assert.ok(recheck);recheck.props.onClick();assert.equal(called,1);
 });
 test('unpriced row has a real matching button with a clear accessible label',()=>{
  const h=harness();let called=0;const tree=h.__CartItemRow({item:line(),atUnitLimit:false,editing:false,onEdit(){},onCancel(){},onSave(){},onQuantity(){},onRemove(){},onFind:()=>called++});assert.match(words(tree),/Price not matched/);const button=find(tree,n=>n.type==='button'&&words(n)==='Find Walmart match');assert(button);button.props.onClick();assert.equal(called,1);assert.doesNotMatch(words(tree),/\$0\.00/);
