@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cartOfferFromCandidate} from '../lib/cart-offers';
+import {cartOfferFromCandidate,informationalCouponFromCandidate,informationalCouponMatchesItem} from '../lib/cart-offers';
 import {evaluateCart} from '../lib/cart-engine';
 import type {CouponCandidateRow} from '../lib/coupon-catalog';
 const now=Date.parse('2026-09-13T06:00:00Z');
@@ -17,4 +17,19 @@ test('A seller change is ineligible instead of borrowing a price from another se
   const offer=cartOfferFromCandidate(row(),now)!;
   const result=evaluateCart({items:[{key:'one',title:'Product',quantity:1,itemId:'123',sellerId:'seller-B',unitPriceCents:2698}],offers:[offer],shopper:{channel:'shipping',beforeCharges:{taxCents:null,shippingCents:null,feesCents:null}},now:new Date(now).toISOString()});
   assert.equal(result.offerAssessments[0].status,'ineligible');assert.equal(result.offerAssessments[0].potentialSavingCents,null);
+});
+
+test('unmodeled quantity and deferred rewards stay discoverable without entering arithmetic',()=>{
+ for(const patch of [{additionalSavingCents:null,label:'Buy 2 eligible items',requirements:['Minimum quantity: 2. Review eligible variants.']},{label:'Earn Walmart Cash',requirements:['Reward earned later.']}]){
+  const candidate=row(patch),notice=informationalCouponFromCandidate(candidate,now)!;assert.ok(notice);assert.equal(cartOfferFromCandidate(candidate,now),null);assert.equal(notice.sourceUrl,'https://www.walmart.com/ip/123');assert.deepEqual(notice.requirements,patch.requirements);assert.equal(notice.sellerId,'seller-A');assert.equal('amountCents' in notice,false);assert.equal('kind' in notice,false);
+ }
+ assert.equal(informationalCouponFromCandidate(row(),now),null,'modeled rows must not appear twice');
+});
+
+test('informational discoveries expire and enforce retailer and product identity',()=>{
+ for(const patch of [{validUntil:now},{validUntil:NaN},{expiresAt:new Date(now).toISOString()},{expiresAt:'invalid'},{source:'amazon'},{retailerId:'target'},{currency:'CAD'},{catalogListingId:'invalid'},{productIdentity:{itemId:'456'}}])assert.equal(informationalCouponFromCandidate(row({additionalSavingCents:null,...patch}),now),null);
+ const notice=informationalCouponFromCandidate(row({additionalSavingCents:null,catalogListingId:'wm1_'+'a'.repeat(64),productIdentity:{itemId:'123',sellerId:'seller-A',variantId:'variant-A',offerId:'offer-A'}}),now)!;
+ const item={itemId:'123',catalogListingId:notice.catalogListingId,sellerId:'seller-A',variantId:'variant-A',listingOfferId:'offer-A'};
+ assert.equal(informationalCouponMatchesItem(notice,item),true);for(const key of ['itemId','catalogListingId','sellerId','variantId','listingOfferId'])assert.equal(informationalCouponMatchesItem(notice,{...item,[key]:'other'}),false,key);
+ assert.equal(informationalCouponMatchesItem(notice,{itemId:'123'}),false,'a listing-scoped offer cannot match only an item number');
 });

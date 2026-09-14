@@ -50,3 +50,24 @@ test('unpriced row has a real matching button with a clear accessible label',()=
  const h=harness();let called=0;const tree=h.__CartItemRow({item:line(),atUnitLimit:false,editing:false,onEdit(){},onCancel(){},onSave(){},onQuantity(){},onRemove(){},onFind:()=>called++});assert.match(words(tree),/Price not matched/);const button=find(tree,n=>n.type==='button'&&words(n)==='Find Walmart match');assert(button);button.props.onClick();assert.equal(called,1);assert.doesNotMatch(words(tree),/\$0\.00/);
 });
 test('empty coupon state tells unresolved lists how to activate scoped matching',()=>{const h=harness(),tree=h.default(props({items:[line()]}));assert.match(words(tree),/Choose a Walmart match for your unmatched list items/);assert.match(words(tree),/Prices can stay unknown/);});
+
+const informationalCardOffer=(patch={})=>({id:'terms',itemId:'123',catalogListingId:'wm1_'+'a'.repeat(64),title:'Fixture quantity offer',productTitle:'Fixture product',sourceUrl:'https://www.walmart.com/ip/123',sourceLabel:'Fixture source',requirements:['Minimum quantity: 2. Confirm eligibility.'],code:null,validUntil:Date.now()+60000,expiresAt:null,checkedAt:new Date().toISOString(),...patch});
+
+test('informational coupon card exposes terms and source without a calculator selection action',()=>{
+ const h=harness(),offer=informationalCardOffer(),tree=h.InformationalCouponCard({offer,onCopy(){}}),text=words(tree);
+ assert.match(text,/Minimum quantity: 2/);assert.match(text,/not included in your calculated total/i);assert.match(text,/seller/i);assert.match(text,/eligibility/i);
+ assert.equal([...nodes(tree)].filter(node=>node.type==='button').length,0);assert.equal([...nodes(tree)].filter(node=>node.type==='input').length,0);
+ assert.equal(find(tree,node=>node.type==='a').props.href,offer.sourceUrl);
+});
+
+test('informational coupon code can be copied without selecting an estimate',()=>{
+ const h=harness();let copies=0;const tree=h.InformationalCouponCard({offer:informationalCardOffer({code:'FIXTURE'}),onCopy:()=>copies++});
+ const buttons=[...nodes(tree)].filter(node=>node.type==='button');assert.equal(buttons.length,1);assert.match(buttons[0].props['aria-label'],/Copy coupon code FIXTURE/);buttons[0].props.onClick();assert.equal(copies,1);
+});
+
+test('planner counts informational matches and expires their cards exactly at the boundary',()=>{
+ const h=harness(),until=Date.now()+5000,offer=informationalCardOffer({validUntil:until});
+ const before=h.default(props({now:new Date(until-1).toISOString(),informationalCoupons:[offer]}));
+ assert.equal([...nodes(before)].filter(node=>node.type===h.InformationalCouponCard).length,1);assert.doesNotMatch(words(before),/No current coupon matches/);assert.match(words(before),/1 match/);
+ const after=h.default(props({now:new Date(until).toISOString(),informationalCoupons:[offer]}));assert.equal([...nodes(after)].filter(node=>node.type===h.InformationalCouponCard).length,0);assert.match(words(after),/No current coupon matches/);
+});

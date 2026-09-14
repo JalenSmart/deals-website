@@ -12,7 +12,7 @@ import {useCouponFeed} from './use-coupon-feed';
 import {useCartCalculator} from './use-cart-calculator';
 import {emptyCart,normalize,createStorageAdapter,parseWalmartProduct,catalogListingIdFromReferences,CART_SCHEMA,type CartState,type CartLine as StoredLine} from '../lib/cart-state';
 import {prepareProductLine,type ObservedProduct} from '../lib/product-selection';
-import {cartOfferFromCandidate} from '../lib/cart-offers';
+import {cartOfferFromCandidate,informationalCouponFromCandidate,informationalCouponMatchesItem} from '../lib/cart-offers';
 import type {Channel,CartItem} from '../lib/cart-engine';
 import {prepareShoppingListAppend,type ImportDelimiter} from '../lib/shopping-list-import';
 import {applyCartEdit} from '../lib/cart-edit';
@@ -21,6 +21,10 @@ import {reconcileSourceOffers} from '../lib/source-offer-retention';
 import type {CouponCandidateRow} from '../lib/coupon-catalog';
 function discoveredOffers(rows:CouponCandidateRow[],now:number):DiscoveredOffer[]{
   return rows.flatMap(row=>{const offer=cartOfferFromCandidate(row,now);return offer?[{...offer,code:row.code||undefined,origin:'source' as const,validUntil:row.validUntil,evidenceAt:row.checkedAt,sourceLabel:row.sourceLabel||'Saved Walmart discovery',requirements:[...row.requirements,'The conditional amount below models one eligible unit only. Quantity rules still need confirmation.']}]:[];});
+}
+function removeUnmodeledSelections(selected:string[],rows:CouponCandidateRow[],modeled:Map<string,DiscoveredOffer>):string[]{
+  const corrected=new Set(rows.filter(row=>!modeled.has(row.id)).map(row=>row.id));
+  const next=selected.filter(id=>!corrected.has(id));return next.length===selected.length?selected:next;
 }
 
 export default function CouponsPage(){
@@ -70,11 +74,11 @@ export default function CouponsPage(){
   const previewPage=previewPaging.key===previewId?previewPaging.page:1;
   const previewFeed=useCouponFeed(new URLSearchParams({retailer:'walmart',[previewId.startsWith('wm1_')?'listingIds':'dealIds']:previewId,page:String(previewPage)}),!!previewId&&ready);
   const previewAccepted=previewFeed.error?null:previewFeed.data;
-  const previewOffers=discoveredOffers(previewAccepted?.rows||[],now);
+  const previewOffers=discoveredOffers(previewAccepted?.rows||[],now).filter(offer=>!!previewId&&offer.catalogListingId===previewItem?.catalogListingId&&offer.scope.kind==='items'&&offer.scope.itemIds.includes(previewItem?.itemId||''));
   const previewEntries=previewRetained.key===previewId?previewRetained.entries:[];
   const previewKept=previewAccepted?reconcileSourceOffers(previewEntries,previewAccepted.rows,new Map(previewOffers.map(offer=>[offer.id,offer])),now,previewAccepted.totalPages<=1):previewEntries.filter(entry=>entry.validUntil>now);
   const previewMap=new Map((previewFeed.error||!previewId?[]:[...previewKept.map(entry=>({...entry.offer,validUntil:Math.min(entry.validUntil,entry.offer.validUntil??entry.validUntil)})),...previewOffers]).map(offer=>[offer.id,offer]));
-  useEffect(()=>{if(!previewAccepted)return;const at=Date.now(),modeled=new Map(discoveredOffers(previewAccepted.rows,at).map(offer=>[offer.id,offer]));setPreviewRetained(previous=>({key:previewId,entries:reconcileSourceOffers(previous.key===previewId?previous.entries:[],previewAccepted.rows,modeled,at,previewAccepted.totalPages<=1)}));},[previewAccepted,previewId]);
+  useEffect(()=>{if(!previewAccepted)return;const at=Date.now(),modeled=new Map(discoveredOffers(previewAccepted.rows,at).map(offer=>[offer.id,offer]));setPreviewRetained(previous=>({key:previewId,entries:reconcileSourceOffers(previous.key===previewId?previous.entries:[],previewAccepted.rows,modeled,at,previewAccepted.totalPages<=1)}));setSelected(previous=>removeUnmodeledSelections(previous,previewAccepted.rows,modeled));},[previewAccepted,previewId]);
   const sourceFeed=useCouponFeed(new URLSearchParams({retailer:'walmart',...(itemIds?{dealIds:itemIds}:{}),...(listingIds?{listingIds}:{}),page:String(sourcePage)}),!!(itemIds||listingIds)&&ready);
   const acceptedPage=sourceFeed.error?null:sourceFeed.data;
   const sourceOffers=discoveredOffers(acceptedPage?.rows||[],now);
@@ -86,8 +90,13 @@ export default function CouponsPage(){
     if(!acceptedPage)return;
     const checkedAt=Date.now(),modeled=new Map(discoveredOffers(acceptedPage.rows,checkedAt).map(offer=>[offer.id,offer]));
     setSavedSourceOffers(previous=>reconcileSourceOffers(previous,acceptedPage.rows,modeled,checkedAt,acceptedPage.totalPages<=1));
+    setSelected(previous=>removeUnmodeledSelections(previous,acceptedPage.rows,modeled));
   },[acceptedPage]);
   const offers=[...new Map([...manualOffers,...sourceMap.values(),...previewMap.values()].map(offer=>[offer.id,offer])).values()];
+  const informationalCoupons=[...new Map([
+    ...(acceptedPage?.rows||[]).flatMap(row=>{const offer=informationalCouponFromCandidate(row,now);return offer&&cart.items.some(item=>informationalCouponMatchesItem(offer,{itemId:item.itemId??undefined,catalogListingId:catalogListingIdFromReferences(item.referenceIds),sellerId:item.sellerId??undefined,variantId:item.variantId??undefined,listingOfferId:item.listingOfferId??undefined}))?[offer]:[];}),
+    ...(previewAccepted?.rows||[]).flatMap(row=>{const offer=informationalCouponFromCandidate(row,now);return offer&&previewId&&previewItem&&informationalCouponMatchesItem(offer,previewItem)?[offer]:[];})
+  ].map(offer=>[offer.id,offer])).values()];
   const selectedIds=selected.filter(id=>offers.some(offer=>offer.id===id)).slice(0,10);
   const items:CartLine[]=cart.items.map(item=>({key:item.key,title:item.title,quantity:item.quantity,unitPriceCents:item.unitPriceCents,priceVerified:false,...(item.priceConditions?{priceConditions:item.priceConditions}:{}),...(item.itemId?{itemId:item.itemId,productUrl:`https://www.walmart.com/ip/${item.itemId}`} :{}),...(item.sellerId?{sellerId:item.sellerId}:{}),...(item.variantId?{variantId:item.variantId}:{}),...(item.listingOfferId?{listingOfferId:item.listingOfferId}:{}),...(catalogListingIdFromReferences(item.referenceIds)?{catalogListingId:catalogListingIdFromReferences(item.referenceIds)}:{}),origin:item.entrySource==='catalog'?'saved':'manual',...(item.checkedAt?{checkedAt:item.checkedAt}:{})}));
   const selectedOffers=offers.filter(offer=>selectedIds.includes(offer.id));
@@ -143,7 +152,7 @@ export default function CouponsPage(){
   if(!ready)return <main className="wcp"><p role="status">Opening your shopping list…</p></main>;
   return <WalmartCartPlanner items={items} channel={channel} now={new Date(now).toISOString()} result={calculation.result} dirty={calculation.dirty} calculating={calculation.calculating} calculationError={calculation.error} calculatedAt={calculation.calculatedAt}
     search={query} products={products} productTotal={null} productsLoading={search.loading||search.pending} productsError={search.error||undefined} hasMoreProducts={!!search.data?.nextCursor} loadingMoreProducts={search.loadingMore} productsStatus={search.data?.source.state==='error'?'The latest Walmart collection was unavailable. Any results below are still within their saved observation window.':search.data?.source.state==='pending'?'Waiting for the first successful product collection.':search.capped?'Refine your search to explore more products.':undefined}
-    offers={offers} offersLoading={sourceFeed.loading||previewFeed.loading} offersError={sourceFeed.error||(previewId?previewFeed.error:undefined)||undefined} selectedOfferIds={selectedIds} copyStatus={copyStatus}
+    offers={offers} informationalCoupons={informationalCoupons} offersLoading={sourceFeed.loading||previewFeed.loading} offersError={sourceFeed.error||(previewId?previewFeed.error:undefined)||undefined} selectedOfferIds={selectedIds} copyStatus={copyStatus}
     basketNote="Your list stays on this browser. Search includes observed Walmart products at regular and sale prices; enter or import any other item. Confirm prices and local availability at checkout."
     headerTools={<button className="wcp-icon-button" aria-label={`Switch to ${theme==='dark'?'light':'dark'} mode`} onClick={toggleTheme}>{theme==='dark'?<Sun size={19}/>:<Moon size={19}/>}</button>}
     basketTools={<><p role="status" className="wcp-support">{notice}</p>{actionError&&<p className="wcp-error" role="alert">{actionError}</p>}{otherTab&&<p className="wcp-support">Another tab changed the saved list. Your current list is still shown. <button className="wcp-text-button" onClick={()=>{const restored=storage.current.read();if(restored.state){setCart(restored.state);cartRef.current=restored.state;setOtherTab(false);}else setNotice(restored.errors.map(error=>error.message).join(' '));}}><RotateCcw size={15}/> Load saved list</button></p>}{(cart.items.length>0||storageBlocked)&&<div className="wcp-basket-actions">{clearPending?<><span>Remove this browser’s saved basket and session estimates?</span><button className="wcp-text-button" onClick={clear}>Yes, clear basket</button><button className="wcp-text-button" onClick={()=>setClearPending(false)}>Keep basket</button></>:<button className="wcp-text-button" onClick={()=>setClearPending(true)}><Trash2 size={15}/>{storageBlocked?'Discard invalid saved basket':'Clear basket'}</button>}</div>}</>}

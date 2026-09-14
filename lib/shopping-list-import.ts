@@ -86,10 +86,16 @@ export function parseShoppingList(input:unknown,options:ImportOptions={}):Import
     result.delimiter='lines';
     for(const [index,raw] of text.split(/\r\n|\n|\r/).entries()){
       if(!raw.trim())continue;
-      const title=raw.trim().replace(/^(?:[-*•]|\d+[.)])(?:\s+|$)/,'').replace(/^\[[ xX]\]\s*/,'').trim();
+      let title=raw.trim().replace(/^(?:[-*•]|\d+[.)])(?:\s+|$)/,'').replace(/^\[[ xX]\]\s*/,'').trim();
+      let itemId:string|null=null,productUrl:string|null=null;
+      if(/^https?:/i.test(title)){
+        const product=parseWalmartProduct(title);
+        if(!product.ok){add(issue(index+1,'URL','invalid_product_url','Use a complete HTTPS Walmart product link, or enter the item name instead.'));continue;}
+        itemId=product.value.itemId;productUrl=product.value.url;title=`Walmart item ${itemId}`;
+      }
       if(!title||title.length>CART_SCHEMA.maxTitleLength||controls.test(raw)){add(issue(index+1,'Name','invalid_name',`Enter one item name per line, up to ${CART_SCHEMA.maxTitleLength} characters. Use spreadsheet mode for tab-separated columns.`));continue;}
       if(result.rows.length>=IMPORT_LIMITS.maxRows){add(issue(index+1,'row','row_limit',`Keep at most ${IMPORT_LIMITS.maxRows} product rows.`));break;}
-      result.rows.push({rowNumber:index+1,title,unitPriceCents:null,quantity:1,itemId:null,productUrl:null});
+      result.rows.push({rowNumber:index+1,title,unitPriceCents:null,quantity:1,itemId,productUrl});
     }
     result.totalUnits=result.rows.length;result.unknownPriceRows=result.rows.length;
     if(!result.rows.length&&!result.errors.length)add(issue(1,'row','missing_rows','Add at least one item name.'));

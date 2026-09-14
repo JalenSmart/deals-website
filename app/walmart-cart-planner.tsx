@@ -3,6 +3,7 @@
 import {useState,useRef,type FormEvent,type ReactNode} from 'react';
 import {ArrowLeft,ArrowRight,ArrowUpRight,Calculator,Check,ChevronDown,Clock3,Copy,Minus,Package,PenLine,Plus,Search,ShoppingBasket,Tag,Trash2,Truck,LoaderCircle,X} from 'lucide-react';
 import type {CartItem,CartOffer,CartResult,Channel,OfferAssessment} from '../lib/cart-engine';
+import type {InformationalCoupon} from '../lib/cart-offers';
 import {parseWalmartProduct} from '../lib/cart-state';
 import CartImport from './cart-import';
 import PriceConditions from './cart-price-conditions';
@@ -19,7 +20,7 @@ export type DiscoveredOffer = CartOffer & {code?:string;sourceLabel?:string;evid
 export type PlannerProps = {
   items:readonly CartLine[];channel:Channel;result:CartResult|null;dirty:boolean;calculating:boolean;calculationError?:string;
   search:string;products:readonly SavedProduct[];productTotal:number|null;productsLoading:boolean;productsError?:string;productsStatus?:string;hasMoreProducts:boolean;loadingMoreProducts?:boolean;
-  offers:readonly DiscoveredOffer[];offersLoading?:boolean;offersError?:string;selectedOfferIds:readonly string[];
+  offers:readonly DiscoveredOffer[];informationalCoupons?:readonly InformationalCoupon[];offersLoading?:boolean;offersError?:string;selectedOfferIds:readonly string[];
   now:string;calculatedAt?:string;copyStatus?:{offerId:string;message:string};basketNote?:string;headerTools?:ReactNode;library?:ReactNode;basketTools?:ReactNode;addonPanel?:ReactNode;previewItem?:CartItem|null;onPreviewProduct?:(product:SavedProduct)=>void;
   matchingItem?:{key:string;title:string};onFindProduct?:(key:string)=>void;onCancelProductMatch?:()=>void;onBrowseReports?:()=>void;
   onSearch:(query:string)=>void;onSearchRetry:()=>void;onProductsMore:()=>void;onAddProduct:(product:SavedProduct)=>void;
@@ -57,6 +58,8 @@ export default function WalmartCartPlanner(props:PlannerProps) {
   const currentResult=!props.dirty?props.result:null;
   const assessments=new Map(currentResult?.offerAssessments.map(assessment=>[assessment.id,assessment])??[]);
   const sourceOffers=props.offers.filter(offer=>offer.origin!=='manual'),manualOffers=props.offers.filter(offer=>offer.origin==='manual');
+  const informationalCoupons=(props.informationalCoupons||[]).filter(offer=>offer.validUntil>Date.parse(props.now)&&(!offer.expiresAt||Date.parse(offer.expiresAt)>Date.parse(props.now)));
+  const matchCount=sourceOffers.length+informationalCoupons.length;
   return <main className="wcp" id="main-content">
     <div className="wcp-topline"><a href="/" className="wcp-back"><ArrowLeft size={17}/> Back to deal feed</a><div className="wcp-header-tools"><span className="wcp-page-tag"><Tag size={15}/> Coupons & cart planning</span>{props.headerTools}</div></div>
     <header className="wcp-hero"><div><div className="wcp-eyebrow">MAKE THE NUMBERS WORK</div><h1>A little planning.<br/><span>A better basket.</span></h1><p>Build a Walmart shopping list, check sourced offers, and calculate what they could save.</p></div><div className="wcp-hero-art" aria-hidden="true"><PlannerGlyph/><span className="wcp-art-note">Items + offers<br/><strong>One clear estimate.</strong></span></div></header>
@@ -80,11 +83,11 @@ export default function WalmartCartPlanner(props:PlannerProps) {
     <div className="wcp-extra-workspace">
         {props.addonPanel}
     </div>
-    <section className="wcp-discover" aria-labelledby="wcp-offers-title"><div className="wcp-discover-heading"><div><div className="wcp-eyebrow">PUBLIC OFFER DISCOVERIES</div><h2 id="wcp-offers-title">Coupons with the details attached.</h2><p>Source, timing, and requirements stay visible. Select offers to assess against your basket.</p></div><span className="wcp-offer-count">{props.selectedOfferIds.length} / 10 selected</span></div>
+    <section className="wcp-discover" aria-labelledby="wcp-offers-title"><div className="wcp-discover-heading"><div><div className="wcp-eyebrow">PUBLIC OFFER DISCOVERIES</div><h2 id="wcp-offers-title">Coupons with the details attached.</h2><p>Review matched offers and their terms. Offers with a known discount can be assessed against your basket.</p></div><span className="wcp-offer-count">{matchCount} {matchCount===1?'match':'matches'} · {props.selectedOfferIds.length} / 10 selected</span></div>
       {props.offersLoading&&<p className="wcp-inline-message" role="status">Checking available coupon sources…</p>}
       {props.offersError&&<p className="wcp-error" role="alert">{props.offersError}</p>}
-      {!props.offersLoading&&!props.offersError&&!sourceOffers.length&&<div className="wcp-empty-offers"><span className="wcp-empty-icon"><Tag size={25}/></span><div><h3>No current coupon matches for the basket or preview item.</h3><p>{props.items.some(item=>!item.itemId)?'Choose a Walmart match for your unmatched list items to check item-specific coupons. Prices can stay unknown until a product is found.':'Your basket still works for price planning. No supported item coupons were found in the current saved sources.'}</p></div></div>}
-      <div className="wcp-offer-grid">{sourceOffers.map(offer=><CouponDiscoveryCard key={offer.id} offer={offer} now={props.now} selected={props.selectedOfferIds.includes(offer.id)} selectionFull={props.selectedOfferIds.length>=10} assessment={assessments.get(offer.id)} applied={currentResult?.bestVerifiedPlan.appliedOfferIds.includes(offer.id)??false} conditionalSubtotalCents={currentResult?.knownSubtotalCents} hasUnknownPrices={currentResult?.subtotalCents===null} copyMessage={props.copyStatus?.offerId===offer.id?props.copyStatus.message:undefined} onToggle={()=>props.onToggleOffer(offer.id)} onCopy={()=>props.onCopyCode(offer.id,offer.code!)}/>)}</div>
+      {!props.offersLoading&&!props.offersError&&!sourceOffers.length&&!informationalCoupons.length&&<div className="wcp-empty-offers"><span className="wcp-empty-icon"><Tag size={25}/></span><div><h3>No current coupon matches for the basket or preview item.</h3><p>{props.items.some(item=>!item.itemId)?'Choose a Walmart match for your unmatched list items to check item-specific coupons. Prices can stay unknown until a product is found.':'Your basket still works for price planning. No item coupons were found in the current saved sources.'}</p></div></div>}
+      <div className="wcp-offer-grid">{sourceOffers.map(offer=><CouponDiscoveryCard key={offer.id} offer={offer} now={props.now} selected={props.selectedOfferIds.includes(offer.id)} selectionFull={props.selectedOfferIds.length>=10} assessment={assessments.get(offer.id)} applied={currentResult?.bestVerifiedPlan.appliedOfferIds.includes(offer.id)??false} conditionalSubtotalCents={currentResult?.knownSubtotalCents} hasUnknownPrices={currentResult?.subtotalCents===null} copyMessage={props.copyStatus?.offerId===offer.id?props.copyStatus.message:undefined} onToggle={()=>props.onToggleOffer(offer.id)} onCopy={()=>props.onCopyCode(offer.id,offer.code!)}/>)}{informationalCoupons.map(offer=><InformationalCouponCard key={offer.id} offer={offer} copyMessage={props.copyStatus?.offerId===offer.id?props.copyStatus.message:undefined} onCopy={()=>props.onCopyCode(offer.id,offer.code!)}/>)}</div>
     </section>
     {props.library}<footer className="wcp-footer"><ShoppingBasket size={16}/><p>Planning estimates use the prices and offer rules supplied. Final acceptance, taxes, shipping, and fees are confirmed at Walmart checkout.</p></footer><SiteInfoLinks/>
   </main>;
@@ -140,6 +143,18 @@ export function CartSummary({result,dirty,calculating,error,itemCount,selectedOf
     {plan&&<p className="wcp-form-note">{plan.certainty==='verified_inputs'?'Calculation uses the confirmed inputs supplied.':'This estimate includes unverified or incomplete inputs.'} Checkout acceptance still needs confirmation.</p>}
     {current?.notes.length? <details className="wcp-calculation-notes"><summary>Calculation details <ChevronDown size={15}/></summary><ul>{current.notes.map((note,index)=><li key={index}>{note}</li>)}</ul></details>:null}
   </section>;
+}
+
+export function InformationalCouponCard({offer,copyMessage,onCopy}:{offer:InformationalCoupon;copyMessage?:string;onCopy:()=>void}) {
+  const link=safeLink(offer.sourceUrl,true);
+  return <article className="wcp-coupon-card wcp-informational-coupon"><div className="wcp-coupon-top"><span className="wcp-coupon-art" aria-hidden="true"><Tag size={21}/></span><span className="wcp-evidence-badge">Review terms</span></div>
+    <h3>{offer.title}</h3><p className="wcp-coupon-channel">For {offer.productTitle}</p>
+    <p className="wcp-informational-note">Found for this product. Confirm the seller, size, quantity and eligibility at Walmart. Savings cannot yet be estimated, so this offer is not included in your calculated total.</p>
+    {offer.code&&<button className="wcp-coupon-code" onClick={onCopy} aria-label={`Copy coupon code ${offer.code}`}><code>{offer.code}</code><Copy size={16}/></button>}
+    {!!offer.requirements.length&&<ul className="wcp-requirements">{offer.requirements.map((requirement,index)=><li key={index}>{requirement}</li>)}</ul>}
+    <div className="wcp-offer-evidence">{link&&<a href={link} target="_blank" rel="noopener noreferrer">{offer.sourceLabel}<ArrowUpRight size={14}/></a>}<span><Clock3 size={13}/>{offer.expiresAt?`Ends ${shortDate(offer.expiresAt)}`:'Expiry not confirmed'}</span><span>Source checked {shortDate(offer.checkedAt)}</span></div>
+    {copyMessage&&<p className="wcp-copy-status" role="status">{copyMessage}</p>}
+  </article>;
 }
 
 export function CouponDiscoveryCard({offer,now,selected,selectionFull,assessment,applied,conditionalSubtotalCents,hasUnknownPrices=false,copyMessage,onToggle,onCopy,onRemove}:{offer:DiscoveredOffer;now:string;selected:boolean;selectionFull:boolean;assessment?:OfferAssessment;applied:boolean;conditionalSubtotalCents?:number;hasUnknownPrices?:boolean;copyMessage?:string;onToggle:()=>void;onCopy:()=>void;onRemove?:()=>void}) {

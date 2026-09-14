@@ -13,6 +13,21 @@ const observed=(patch={})=>({id:'wm1_'+'a'.repeat(64),retailerId:'walmart',itemI
 test('plain names need no header, prices or quantity syntax',()=>{
  const result=parseShoppingList('Milk\r\nEggs\nBread',{delimiter:'lines'});assert.equal(result.ok,true);assert.deepEqual(result.rows.map(r=>[r.title,r.quantity,r.unitPriceCents,r.itemId]),[['Milk',1,null,null],['Eggs',1,null,null],['Bread',1,null,null]]);assert.equal(result.unknownPriceRows,3);
 });
+
+test('plain Walmart links retain exact product identity through import and matching search',()=>{
+ const result=prepareShoppingListAppend('- [ ] https://www.walmart.com/ip/Oat-Milk/123456789?tracking=discard#details\nEggs',cart([]),{delimiter:'lines',keyFactory:(()=>{let n=0;return()=>`url-${++n}`;})()});
+ assert.equal(result.ok,true);const imported=result.cart.items[0];assert.equal(imported.title,'Walmart item 123456789');assert.equal(imported.itemId,'123456789');assert.equal(imported.unitPriceCents,null);assert.equal(imported.checkedAt,null);assert.deepEqual(imported.referenceIds,[]);assert.equal(createCartMatchTarget(imported).query,'123456789');assert.equal(result.preview.rows[0].productUrl,'https://www.walmart.com/ip/123456789');assert.equal(result.cart.items[1].title,'Eggs');
+});
+
+test('plain URL validation rejects wrong stores and malformed paths atomically',()=>{
+ for(const url of ['https://walmart.com.evil.test/ip/123','https://www.amazon.com/ip/123','http://www.walmart.com/ip/123','https://www.walmart.com/search?q=milk','https://www.walmart.com/ip/%2e%2e/123','https://www.walmart.com/ip/123?x='+'a'.repeat(2048)]){
+  const result=prepareShoppingListAppend('Milk\n'+url,cart([]),{delimiter:'lines'});assert.equal(result.ok,false,url);assert.equal(result.cart,undefined);assert.equal(result.preview.errors[0].field,'URL');assert.equal(result.preview.errors[0].rowNumber,2);
+ }
+});
+
+test('long valid product links do not hit the item-name limit and numeric names stay names',()=>{
+ const result=parseShoppingList('https://www.walmart.com/ip/123?tracking='+'a'.repeat(700)+'\n1984',{delimiter:'lines'});assert.equal(result.ok,true);assert.equal(result.rows[0].itemId,'123');assert.equal(result.rows[0].title,'Walmart item 123');assert.equal(result.rows[1].title,'1984');assert.equal(result.rows[1].itemId,null);
+});
 test('plain list preserves punctuation and package numbers without inventing quantity or price',()=>{
  const result=parseShoppingList('2% milk\nChips, salt & vinegar\n3M Command strips\nSocks 6 pack\nCereal $4.99',{delimiter:'lines'});assert.equal(result.ok,true);assert.deepEqual(result.rows.map(r=>r.title),['2% milk','Chips, salt & vinegar','3M Command strips','Socks 6 pack','Cereal $4.99']);assert(result.rows.every(r=>r.quantity===1&&r.unitPriceCents===null));
 });

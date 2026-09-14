@@ -21,6 +21,8 @@ const product=(id,patch={})=>{const listing=observed(id,patch);return {...listin
 
 function harness(initialItems=[item('100')],hash=''){
   const slots=[];let cursor=0,dirty=true,view,uuid=0;let effects=[];
+  let clock=null,calculationInput;const intervals=new Map(),couponErrors=new Map();
+  class Clock extends Date{constructor(...args){super(...(args.length?args:[clock??Date.now()]));}static now(){return clock??Date.now();}}
   const memory={raw:JSON.stringify({version:1,retailer:'walmart',items:initialItems}),writes:0,getItem(){return this.raw;},setItem(_key,value){this.raw=value;this.writes++;},removeItem(){this.raw=null;this.writes++;}};
   const pages=new Map(),fetches=[],couponRequests=[],scrolls=[],timeouts=new Map();let timeoutId=0;
   const react={
@@ -32,16 +34,16 @@ function harness(initialItems=[item('100')],hash=''){
   const dependencies={...modules,react,'react/jsx-runtime':{jsx:(type,props,key)=>({type,props,key}),jsxs:(type,props,key)=>({type,props,key})},'lucide-react':new Proxy({},{get:(_,name)=>name}),
     './walmart-cart-planner':{default:'Planner'},'./publisher-shelf':{default:'PublisherShelf'},'./coupon-library':{default:'Library'},'./cart-addon-planner':{default:'Addon'},
     './use-observed-products':{useObservedProducts:()=>fakePagedFeed},
-    './use-coupon-feed':{useCouponFeed(params,enabled){const key=[params.get('listingIds'),params.get('dealIds')].filter(Boolean).join('|')+':'+params.get('page');couponRequests.push({key,enabled,listingIds:params.get('listingIds'),dealIds:params.get('dealIds')});return {data:enabled?pages.get(key)??null:null,error:'',loading:false};}},
-    './use-cart-calculator':{useCartCalculator:()=>({result:null,dirty:true,calculating:false,error:'',calculate(){}})},
+    './use-coupon-feed':{useCouponFeed(params,enabled){const key=[params.get('listingIds'),params.get('dealIds')].filter(Boolean).join('|')+':'+params.get('page');couponRequests.push({key,enabled,listingIds:params.get('listingIds'),dealIds:params.get('dealIds')});return {data:enabled?pages.get(key)??null:null,error:couponErrors.get(key)||'',loading:false};}},
+    './use-cart-calculator':{useCartCalculator:input=>{calculationInput=input;return {result:null,dirty:true,calculating:false,error:'',calculate(){}};}},
   };
-  const env={location:{hash},window:{localStorage:memory,addEventListener(){},removeEventListener(){}},document:{documentElement:{dataset:{theme:'dark'}},getElementById:id=>id===hash.slice(1)?{scrollIntoView:options=>scrolls.push({id,options,viewType:view.type})}:null},requestAnimationFrame:fn=>{fn();return 1;},localStorage:memory,navigator:{clipboard:{writeText:async()=>{}}},setInterval:()=>1,clearInterval(){},setTimeout:(callback,delay)=>{const id=++timeoutId;timeouts.set(id,{callback,delay});return id;},clearTimeout:id=>timeouts.delete(id),crypto:{randomUUID:()=>`synthetic-${++uuid}`},
+  const env={Date:Clock,location:{hash},window:{localStorage:memory,addEventListener(){},removeEventListener(){}},document:{documentElement:{dataset:{theme:'dark'}},getElementById:id=>id===hash.slice(1)?{scrollIntoView:options=>scrolls.push({id,options,viewType:view.type})}:null},requestAnimationFrame:fn=>{fn();return 1;},localStorage:memory,navigator:{clipboard:{writeText:async()=>{}}},setInterval:(fn,ms)=>{const id=intervals.size+1;intervals.set(id,{fn,ms});return id;},clearInterval:id=>intervals.delete(id),setTimeout:(callback,delay)=>{const id=++timeoutId;timeouts.set(id,{callback,delay});return id;},clearTimeout:id=>timeouts.delete(id),crypto:{randomUUID:()=>`synthetic-${++uuid}`},
     fetch(url,options){const pending=gate();fetches.push({url,options,pending});return pending.promise;},
   };
   const exports={};Function('require','exports',...Object.keys(env),compiled)(name=>{if(!(name in dependencies))throw Error('Unmocked dependency '+name);return dependencies[name];},exports,...Object.values(env));
   function render(){let rounds=0;do{assert(++rounds<30,'hook render loop');dirty=false;cursor=0;view=exports.default();const pending=effects;effects=[];for(const run of pending)run();}while(dirty);return view.props;}
   function click(root,text){const button=find(root,n=>n.type==='button'&&words(n).trim()===text);assert(button,'button '+text);button.props.onClick();return render();}
-  render();return {render,memory,pages,fetches,couponRequests,scrolls,click,search:fakePagedFeed,timeouts,fireDeadline(){const due=[...timeouts].filter(([,timer])=>timer.delay===12000);assert.equal(due.length,1);for(const [id,timer] of due){timeouts.delete(id);timer.callback();}},get view(){return view.props;},
+  render();return {render,memory,couponErrors,get calculation(){return calculationInput;},setNow(value){clock=value;for(const interval of intervals.values())if(interval.ms===1000)interval.fn();return render();},pages,fetches,couponRequests,scrolls,click,search:fakePagedFeed,timeouts,fireDeadline(){const due=[...timeouts].filter(([,timer])=>timer.delay===12000);assert.equal(due.length,1);for(const [id,timer] of due){timeouts.delete(id);timer.callback();}},get view(){return view.props;},
     async respond(index,id,patch={}){fetches[index].pending.resolve({ok:true,json:async()=>({product:observed(id,patch)})});await settle();return render();},
     unmount(){for(const slot of slots)slot?.cleanup?.();},
   };
@@ -143,4 +145,61 @@ test('rechecking an older catalog row updates its price and coupon scope without
  const prior={...item('200'),unitPriceCents:500,quantity:4,entrySource:'catalog',sellerId:'fixture-seller',listingOfferId:'fixture-offer',checkedAt:new Date(Date.now()-7200000).toISOString(),referenceIds:[listingId('200')]};
  const h=harness([prior]);startMatch(h,'line-200');assert.equal(h.view.search,'200');h.view.onAddProduct(product('200'));h.render();await h.respond(0,'200',{priceCents:650});
  assert.equal(h.view.items.length,1);assert.equal(h.view.items[0].quantity,4);assert.equal(h.view.items[0].unitPriceCents,650);assert.equal(h.view.items[0].catalogListingId,listingId('200'));assert.equal(h.memory.writes,1);h.unmount();
+});
+
+const informationalLine=(id='123')=>({...item(id),entrySource:'catalog',sellerId:'seller-'+id,variantId:'variant-'+id,listingOfferId:'offer-'+id,checkedAt:new Date(Date.now()-1000).toISOString(),referenceIds:[listingId(id)]});
+const informationalRow=(id='terms',itemId='123',patch={})=>({...row(id,itemId),catalogListingId:listingId(itemId),title:'Fixture product '+itemId,label:'Fixture offer terms',offerType:'text',value:null,additionalSavingCents:null,requirements:['Confirm the exact seller and quantity.'],productIdentity:{itemId,sellerId:'seller-'+itemId,variantId:'variant-'+itemId,offerId:'offer-'+itemId},...patch});
+const informationalPreview=(id='123')=>({...preview(id),catalogListingId:listingId(id),sellerId:'seller-'+id,variantId:'variant-'+id,listingOfferId:'offer-'+id});
+
+test('basket and preview numerical corrections permanently clear selection before the same ID returns',()=>{
+ for(const scope of ['basket','preview']){
+  const h=harness(scope==='basket'?[informationalLine()]:[]);
+  if(scope==='preview'){h.view.addonPanel.props.onPreviewItem(informationalPreview());h.render();}
+  const key=listingId('123')+':1',numeric=informationalRow('corrected','123',{offerType:'amount',value:2,additionalSavingCents:200});
+  h.pages.set(key,page([numeric]));h.render();h.view.onToggleOffer('corrected');h.render();assert.equal(h.calculation.offers.length,1);
+  h.pages.set(key,page([informationalRow('corrected')]));h.render();
+  assert.equal(h.view.informationalCoupons.length,1);assert.equal(h.view.offers.length,0);assert.deepEqual(h.view.selectedOfferIds,[]);assert.equal(h.calculation.offers.length,0);
+  h.pages.set(key,page([numeric]));h.render();assert.equal(h.view.offers.length,1);assert.deepEqual(h.view.selectedOfferIds,[],'A corrected selection must require another click');assert.equal(h.calculation.offers.length,0);h.unmount();
+ }
+});
+
+test('an informational correction preserves another explicitly selected offer',()=>{
+ const h=harness([informationalLine()]),key=listingId('123')+':1';
+ const numeric=id=>informationalRow(id,'123',{offerType:'amount',value:2,additionalSavingCents:200});
+ h.pages.set(key,page([numeric('corrected'),numeric('unchanged')]));h.render();h.view.onToggleOffer('corrected');h.render();h.view.onToggleOffer('unchanged');h.render();
+ h.pages.set(key,page([informationalRow('corrected'),numeric('unchanged')]));h.render();assert.deepEqual(h.view.selectedOfferIds,['unchanged']);assert.deepEqual(h.calculation.offers.map(offer=>offer.id),['unchanged']);h.unmount();
+});
+
+test('informational basket and preview matches reject contradictory product and listing identities',()=>{
+ const patches=[{catalogListingId:listingId('999')},{dealId:'walmart-999'},{productIdentity:{itemId:'999'}},{productIdentity:{itemId:'123',sellerId:'other'}},{productIdentity:{itemId:'123',variantId:'other'}},{productIdentity:{itemId:'123',offerId:'other'}},{source:'amazon'},{retailerId:'target'}];
+ for(const scope of ['basket','preview'])for(const patch of patches){
+  const h=harness(scope==='basket'?[informationalLine()]:[]);if(scope==='preview'){h.view.addonPanel.props.onPreviewItem(informationalPreview());h.render();}
+  h.pages.set(listingId('123')+':1',page([informationalRow('terms','123',patch)]));h.render();assert.equal(h.view.informationalCoupons.length,0,scope+JSON.stringify(patch));assert.equal(h.calculation.offers.length,0);h.unmount();
+ }
+});
+
+test('legacy item-only informational evidence keeps unknown eligibility and rejects known seller conflict',()=>{
+ for(const sellerId of [null,'other']){
+  const h=harness([{...item('123'),sellerId}]);h.pages.set('walmart-123:1',page([informationalRow('legacy','123',{catalogListingId:undefined})]));h.render();assert.equal(h.view.informationalCoupons.length,sellerId===null?1:0);assert.equal(h.calculation.offers.length,0);h.unmount();
+ }
+});
+
+test('informational matches disappear at exact saved or advertised expiry without a new response',()=>{
+ for(const field of ['validUntil','expiresAt']){
+  const h=harness([informationalLine()]),at=Date.now(),until=at+5000;
+  h.pages.set(listingId('123')+':1',page([informationalRow('expires','123',{validUntil:at+60000,expiresAt:null,[field]:field==='validUntil'?until:new Date(until).toISOString()})]));h.render();
+  h.setNow(until-1);assert.equal(h.view.informationalCoupons.length,1);h.setNow(until);assert.equal(h.view.informationalCoupons.length,0);h.unmount();
+ }
+});
+
+test('basket and preview informational errors do not hide independently valid matches',()=>{
+ const h=harness([informationalLine()]),basketKey=listingId('123')+':1',previewKey=listingId('456')+':1';
+ h.pages.set(basketKey,page([informationalRow('basket')]));h.view.addonPanel.props.onPreviewItem(informationalPreview('456'));h.render();h.pages.set(previewKey,page([informationalRow('preview','456')]));h.render();assert.equal(h.view.informationalCoupons.length,2);
+ for(const [failedKey,remaining]of [[basketKey,'preview'],[previewKey,'basket']]){h.couponErrors.clear();h.couponErrors.set(failedKey,'Synthetic unavailable');h.render();assert.deepEqual(h.view.informationalCoupons.map(offer=>offer.id),[remaining]);}
+ h.couponErrors.clear();h.view.addonPanel.props.onPreviewItem(null);h.render();assert.deepEqual(h.view.informationalCoupons.map(offer=>offer.id),['basket']);h.unmount();
+});
+
+test('complete coupon withdrawal and basket removal discard informational matches',()=>{
+ const h=harness([informationalLine()]),key=listingId('123')+':1';h.pages.set(key,page([informationalRow()]));h.render();assert.equal(h.view.informationalCoupons.length,1);
+ h.pages.set(key,page([]));h.render();assert.equal(h.view.informationalCoupons.length,0);h.pages.set(key,page([informationalRow()]));h.render();h.view.onRemoveItem('line-123');h.render();assert.equal(h.view.informationalCoupons.length,0);h.unmount();
 });
