@@ -181,5 +181,77 @@
     "name": "Starbucks Store",
     "url": "https://www.dealnews.com/s828/Starbucks-Store/?rss=1",
     "retailerUrl": "https://www.starbucks.com/"
+  },
+  {
+    "retailerId": "staples",
+    "name": "Staples",
+    "url": "https://www.dealnews.com/s274/Staples/?rss=1",
+    "retailerUrl": "https://www.staples.com/"
+  },
+  {
+    "retailerId": "officedepot",
+    "name": "Office Depot and OfficeMax",
+    "url": "https://www.dealnews.com/s424/Office-Depot-and-Office-Max/?rss=1",
+    "retailerUrl": "https://www.officedepot.com/"
+  },
+  {
+    "retailerId": "chewy",
+    "name": "Chewy",
+    "url": "https://www.dealnews.com/s41978/Chewy/?rss=1",
+    "retailerUrl": "https://www.chewy.com/"
+  },
+  {
+    "retailerId": "petco",
+    "name": "Petco",
+    "url": "https://www.dealnews.com/s474/Petco/?rss=1",
+    "retailerUrl": "https://www.petco.com/"
+  },
+  {
+    "retailerId": "petsmart",
+    "name": "PetSmart",
+    "url": "https://www.dealnews.com/s270/Pet-Smart/?rss=1",
+    "retailerUrl": "https://www.petsmart.com/"
+  },
+  {
+    "retailerId": "wayfair",
+    "name": "Wayfair",
+    "url": "https://www.dealnews.com/s38875/Wayfair/?rss=1",
+    "retailerUrl": "https://www.wayfair.com/"
+  },
+  {
+    "retailerId": "kohls",
+    "name": "Kohl's",
+    "url": "https://www.dealnews.com/s1009/Kohls/?rss=1",
+    "retailerUrl": "https://www.kohls.com/"
+  },
+  {
+    "retailerId": "macys",
+    "name": "Macy's",
+    "url": "https://www.dealnews.com/s288/Macys/?rss=1",
+    "retailerUrl": "https://www.macys.com/"
+  },
+  {
+    "retailerId": "walgreens",
+    "name": "Walgreens",
+    "url": "https://www.dealnews.com/s289/Walgreens/?rss=1",
+    "retailerUrl": "https://www.walgreens.com/"
+  },
+  {
+    "retailerId": "cvs",
+    "name": "CVS",
+    "url": "https://www.dealnews.com/s344/CVS/?rss=1",
+    "retailerUrl": "https://www.cvs.com/shop"
+  },
+  {
+    "retailerId": "dollargeneral",
+    "name": "Dollar General",
+    "url": "https://www.dealnews.com/s5843/Dollar-General/?rss=1",
+    "retailerUrl": "https://www.dollargeneral.com/"
+  },
+  {
+    "retailerId": "harborfreight",
+    "name": "Harbor Freight Tools",
+    "url": "https://www.dealnews.com/s1909/Harbor-Freight-Tools/?rss=1",
+    "retailerUrl": "https://www.harborfreight.com/"
   }
 ]
