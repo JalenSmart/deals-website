@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compile,reactHarness,fakeClock,browser,find,nodes,textOf} from './v25-ux-harness.mjs';
+import {compile as compileModule,reactHarness,fakeClock,browser,find,nodes,textOf} from './v25-ux-harness.mjs';
+const compile=(file,dependencies={},globals={})=>compileModule(file,{'./use-retailer-promotions':{useRetailerPromotions:()=>({data:{rows:[]},loading:false,error:''})},'../lib/retailer-promotions':{currentPromotion:()=>false},...dependencies},globals);
 const catalog=compile('lib/catalog.ts'),stores=compile('lib/stores.ts');
 const filterModule=compile('lib/explorer-filters.ts',{'./catalog':catalog});
 const links=compile('lib/deal-links.ts'),freshness=compile('lib/deal-freshness.ts');

@@ -120,9 +120,10 @@ export default function DealExplorer() {
   useEffect(() => {
     let savedTheme = "dark"; try { savedTheme = localStorage.getItem("pd:theme") === "light" ? "light" : "dark"; } catch {} setTheme(savedTheme); document.documentElement.dataset.theme=savedTheme;
     const clock = setInterval(() => setNow(Date.now()), 1000);
+    const visible=()=>{if(!document.hidden)setNow(Date.now());};document.addEventListener('visibilitychange',visible);
     setSelectedId(dealIdFromSearch(location.search));
     const navigate=()=>setSelectedId(dealIdFromSearch(location.search));window.addEventListener("popstate",navigate);
-    return () => { clearInterval(clock); window.removeEventListener("popstate",navigate); };
+    return () => { clearInterval(clock); document.removeEventListener('visibilitychange',visible); window.removeEventListener("popstate",navigate); };
   }, []);
   useEffect(() => {
     const onEscape = (e: KeyboardEvent) => { if (e.key === "Escape") { setSelected(null); setSourcesOpen(false); setSidebarOpen(false); } };
@@ -153,7 +154,7 @@ export default function DealExplorer() {
   useDealTools(filters=>{if(filters.query!==undefined)setQuery(filters.query);if(filters.category!==undefined)chooseCategory(filters.category);if(filters.maxPrice!==undefined)setMaxPrice(filters.maxPrice===null?"":String(filters.maxPrice));if(filters.minDiscount!==undefined)setMinDiscount(filters.minDiscount);if(filters.sourceZip!==undefined)setSourceZip(filters.sourceZip??'');if(filters.priceContext!==undefined)setPriceContext(filters.priceContext);for(const key of shoppingFilterKeys)if(filters[key]!==undefined)explorer.setFilter(key,filters[key]);},()=>projectDealToolResults(feed.read(),{enabled:urlReady}));
   return <div className="app-shell"><a className="skip-link" href="#main-content">Skip to deals</a>
     {savedOpen&&<SavedFinds saved={saved} now={now} sourceStates={new Map(catalog.sources.map(source=>[source.id,source.state]))} onClose={()=>setSavedOpen(false)} onOpen={id=>{setSavedOpen(false);setSelectedId(id);const url=new URL(location.href);url.searchParams.set("deal",id);history.replaceState(history.state,"",url);}}/>}
-    {storesOpen&&<StoreDirectory summary={catalog} onClose={()=>setStoresOpen(false)} onSelect={id=>{explorer.browseRetailer(id);setSearchNote("");window.scrollTo({top:0});}}/>}
+    {storesOpen&&<StoreDirectory summary={catalog} now={now} onClose={()=>setStoresOpen(false)} onSelect={id=>{explorer.browseRetailer(id);setSearchNote("");window.scrollTo({top:0});}}/>}
     {areaOpen&&<NearbyStores area={area} summary={catalog} onArea={setArea} onClose={()=>setAreaOpen(false)} onSourceZip={zip=>{explorer.browseSourceZip(zip);setAreaOpen(false);setSearchNote('');window.scrollTo({top:0});}} onStore={id=>{explorer.browseRetailer(id);setSearchNote('');window.scrollTo({top:0});}}/>}
     {accountOpen&&<AccountSetup current={account} onAccount={publishAccount} onActivity={cancelAccountHydration} onClose={()=>setAccountOpen(false)} onAlerts={()=>{setAccountOpen(false);setAlertsOpen(true);}}/>}
     {alertsOpen && account && <AlertSetup account={account} initialCategory={category} onClose={()=>setAlertsOpen(false)}/>}

@@ -41,3 +41,11 @@ test('old promotion response cannot replace results after changing the filter',a
  s.fetches[0].pending.resolve({ok:true,json:async()=>({rows:[],stores:[],total:0})});await s.h.settle();
  assert.equal(s.h.view.data?.stores[0]?.id,'skechers');s.h.unmount();
 });
+
+test('closing the promotion consumer aborts work and ignores a late response',async()=>{
+ const s=setup({rows:[],stores:[],total:0});assert.equal(s.fetches.length,0);
+ await s.clock.advance(200,()=>s.h.settle());assert.equal(s.fetches.length,1);
+ s.h.unmount();assert.equal(s.fetches[0].init.signal.aborted,true);
+ s.fetches[0].pending.resolve({ok:true,json:async()=>({rows:[],stores:[],total:0})});
+ for(let i=0;i<12;i++)await Promise.resolve();assert.equal(s.h.writesAfterUnmount,0);
+});

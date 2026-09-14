@@ -19,6 +19,11 @@ export default function CouponLibrary({now}:{now:number}){
   const scope=JSON.stringify([query,retailer,page]);
   const latest=useRef({scope,rows});latest.current={scope,rows};
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;request.current++;};},[]);
+  useEffect(()=>{
+    if(typeof location==='undefined')return;
+    const params=new URL(location.href).searchParams,chosen=params.get('store');
+    if(params.getAll('store').length===1&&chosen&&/^[a-z0-9-]{1,80}$/.test(chosen)){setRetailer(chosen);setPage(1);}
+  },[]);
   useEffect(()=>{request.current++;setFeedback(null);},[scope]);
   const visibleFeedback=feedback?.scope===scope&&rows.some(row=>row.id===feedback.offerId&&row.code===feedback.code&&(!row.expiresAt||Date.parse(row.expiresAt)>now))?feedback:null;
   const message=visibleFeedback?(visibleFeedback.error?'Copy unavailable. Select the visible code to copy it.':`Copied ${visibleFeedback.code}`):'';
@@ -40,7 +45,23 @@ export default function CouponLibrary({now}:{now:number}){
     <p className="wcp-support">Search official store promotions and coupon discoveries saved with our deals. Check eligible products and requirements before using a code. The cart planner currently supports Walmart.</p>
     <div className="wcp-library-filters"><label className="wcp-library-search"><Search size={18}/><input aria-label="Search coupon discoveries" value={query} onChange={event=>{setQuery(event.target.value);setPage(1);}} maxLength={120} placeholder="Search a product, store or coupon code"/></label><select aria-label="Filter coupon stores" value={retailer} onChange={event=>{setRetailer(event.target.value);setPage(1);}}><option value="all">All stores</option>{stores.map(store=><option key={store.id} value={store.id}>{store.name}</option>)}{retailer!=='all'&&!stores.some(store=>store.id===retailer)&&<option value={retailer}>{retailer}</option>}</select></div>
     <div className="wcp-official-promotions" aria-labelledby="official-promotions-title"><h3 id="official-promotions-title">Direct from the store</h3><p className="wcp-support" role="status">{official.loading?'Checking saved store promotions…':official.error?<>{official.error} <button className="wcp-text-button" onClick={official.retry}>Try store promotions again</button></>:campaigns.length?`${campaigns.length} official store promotion${campaigns.length===1?'':'s'} matching your filters`:'No current official store promotions match these filters.'}</p>
-    <div className="wcp-library-grid">{campaigns.map(row=><article className="wcp-library-card wcp-official-card" key={row.id}><div className="wcp-library-store"><Tag size={15}/>{row.retailer}<span>Official store offer</span></div><h3>{row.title}</h3><p className="wcp-library-label">{row.subtitle}</p><div className="wcp-promotion-code"><span>Code to use</span><code>{row.code}</code></div><p className="wcp-support">Check product, order and account restrictions. Eligibility and stacking are confirmed at the store.</p><details><summary>Full terms & dates</summary>{row.terms.map((term,index)=><p key={index}>{term}</p>)}<p>{row.datePrecision==="date-only"?<>Advertised dates: {row.validFromDate} through {row.validThroughDate}. The store did not specify an end time or time zone.</>:row.datePrecision==="second"?<>Advertised window: {formatOffsetPromotionTime(row.startsAt)} through {formatOffsetPromotionTime(row.expiresAt)}.</>:<>Advertised deadline: {new Date(row.expiresAt).toLocaleString("en-US",{timeZone:row.sourceTimezone,dateStyle:"long",timeStyle:"short"})} Central Time. Start date not supplied.</>}</p><p>Observed {new Date(row.observedAt).toLocaleString()}. Checkout has not been verified.</p><a href={row.detailsUrl} target="_blank" rel="noopener noreferrer">Read the store’s terms <ArrowUpRight size={16}/></a></details><a href={row.shopUrl} target="_blank" rel="noopener noreferrer">Open store offer <span className="sr-only">(opens in a new tab)</span><ArrowUpRight size={16}/></a></article>)}</div></div>
+    <div className="wcp-library-grid">{campaigns.map(row=>{
+      const clip=row.redemption==='retailer-clip';
+      return <article className="wcp-library-card wcp-official-card" key={row.id}>
+        <div className="wcp-library-store"><Tag size={15}/>{row.retailer}<span>Official store offer</span></div>
+        <h3>{row.title}</h3><p className="wcp-library-label">{row.subtitle}</p>
+        <div className="wcp-promotion-code"><span>{clip?'Published code':'Code to use'}</span><code>{row.code}</code></div>
+        <p className="wcp-support">{clip?'Clip the offer at Staples before shopping. Manual code entry has not been verified.':'Check product, order and account restrictions. Eligibility and stacking are confirmed at the store.'}</p>
+        <details><summary>{clip?'Offer details & dates':'Full terms & dates'}</summary>
+          {row.terms.map((term,index)=><p key={index}>{term}</p>)}
+          {row.termsAvailability==='not-supplied'&&<p>The published offer includes the requirements above. Additional exclusions and full terms were not supplied; confirm eligibility at Staples.</p>}
+          <p>{row.datePrecision==='date-only'?<>{row.validFromDate?<>Advertised dates: {row.validFromDate} through {row.validThroughDate}.</>:<>Advertised through: {row.validThroughDate}. Start date not supplied.</>} The store did not specify an end time or time zone.</>:row.datePrecision==='second'?<>Advertised window: {formatOffsetPromotionTime(row.startsAt)} through {formatOffsetPromotionTime(row.expiresAt)}.</>:<>Advertised deadline: {new Date(row.expiresAt).toLocaleString('en-US',{timeZone:row.sourceTimezone,dateStyle:'long',timeStyle:'short'})} Central Time. Start date not supplied.</>}</p>
+          <p>Observed {new Date(row.observedAt).toLocaleString()}. Checkout has not been verified.</p>
+          <a href={clip?row.shopUrl:row.detailsUrl} target="_blank" rel="noopener noreferrer">{clip?'Browse the offer’s products':'Read the store’s terms'} <ArrowUpRight size={16}/></a>
+        </details>
+        <a href={clip?row.sourceUrl:row.shopUrl} target="_blank" rel="noopener noreferrer">{clip?'Clip at Staples':'Open store offer'} <span className="sr-only">(opens in a new tab)</span><ArrowUpRight size={16}/></a>
+      </article>;
+    })}</div></div>
     <h3 className="wcp-discoveries-title">Offers found with individual products</h3>
     <div role="status" className="wcp-support">{feed.loading?'Finding coupon discoveries…':feed.error?<>{feed.error} <button className="wcp-text-button" onClick={feed.retry}>Try again</button></>:`${feed.data?.total||0} product-specific discoveries`}</div>
     {!feed.loading&&!feed.error&&!rows.length&&<div className="wcp-empty-offers"><Tag size={25}/><div><h3>No current coupon discoveries match.</h3><p>Try another search or check back as saved offers update.</p></div></div>}
