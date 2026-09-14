@@ -33,7 +33,7 @@ test('long valid product links do not hit the item-name limit and numeric names 
  const result=parseShoppingList('https://www.walmart.com/ip/123?tracking='+'a'.repeat(700)+'\n1984',{delimiter:'lines'});assert.equal(result.ok,true);assert.equal(result.rows[0].itemId,'123');assert.equal(result.rows[0].title,'Walmart item 123');assert.equal(result.rows[1].title,'1984');assert.equal(result.rows[1].itemId,null);
 });
 
-test('numeric list names resolve saved titles and their scoped coupons without becoming item IDs',async()=>{
+test('numeric and plural list names resolve saved titles and only the selected listing coupon',async()=>{
  const actual=file=>import(pathToFileURL(path.join(site,'lib',file)));
  const [{productFilters,presentProduct},{buildProductWrite,buildProductPage,finishProductPage},{createProductObservation,observationFingerprint},{normalize:normalizeDeal},{projectCouponCandidates},{cartOfferFromCandidate},{scopedCouponMatch}]=await Promise.all([
   actual('product-api.ts'),actual('product-sql.ts'),actual('product-domain.ts'),actual('retailer-core.ts'),actual('coupon-catalog.ts'),actual('cart-offers.ts'),actual('product-selection.ts')
@@ -50,17 +50,20 @@ test('numeric list names resolve saved titles and their scoped coupons without b
    db.prepare(statement.sql).run(...statement.params);return observation;
   }
   const book=await add('123456789','1984 by George Orwell Paperback');
+  const banana=await add('234567891','Fresh Banana, Each');
   await add('1984','Unrelated storage bin');
   const find=q=>{const query=productFilters(new URLSearchParams({q})).query,statement=buildProductPage(query,observedAt);return finishProductPage(db.prepare(statement.sql).all(...statement.params),query).observations;};
-  for(const title of ['1984','１９８４']){
+  for(const [title,expected] of [['1984',book],['１９８４',book],['Bananas',banana]]){
    const imported=prepareShoppingListAppend(title,cart([]),{delimiter:'lines'});assert(imported.ok);
    assert.equal(imported.cart.items[0].itemId,null);
+   assert.equal(imported.cart.items[0].unitPriceCents,null);
    const target=createCartMatchTarget(imported.cart.items[0]),rows=find(target.query);
-   assert.deepEqual(rows.map(row=>row.listingKey),[book.listingKey]);
+   assert.deepEqual(rows.map(row=>row.listingKey),[expected.listingKey]);
    const detail=presentProduct(rows[0],observedAt),matched=replaceCartProductMatch(imported.cart,target,detail,detail,observedAt);
-   assert.equal(matched.items[0].itemId,'123456789');assert.equal(matched.items[0].unitPriceCents,1200);
-   const coupon=projectCouponCandidates([book.product],{now:observedAt})[0];assert(coupon);
-   const offer=cartOfferFromCandidate({...coupon,catalogListingId:book.listingKey},observedAt);assert(offer);
+   assert.equal(matched.items[0].itemId,expected.identity.productIdentity.itemId);assert.equal(matched.items[0].unitPriceCents,1200);
+   const coupon=projectCouponCandidates([expected.product],{now:observedAt})[0];assert(coupon);
+   const offer=cartOfferFromCandidate({...coupon,catalogListingId:expected.listingKey},observedAt);assert(offer);
+   assert.equal(offer.verified,false);
    const scope={itemId:offer.scope.itemIds[0],sellerId:offer.sellerId,listingOfferId:offer.listingOfferId,catalogListingId:offer.catalogListingId};
    assert.equal(scopedCouponMatch({...matched.items[0],catalogListingId:matched.items[0].referenceIds[0]},scope),'match');
    assert.notEqual(scopedCouponMatch({...matched.items[0],itemId:'1984',catalogListingId:matched.items[0].referenceIds[0]},scope),'match');

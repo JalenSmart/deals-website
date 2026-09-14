@@ -46,6 +46,39 @@ test('expired candidates can return empty bounded window with a progressing cont
 test('retailer/category intersections never leak foreign rows from bounded FTS windows',()=>{const d=db();const a=fixture(1),b=fixture(2);b.product.category='electronics';save(d,[a,b]);assert.equal(page(d,{query:'coffee',category:'home',retailer:'walmart'}).observations[0].listingKey,a.listingKey);assert.equal(page(d,{query:'coffee',retailer:'target'}).observations.length,0);d.close();});
 test('cursor is bound to exact query and enforces safe integer high-water bounds',()=>{const d=db();save(d,Array.from({length:30},(_,i)=>fixture(i+1)));const c=page(d).nextCursor;for(const patch of [{before:0},{before:NaN},{ceiling:1},{version:2}])assert.throws(()=>buildProductPage({},now,{...c,...patch}));assert.throws(()=>buildProductPage({query:'coffee'},now,c));d.close();});
 test('literal token prefix query escapes FTS operator syntax and rejects empty/large input',()=>{assert.equal(productFtsQuery('coffee OR maker'),'"coffee"* AND "OR"* AND "maker"*');assert.equal(productFtsQuery('"coffee" -maker*'),'"coffee"* AND "maker"*');for(const q of ['***','a b c d e f g','x'.repeat(41)])assert.throws(()=>productFtsQuery(q));assert.throws(()=>normalizeProductQuery({query:'x'.repeat(161)}));assert.throws(()=>normalizeProductQuery({query:'\ud800'}));assert.throws(()=>normalizeProductQuery({itemId:'1'}));assert.throws(()=>normalizeProductQuery({itemId:'1',retailer:'walmart',query:'coffee'}));});
+
+test('common plural shopping words find singular saved titles without broad stem prefixes',()=>{
+ const d=db();
+ const examples=[['Bananas','Fresh Banana, Each','Bananaland toy'],['Diapers','Baby Diaper Size 4','Diapering table'],['Batteries','AA Battery 8 Pack','Batteryless light'],['Cookies','Chocolate Cookie','Cookyland game'],['Tomatoes','Roma Tomato','Tomatometer toy'],['Shoes','Running Shoe','Shorts'],['Dresses','Summer Dress','Dressing table'],['Glasses','Drinking Glass','Glassy ornament'],['Knives','Kitchen Knife','Knifemaking book'],['Leaves','Bay Leaf','Leafy salad']];
+ let id=1;
+ for(const [query,title,unrelated] of examples){
+  const a=fixture(id++),b=fixture(id++);a.product.title=title;b.product.title=unrelated;save(d,[a,b]);
+  assert.deepEqual(page(d,{query,retailer:'walmart'}).observations.map(o=>o.product.title),[title],query);
+ }
+ const multi=fixture(id++);multi.product.title='Organic Fresh Banana Each';save(d,multi);
+ assert.deepEqual(page(d,{query:'organic bananas'}).observations.map(o=>o.product.title),[multi.product.title]);
+ assert.equal(page(d,{query:'organic batteries'}).observations.length,0);
+ const branded=fixture(id++),foreign=fixture(id++);branded.product.title='Vans Classic Shoe';foreign.product.title='Van Heusen Oxford Shoe';save(d,[branded,foreign]);
+ assert.deepEqual(page(d,{query:'Vans shoes'}).observations.map(o=>o.product.title),[branded.product.title]);
+ for(const query of ['Adidas','ASUS','Citrus','Glass','1984','AX3000S','café','バナナ']){
+  const a=fixture(id++);a.product.title=query;save(d,a);
+  assert(page(d,{query}).observations.some(o=>o.listingKey===a.listingKey),query);
+ }
+ for(const query of ['Vans','Adidas','Pampers','Huggies','Always','Crocs','Skechers','ASUS','1984','AX3000S'])assert.equal(productFtsQuery(query),'"'+query+'"*');
+ d.close();
+});
+
+test('plural candidate pagination has no duplicates and retains query and freshness boundaries',()=>{
+ const d=db(),q={query:'bananas',retailer:'walmart'};
+ const rows=Array.from({length:31},(_,i)=>{const a=fixture(i+1);a.product.title=i%2?'Fresh Banana Each':'Fresh Bananas Bunch';return a;});save(d,rows);
+ let cursor=null;const ids=[];
+ do{const p=page(d,q,cursor,now,6);ids.push(...p.observations.map(o=>o.listingKey));cursor=p.nextCursor;if(cursor)assert.throws(()=>buildProductPage({...q,query:'banana'},now,cursor));}while(cursor);
+ assert.equal(ids.length,31);assert.equal(new Set(ids).size,31);
+ assert.equal(page(d,q,null,now+3600000).observations.length,0);
+ assert.equal(page(d,{...q,retailer:'target'}).observations.length,0);
+ assert.throws(()=>buildProductPage(q,now,{version:1,key:JSON.stringify([1,'bananas','walmart',null,null]),before:30,ceiling:31}));
+ d.close();
+});
 test('caps batches, payloads, timestamps and public page sizes before D1 work',()=>{assert.throws(()=>buildProductWrite([],now));assert.throws(()=>buildProductWrite(Array.from({length:201},()=>payload(fixture())),now));for(const o of [fixture(1,{expiresAt:now}),fixture(1,{expiresAt:now+3600001}),fixture(1,{observedAt:iso(now+1)}),fixture(1,{listingKey:'\ud800'})])assert.throws(()=>buildProductWrite([payload(o)],now));assert.throws(()=>finishProductPage([],{},null,25));assert.throws(()=>finishProductPage([],{},null,0));});
 test('DB time rejects a delayed expired payload even if the builder validated it earlier',()=>{const d=db(),o=fixture(1,{observedAt:iso(now-7200000),ingestedAt:iso(now-7199000),expiresAt:now-3600000});const statement=buildProductWrite([payload(o)],now-7198000);run(d,statement);assert.equal(d.prepare('SELECT count(*) n FROM price_products').get().n,0);d.close();});
 test('cleanup retains short-expiry watermark until all replays are too old',()=>{const d=db(),o=fixture(1,{expiresAt:now+60000});save(d,o);run(d,buildProductCleanup(now+60001));assert(stored(d,o.listingKey));save(d,{...o,expiresAt:now+100000});assert.equal(stored(d,o.listingKey).expires_at,now+60000);run(d,buildProductCleanup(now+3600001));assert.equal(stored(d,o.listingKey),undefined);d.close();});
@@ -63,5 +96,8 @@ test('actual local workerd D1 supports FTS triggers, source-time guards and batc
  assert.equal((await d.prepare('SELECT count(*) n FROM price_products').first()).n,1);
  await apply({...fixture(1),product:{...fixture(1).product,price:1}}).run();assert.equal(finishProductPage((await d.prepare(q.sql).bind(...q.params).all()).results,{query:'coff'}).observations.length,0);
  const stale=fixture(3,{observedAt:iso(now-7200000),ingestedAt:iso(now-7199000),expiresAt:now-3600000});const s=buildProductWrite([payload(stale)],now-7198000);await d.prepare(s.sql).bind(...s.params).run();assert.equal((await d.prepare('SELECT count(*) n FROM price_products').first()).n,1);
+ const banana=fixture(4);banana.product.title='Organic Fresh Banana Each';await apply(banana).run();
+ const plural={query:'organic bananas',retailer:'walmart'},p=buildProductPage(plural,now);
+ assert.equal(finishProductPage((await d.prepare(p.sql).bind(...p.params).all()).results,plural).observations[0].listingKey,banana.listingKey);
  }finally{await mf.dispose();}
 });

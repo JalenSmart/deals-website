@@ -1,4 +1,5 @@
 import type {ProductObservation} from './product-domain';
+import {shoppingSingular} from './product-search-terms';
 export interface SqlStatement {sql:string;params:(string|number|null)[]}
 export const PRODUCT_SCAN_LIMIT=200;
 export const PRODUCT_PAGE_SIZE=12;
@@ -78,10 +79,14 @@ export function normalizeProductQuery(input:ProductQuery):Required<ProductQuery>
 export function productFtsQuery(query:string):string {
   const tokens=query.match(/[\p{L}\p{N}]+/gu)??[];
   if(tokens.length<1||tokens.length>6||tokens.some(t=>t.length>40))throw new Error('Use one to six search words');
-  return tokens.map(t=>'"'+t+'"*').join(' AND ');
+  return tokens.map(token=>{
+    const literal='"'+token+'"*',singular=shoppingSingular(token);
+    // An exact singular alternative cannot expand Banana into Bananaland.
+    return singular?'('+literal+' OR "'+singular+'")':literal;
+  }).join(' AND ');
 }
 export function productQueryKey(input:ProductQuery):string {
-  const q=normalizeProductQuery(input);return JSON.stringify([1,q.query,q.retailer,q.category,q.itemId]);
+  const q=normalizeProductQuery(input);return JSON.stringify([2,q.query,q.retailer,q.category,q.itemId]);
 }
 /** Snapshot ceiling and candidates are read by the same statement. Updates are live, not historical snapshots. */
 export function buildProductPage(input:ProductQuery,now:number,cursor:ProductCursor|null=null):SqlStatement {

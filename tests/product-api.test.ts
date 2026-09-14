@@ -21,6 +21,12 @@ test('signed pagination preserves insertion ceiling and query scope',async()=>{
   const encoded=await encodeProductCursor(cursor,12,now+PRODUCT_CURSOR_MS,secret);
   assert.deepEqual(await decodeProductCursor(encoded,query,12,secret,now),{cursor,expiresAt:now+PRODUCT_CURSOR_MS});
 });
+
+test('signed cursors created before plural search require a fresh first page',async()=>{
+  const legacy={...cursor,key:JSON.stringify([1,query.query,query.retailer,null,null])};
+  const encoded=await encodeProductCursor(legacy,12,now+PRODUCT_CURSOR_MS,secret);
+  await assert.rejects(()=>decodeProductCursor(encoded,query,12,secret,now),ProductCursorError);
+});
 test('tampered, expired, wrong-size and wrong-query product cursors require reset',async()=>{
   const encoded=await encodeProductCursor(cursor,12,now+1000,secret);
   for(const [value,q,limit,time] of [[encoded+'0',query,12,now],[encoded,{query:'shoes',retailer:'walmart'},12,now],[encoded,query,24,now],[encoded,query,12,now+1000]] as const)await assert.rejects(()=>decodeProductCursor(value,q,limit,secret,time),ProductCursorError);
