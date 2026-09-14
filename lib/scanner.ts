@@ -89,8 +89,12 @@ export async function scan(lane:ScanLane="all") {
   const scheduled=results.filter(s=>providers.some(p=>p.id===s.id&&p.configured&&!p.external));
   return {sources:results.map(({scopeIds,cursor,...s})=>s),nextCheck:Math.max(Date.now(),Math.min(remainingNext,Date.now()+30000,...scheduled.map(s=>s.nextCheck)))};
 }
-export async function catalog():Promise<Catalog> {
-  const [storedDeals,sources,heartbeat,publisherFeeds]=await Promise.all([readDeals(),readSourceSummaries(),getRecord<{at:string}>("scanner:heartbeat"),readPublisherExpiries()]);
+export async function catalog(signal?:AbortSignal):Promise<Catalog> {
+  signal?.throwIfAborted();
+  const reads=await Promise.allSettled([readDeals(),readSourceSummaries(),getRecord<{at:string}>("scanner:heartbeat"),readPublisherExpiries()] as const);
+  // Keep ownership of every started read even when one sibling fails first.
+  signal?.throwIfAborted();
+  const [storedDeals,sources,heartbeat,publisherFeeds]=reads.map(result=>{if(result.status==='rejected')throw result.reason;return result.value;}) as [Awaited<ReturnType<typeof readDeals>>,Awaited<ReturnType<typeof readSourceSummaries>>,{at:string}|null,Awaited<ReturnType<typeof readPublisherExpiries>>];
   const settings=config(),imagesAllowed=new Set((settings.IMAGE_SOURCE_PERMISSIONS||"").split(",").map(s=>s.trim()));
   const deals=storedDeals.map(d=>publicImages(d,imagesAllowed));
   const now=Date.now(),dealCounts=new Map<string,number>(),sourceById=new Map<string,typeof sources[number]>(),reportCounts=new Map<string,number>();

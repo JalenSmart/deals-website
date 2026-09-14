@@ -4,6 +4,21 @@ import { randomBytes } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { encodeSnapshot, decodeSnapshot, MAX_ENCODED_BYTES, MAX_RAW_BYTES, SnapshotCodecError } from '../lib/feed-codec';
 
+test('aborted codec work stops before serialization and preserves the cancellation reason',async()=>{
+  const controller=new AbortController(),reason=new Error('Canceled codec');controller.abort(reason);
+  await assert.rejects(encodeSnapshot({toJSON(){assert.fail('serialized after abort');}},'parts',controller.signal),error=>error===reason);
+  await assert.rejects(decodeSnapshot({},'parts',controller.signal),error=>error===reason);
+});
+test('cancellation during actual compression and decompression rejects without a partial snapshot',async()=>{
+  const value={data:'A fairly large catalog row '.repeat(50000)};
+  const encoded=await encodeSnapshot(value,'parts');
+  for(const operation of ['encode','decode']){
+    const controller=new AbortController(),reason=new Error('Canceled stream');
+    const pending=operation==='encode'?encodeSnapshot(value,'parts',controller.signal):decodeSnapshot(encoded,'parts',controller.signal);controller.abort(reason);
+    await assert.rejects(pending,error=>error===reason);
+  }
+});
+
 function record(bytes: Uint8Array, rawBytes: number) {
   return { encoding: 'gzip-base64', data: Buffer.from(bytes).toString('base64'), rawBytes };
 }

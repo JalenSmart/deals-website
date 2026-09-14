@@ -1,3 +1,4 @@
+import {runFeedModule} from './feed-module-harness.mjs';
 import * as feedObject from '../lib/feed-object.ts';
 import {feedTiming} from './feed-timing-harness.mjs';
 import * as shoppingFacets from '../lib/shopping-facets.ts';
@@ -13,10 +14,10 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const require=createRequire(root+'/package.json'),ts=require('typescript');
 const compile=path=>ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
 const code=compile(new URL('../lib/feed.ts',import.meta.url));
-const searchExports={};vm.runInNewContext(compile(root+'/lib/product-search.ts'),{exports:searchExports,URL});
-const freshnessExports={};vm.runInNewContext(compile(root+'/lib/source-freshness.ts'),{exports:freshnessExports,Date,TypeError});
-const couponExports={};vm.runInNewContext(compile(root+'/lib/coupons.ts'),{exports:couponExports,Date});
-const engineExports={};vm.runInNewContext(compile(root+'/lib/feed-query.ts'),{exports:engineExports,require:key=>{if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='./shopping-facets')return shoppingFacets;if(key==='./shopping-filters')return shoppingFilters;if(key==='./coupons')return couponExports;if(key==='./product-search')return searchExports;if(key==='./source-freshness')return freshnessExports;throw Error('Unexpected import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
+const searchExports={};runFeedModule(compile(root+'/lib/product-search.ts'),{exports:searchExports,URL});
+const freshnessExports={};runFeedModule(compile(root+'/lib/source-freshness.ts'),{exports:freshnessExports,Date,TypeError});
+const couponExports={};runFeedModule(compile(root+'/lib/coupons.ts'),{exports:couponExports,Date});
+const engineExports={};runFeedModule(compile(root+'/lib/feed-query.ts'),{exports:engineExports,require:key=>{if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='./shopping-facets')return shoppingFacets;if(key==='./shopping-filters')return shoppingFilters;if(key==='./coupons')return couponExports;if(key==='./product-search')return searchExports;if(key==='./source-freshness')return freshnessExports;throw Error('Unexpected import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
 const start=Date.parse('2026-09-13T07:00:00Z'),at=n=>new Date(start+n).toISOString();
 function harness(){
  let now=start,rev='rev-a',builds=0;const records=new Map(),locks=new Map();
@@ -30,7 +31,7 @@ function harness(){
   './stores':{retailerDirectory:[],nearbyBrands:[]},'./catalog':{categoryIds:['electronics']},'./feed-query':engineExports,
   './coupons':{bestCouponPlan:(d,time)=>d.id==='coupon'&&time<start+11000?{price:5,savings:5,requirements:[],promotions:[]}:null},
   './feed-codec':{encodeSnapshot:async value=>value,decodeSnapshot:async value=>value},
- };vm.runInNewContext(code,{exports,require:key=>key==='./feed-object'?feedObject:key==='./feed-timing'?feedTiming:key==='cloudflare:workers'?{waitUntil:()=>{}}:dependencies[key],AbortController,Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout,clearTimeout});return exports;}
+ };runFeedModule(code,{exports,require:key=>key==='./feed-object'?feedObject:key==='./feed-timing'?feedTiming:key==='cloudflare:workers'?{waitUntil:()=>{}}:dependencies[key],AbortController,Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout,clearTimeout});return exports;}
  return {instance,get builds(){return builds;},advance:ms=>now+=ms,contend:()=>locks.set('feed-v7:build:'+rev+':'+Math.floor(now/10000),'foreign'),rev:value=>rev=value};
 }
 const query=s=>new URLSearchParams(s);

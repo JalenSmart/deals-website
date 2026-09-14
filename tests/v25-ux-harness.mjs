@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import {runFeedModule} from './feed-module-harness.mjs';
 import {createRequire} from 'node:module';
 export const site=process.env.PRICE_DEALS_SITE||process.cwd();
 const require=createRequire(path.join(site,'package.json')),ts=require('typescript');
@@ -12,7 +13,9 @@ export function compile(relative,dependencies={},globals={}){
   const source=fs.readFileSync(path.join(site,relative),'utf8');
   const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   const exports={};
-  vm.runInNewContext(code,{exports,require:key=>{
+  const normalized=relative.replaceAll('\\','/');
+  const execute=normalized==='lib/feed.ts'||normalized==='app/api/feed/route.ts'?runFeedModule:vm.runInNewContext;
+  execute(code,{exports,require:key=>{
     if(key==='react/jsx-runtime')return jsxRuntime;
     if(Object.hasOwn(dependencies,key))return dependencies[key];
     if(Object.hasOwn(sharedModules,key))return sharedModules[key];

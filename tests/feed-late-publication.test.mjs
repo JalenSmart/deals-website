@@ -1,3 +1,4 @@
+import {runFeedModule} from './feed-module-harness.mjs';
 import * as feedObject from '../lib/feed-object.ts';
 import {feedTiming} from './feed-timing-harness.mjs';
 import * as shoppingFacets from '../lib/shopping-facets.ts';
@@ -15,10 +16,10 @@ const require=createRequire(site+'/package.json'),ts=require('typescript');
 const compile=path=>ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
 const code=compile(process.env.FEED_MODULE||site+'/lib/feed.ts');
 const engine={},coupons={},search={};
-vm.runInNewContext(compile(site+'/lib/product-search.ts'),{exports:search,URL});
-const freshness={};vm.runInNewContext(compile(site+'/lib/source-freshness.ts'),{exports:freshness,Date,TypeError});
-vm.runInNewContext(compile(site+'/lib/feed-query.ts'),{exports:engine,require:key=>{if(key==='./feed-object')return feedObject;if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='./shopping-facets')return shoppingFacets;if(key==='./shopping-filters')return shoppingFilters;if(key==='cloudflare:workers')return {waitUntil:()=>{}};if(key==='./coupons')return coupons;if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
-vm.runInNewContext(compile(site+'/lib/coupons.ts'),{exports:coupons,Date});
+runFeedModule(compile(site+'/lib/product-search.ts'),{exports:search,URL});
+const freshness={};runFeedModule(compile(site+'/lib/source-freshness.ts'),{exports:freshness,Date,TypeError});
+runFeedModule(compile(site+'/lib/feed-query.ts'),{exports:engine,require:key=>{if(key==='./feed-object')return feedObject;if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='./shopping-facets')return shoppingFacets;if(key==='./shopping-filters')return shoppingFilters;if(key==='cloudflare:workers')return {waitUntil:()=>{}};if(key==='./coupons')return coupons;if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
+runFeedModule(compile(site+'/lib/coupons.ts'),{exports:coupons,Date});
 const start=Date.parse('2026-09-13T12:00:00Z');
 const gate=()=>{let resolve;return {promise:new Promise(done=>resolve=done),resolve:value=>resolve(value)};};
 const query=value=>new URLSearchParams(value);
@@ -38,7 +39,7 @@ function harness(){
   './storage':storage,'./security':{digest:async value=>createHash('sha256').update(value).digest('hex')},'./stores':{retailerDirectory:[],nearbyBrands:[]},'./catalog':{categoryIds:['electronics']},'./coupons':coupons,
   './feed-query':{...engine,createFeedEngine:dependencies=>{const actual=engine.createFeedEngine(dependencies);return {...actual,prepareCatalog:(...args)=>{prepares++;return actual.prepareCatalog(...args);}};}},
   './feed-codec':{encodeSnapshot:async value=>{encodes++;await hooks.encode?.();return value;},decodeSnapshot:async value=>{decodes++;await hooks.decode?.();return value;}},
- };vm.runInNewContext(code,{exports,require:key=>{if(key==='./feed-object')return feedObject;if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},AbortController,Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,
+ };runFeedModule(code,{exports,require:key=>{if(key==='./feed-object')return feedObject;if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},AbortController,Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,
   setTimeout:(fn,ms)=>{const timer=setTimeout(()=>{activeTimers.delete(timer);fn();},ms);activeTimers.add(timer);return timer;},clearTimeout:timer=>{assert.notEqual(timer,undefined);activeTimers.delete(timer);clearTimeout(timer);}});return exports;}
  return {instance,records,locks,events,hooks,rows,activeTimers,advance:ms=>now+=ms,setRevision:value=>rev=value,get builds(){return builds;},get decodes(){return decodes;},get prepares(){return prepares;},get encodes(){return encodes;},lock:()=>`feed-v7:build:${rev}:${Math.floor(now/10000)}`};
 }

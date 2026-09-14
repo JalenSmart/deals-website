@@ -4,13 +4,13 @@ const stages = ['validate','revision','load','cursor_read','query_hash','rank','
   'pointer_read','snapshot_read','snapshot_decode','claim','shared_wait','catalog','prepare','encode',
   'snapshot_write','pointer_write','release'] as const;
 const paths = ['memo','join','new_flight','cursor','shared_pointer','shared_wait','fallback','owner','capacity'] as const;
-const failures = ['busy','local_capacity','shared_wait_exhausted','owner_expired','unavailable',
+const failures = ['busy','local_capacity','shared_wait_exhausted','owner_expired','unavailable','operation_timeout','revision_timeout','request_timeout',
   'raw_too_large','encoded_too_large','invalid_gzip','size_mismatch'] as const;
 export type FeedStage = typeof stages[number];
 export type FeedPath = typeof paths[number];
 export type FeedFailure = typeof failures[number];
 type Scope = 'request'|'prepare';
-type Status = 200|304|400|409|503|'ok'|'error';
+type Status = 200|304|400|409|499|503|'ok'|'error';
 type Event = 'feed_stage_timing'|'feed_prepare_timing'|'feed_request_failed';
 type SnapshotStorage='d1-inline'|'d1-parts'|'r2-object';
 type Fields = {v:1;scope:Scope;status:Status;totalMs:number;stageMs:Partial<Record<FeedStage,number>>;
@@ -35,6 +35,7 @@ export function createFeedTiming(scope:Scope,options:Options={}):FeedTiming {
   });
   const start=now(),draw=sample();
   const stageMs:Fields['stageMs']={},stageCalls:Fields['stageCalls']={};
+  const active=new Map<object,{stage:FeedStage;began:number}>();
   let done=false,path:FeedPath|undefined,failedStage:FeedStage|undefined,code:FeedFailure|undefined,busyReason:Fields['busyReason'];
   let storage:SnapshotStorage|undefined,encodedBytes:number|undefined,rawBytes:number|undefined;
   function record(stage:FeedStage,began:number,failed:boolean){
@@ -51,8 +52,8 @@ export function createFeedTiming(scope:Scope,options:Options={}):FeedTiming {
       try{const value=run();failed=false;return value;}finally{record(stage,began,failed);}
     },
     async async<T>(stage:FeedStage,run:()=>Promise<T>):Promise<T> {
-      const began=now();let failed=true;
-      try{const value=await run();failed=false;return value;}finally{record(stage,began,failed);}
+      const began=now(),token={};let failed=true;active.set(token,{stage,began});
+      try{const value=await run();failed=false;return value;}finally{active.delete(token);record(stage,began,failed);}
     },
     path(value){if(!done&&paths.includes(value))path=value;},
     storage(value,encoded,raw){
@@ -65,7 +66,9 @@ export function createFeedTiming(scope:Scope,options:Options={}):FeedTiming {
       else {code=value;busyReason=undefined;}
     },
     finish(status){
-      if(done)return;done=true;
+      if(done)return;
+      for(const {stage,began} of [...active.values()].reverse())record(stage,began,status===503||status==='error');
+      active.clear();done=true;
       const elapsed=now()-start;
       const failed=status===503||status==='error';
       // Retain all failures, 1% of ordinary finishes, and 10% at >=2 seconds.

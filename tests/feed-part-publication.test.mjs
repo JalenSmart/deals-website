@@ -1,3 +1,4 @@
+import {runFeedModule} from './feed-module-harness.mjs';
 import * as feedObject from '../lib/feed-object.ts';
 import {feedTiming} from './feed-timing-harness.mjs';
 import test from 'node:test';
@@ -28,7 +29,7 @@ function harness(partCount=3){
   './feed-codec':{encodeSnapshot:async()=>({encoding:'gzip-base64',data:'x'.repeat(partCount*900000-100),rawBytes:1000}),decodeSnapshot:async()=>prepared},
   './feed-query':{cursorSnapshotId:()=>'',createFeedEngine:()=>({queryFromParams:()=>({query:{},limit:24,cursor:null}),prepareCatalog:()=>prepared,createQuerySnapshot:()=>({}),page:()=>({ok:true})})},
  };
- vm.runInNewContext(code,{exports,require:key=>{if(key==='./feed-object')return feedObject;if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;assert.ok(Object.hasOwn(stubs,key),key);return stubs[key];},AbortController,Date:Clock,URLSearchParams,crypto:webcrypto,setTimeout,clearTimeout,Error,TypeError});
+ runFeedModule(code,{exports,require:key=>{if(key==='./feed-object')return feedObject;if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;assert.ok(Object.hasOwn(stubs,key),key);return stubs[key];},AbortController,Date:Clock,URLSearchParams,crypto:webcrypto,setTimeout,clearTimeout,Error,TypeError});
  return{events,pending,records,get active(){return active;},get peak(){return peak;},get releases(){return releases;},get locked(){return locked;},advance:ms=>now+=ms,feed:()=>exports.feed(new URLSearchParams())};
 }
 test('all three real-size chunks start together; manifest and pointer wait for every chunk',async()=>{

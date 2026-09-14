@@ -1,3 +1,4 @@
+import {runFeedModule} from './feed-module-harness.mjs';
 import {feedTiming} from './feed-timing-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -146,7 +147,7 @@ async function mockedRoute(input=base){
     const source=await readFile(site+'/'+path,'utf8');
     const code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
     const exported={};
-    vm.runInNewContext(code,{exports:exported,require:key=>{if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(key in imports,'unexpected import '+key);return imports[key];},crypto:webcrypto,Date:FixedDate,Map,Set,URL,URLSearchParams,Request,Response,TypeError,Error,Promise,Number,Object,Array,JSON,Math,setTimeout,clearTimeout,btoa,atob});
+    runFeedModule(code,{exports:exported,require:key=>{if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(key in imports,'unexpected import '+key);return imports[key];},crypto:webcrypto,Date:FixedDate,Map,Set,URL,URLSearchParams,Request,Response,TypeError,Error,Promise,Number,Object,Array,JSON,Math,setTimeout,clearTimeout,btoa,atob});
     return exported;
   };
   const actualFeed=await evaluate('lib/feed.ts',{
@@ -189,7 +190,7 @@ async function explorerHarness(start){
   const slots=[],effects=[],listeners=new Map(),writes=[],stateChanges=[];let at=0;
   const location={href:start,get search(){return new URL(this.href).search;}};
   const react={useState(initial){const slot=at++;if(!Object.hasOwn(slots,slot))slots[slot]=initial;return [slots[slot],value=>{slots[slot]=typeof value==='function'?value(slots[slot]):value;stateChanges.push(slots[slot]);}];},useEffect(effect,deps){const slot=at++,prior=slots[slot];if(!prior||deps.some((value,i)=>value!==prior.deps[i]))effects.push(()=>{prior?.cleanup?.();slots[slot]={deps:[...deps],cleanup:effect()};});}};
-  const exported={};vm.runInNewContext(code,{exports:exported,require:key=>key==='react'?react:filters,location,URL,history:{state:{framework:'retained'},replaceState(state,_title,url){writes.push({state,url:String(url)});location.href=String(url);}},window:{addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener:(name,fn)=>{if(listeners.get(name)===fn)listeners.delete(name);}}});
+  const exported={};runFeedModule(code,{exports:exported,require:key=>key==='react'?react:filters,location,URL,history:{state:{framework:'retained'},replaceState(state,_title,url){writes.push({state,url:String(url)});location.href=String(url);}},window:{addEventListener:(name,fn)=>listeners.set(name,fn),removeEventListener:(name,fn)=>{if(listeners.get(name)===fn)listeners.delete(name);}}});
   return {render(){at=0;const view=exported.useExplorerFilters();while(effects.length)effects.shift()();return view;},stateChanges,writes,location,navigate(url){location.href=url;listeners.get('popstate')?.();}};
 }
 

@@ -40,22 +40,29 @@ function byteStream(bytes: Uint8Array<ArrayBuffer>, chunkBytes = 16_384): Readab
   });
 }
 
-async function collectCompressed(stream: ReadableStream<Uint8Array>,maxEncodedBytes=MAX_ENCODED_BYTES): Promise<Uint8Array<ArrayBuffer>> {
+async function collectCompressed(stream: ReadableStream<Uint8Array>,maxEncodedBytes=MAX_ENCODED_BYTES,signal?:AbortSignal): Promise<Uint8Array<ArrayBuffer>> {
   const reader = stream.getReader();
+  let cancellation:Promise<void>|undefined;
+  const cancel=()=>{cancellation??=reader.cancel().catch(()=>{});};
+  signal?.addEventListener('abort',cancel,{once:true});
   const chunks: Uint8Array[] = [];
   let size = 0;
   try {
     for (;;) {
+      signal?.throwIfAborted();
       const { value, done } = await reader.read();
+      signal?.throwIfAborted();
       if (done) break;
       size += value.byteLength;
       if (size > maxEncodedBytes / 4 * 3) fail('encoded_too_large');
       chunks.push(value);
     }
   } catch (error) {
-    await reader.cancel().catch(() => {});
+    cancel();
     throw error;
   } finally {
+    signal?.removeEventListener('abort',cancel);
+    if(cancellation)await cancellation;
     reader.releaseLock();
   }
   const output = new Uint8Array(size);
@@ -91,7 +98,8 @@ function decodeBase64(data: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-export async function encodeSnapshot(value: unknown,storage:'record'|'parts'='record'): Promise<EncodedSnapshot> {
+export async function encodeSnapshot(value: unknown,storage:'record'|'parts'='record',signal?:AbortSignal): Promise<EncodedSnapshot> {
+  signal?.throwIfAborted();
   let json: string | undefined;
   try { json = JSON.stringify(value); } catch { fail('invalid_json'); }
   if (json === undefined) fail('invalid_json');
@@ -99,11 +107,16 @@ export async function encodeSnapshot(value: unknown,storage:'record'|'parts'='re
   const raw = new TextEncoder().encode(json) as Uint8Array<ArrayBuffer>;
   if (raw.byteLength > MAX_RAW_BYTES) fail('raw_too_large');
   const limit=encodedLimit(storage);
-  const compressed = await collectCompressed(byteStream(raw).pipeThrough(new CompressionStream('gzip')),limit);
-  return { encoding: 'gzip-base64', data: encodeBase64(compressed,limit), rawBytes: raw.byteLength };
+  signal?.throwIfAborted();
+  const compressed = await collectCompressed(byteStream(raw).pipeThrough(new CompressionStream('gzip')),limit,signal);
+  signal?.throwIfAborted();
+  const data=encodeBase64(compressed,limit);
+  signal?.throwIfAborted();
+  return { encoding: 'gzip-base64', data, rawBytes: raw.byteLength };
 }
 
-export async function decodeSnapshot(record: unknown,storage:'record'|'parts'='record'): Promise<unknown> {
+export async function decodeSnapshot(record: unknown,storage:'record'|'parts'='record',signal?:AbortSignal): Promise<unknown> {
+  signal?.throwIfAborted();
   if (record === null || typeof record !== 'object' || Array.isArray(record)) fail('invalid_record');
   const keys = Object.keys(record);
   if (keys.length !== 3 || !keys.includes('encoding') || !keys.includes('data') || !keys.includes('rawBytes')) fail('invalid_record');
@@ -114,6 +127,7 @@ export async function decodeSnapshot(record: unknown,storage:'record'|'parts'='r
   if (input.data.length > encodedLimit(storage)) fail('encoded_too_large');
   if (rawBytes > MAX_RAW_BYTES) fail('raw_too_large');
   const bytes = decodeBase64(input.data);
+  signal?.throwIfAborted();
   if (bytes.length < 18 || bytes[0] !== 0x1f || bytes[1] !== 0x8b || bytes[2] !== 8 || (bytes[3] & 0xe0) !== 0) fail('invalid_gzip');
   // ISIZE is modulo 2^32; our raw limit is smaller, so it must match exactly.
   const footerSize = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(bytes.length - 4, true);
@@ -122,12 +136,17 @@ export async function decodeSnapshot(record: unknown,storage:'record'|'parts'='r
   // Bound input chunks too: some runtimes expand one entire input write before
   // exposing output to the reader, even when a decompressed size cap exists.
   const reader = byteStream(bytes, 1_024).pipeThrough(new DecompressionStream('gzip')).getReader();
+  let cancellation:Promise<void>|undefined;
+  const cancel=()=>{cancellation??=reader.cancel().catch(()=>{});};
+  signal?.addEventListener('abort',cancel,{once:true});
   const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
   const parts: string[] = [];
   let seen = 0;
   try {
     for (;;) {
+      signal?.throwIfAborted();
       const { value, done } = await reader.read();
+      signal?.throwIfAborted();
       if (done) break;
       seen += value.byteLength;
       if (seen > MAX_RAW_BYTES) fail('raw_too_large');
@@ -137,12 +156,18 @@ export async function decodeSnapshot(record: unknown,storage:'record'|'parts'='r
     if (seen !== rawBytes) fail('size_mismatch');
     try { parts.push(decoder.decode()); } catch { fail('invalid_json'); }
   } catch (error) {
-    await reader.cancel().catch(() => {});
+    cancel();
+    signal?.throwIfAborted();
     if (error instanceof SnapshotCodecError) throw error;
     fail('invalid_gzip');
   } finally {
+    signal?.removeEventListener('abort',cancel);
+    if(cancellation)await cancellation;
     reader.releaseLock();
   }
   // Finish the stream first: gzip checksum/truncation failures can arrive late.
-  try { return JSON.parse(parts.join('')); } catch { fail('invalid_json'); }
+  signal?.throwIfAborted();
+  let value:unknown;
+  try { value=JSON.parse(parts.join('')); } catch { fail('invalid_json'); }
+  signal?.throwIfAborted();return value;
 }

@@ -1,3 +1,4 @@
+import {runFeedModule} from './feed-module-harness.mjs';
 import * as feedObject from '../lib/feed-object.ts';
 import {feedTiming} from './feed-timing-harness.mjs';
 import * as shoppingFacets from '../lib/shopping-facets.ts';
@@ -16,10 +17,10 @@ let feedSource=readFileSync(process.env.FEED_MODULE||site+'/lib/feed.ts','utf8')
 if(process.env.FEED_TEST_WIDER_WAIT==='1')feedSource=feedSource.replace('const SHARED_WAIT_MS=2500;','const SHARED_WAIT_MS=5000;').replace('[0,80,160,320,400,400,400,400]','[0,100,200,400,800,1000,1000,1000]');
 const feedCode=compile(feedSource),loadCode=file=>compile(readFileSync(site+'/lib/'+file,'utf8'));
 const engine={},coupons={},search={},freshness={};
-vm.runInNewContext(loadCode('product-search.ts'),{exports:search,URL});
-vm.runInNewContext(loadCode('source-freshness.ts'),{exports:freshness,Date,TypeError});
-vm.runInNewContext(loadCode('feed-query.ts'),{exports:engine,require:key=>{if(key==='./feed-object')return feedObject;if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='./shopping-facets')return shoppingFacets;if(key==='./shopping-filters')return shoppingFilters;if(key==='./coupons')return coupons;if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected engine import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
-vm.runInNewContext(loadCode('coupons.ts'),{exports:coupons,Date});
+runFeedModule(loadCode('product-search.ts'),{exports:search,URL});
+runFeedModule(loadCode('source-freshness.ts'),{exports:freshness,Date,TypeError});
+runFeedModule(loadCode('feed-query.ts'),{exports:engine,require:key=>{if(key==='./feed-object')return feedObject;if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='./shopping-facets')return shoppingFacets;if(key==='./shopping-filters')return shoppingFilters;if(key==='./coupons')return coupons;if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected engine import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
+runFeedModule(loadCode('coupons.ts'),{exports:coupons,Date});
 const epoch=Date.parse('2026-09-13T12:00:00Z');
 const query=value=>new URLSearchParams(value);
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject};};
@@ -45,7 +46,7 @@ function harness(){
   './feed-query':{...engine,createFeedEngine:input=>{const actual=engine.createFeedEngine(input);return{...actual,prepareCatalog:(...args)=>{prepares++;return actual.prepareCatalog(...args);}};}},
   './feed-codec':{encodeSnapshot:async value=>value,decodeSnapshot:async value=>{decodes++;if(decodeDelay)await sleep(decodeDelay);return value;}},
   'cloudflare:workers':{waitUntil:promise=>lifetimes.push(promise.catch(()=>{}))},
- };vm.runInNewContext(feedCode,{exports,require:key=>{if(key==='./feed-object')return feedObject;if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},AbortController,Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout:timeout,clearTimeout:id=>{assert.notEqual(id,undefined);timers.delete(id);}});return exports;}
+ };runFeedModule(feedCode,{exports,require:key=>{if(key==='./feed-object')return feedObject;if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},AbortController,Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout:timeout,clearTimeout:id=>{assert.notEqual(id,undefined);timers.delete(id);}});return exports;}
  return{instance,events,records,locks,rows,hooks,timers,lifetimes,drive,advance,flush,sleep,get now(){return now;},get builds(){return builds;},get prepares(){return prepares;},get decodes(){return decodes;},catalogDelay:ms=>catalogDelay=ms,decodeDelay:ms=>decodeDelay=ms,revision:value=>revision=value,lock:()=>`feed-v7:build:${revision}:${Math.floor(now/10000)}`};
 }
 
@@ -77,5 +78,7 @@ test('A waited ZIP page expires rows and coupons using response time, then prese
 });
 
 test('The owner still rejects a catalog read that finishes after its twenty-second fence',async()=>{
- const h=harness(),a=h.instance();h.catalogDelay(20001);await assert.rejects(h.drive(a.feed(query())),a.FeedBusy);assert.equal(h.prepares,0);assert.equal(h.events.filter(e=>e.type==='put').length,0);assert.equal(h.locks.size,0);h.catalogDelay(0);assert.equal((await h.drive(a.feed(query()))).ok,true);
+ const h=harness(),a=h.instance();h.catalogDelay(20001);await assert.rejects(h.drive(a.feed(query())),a.FeedBusy);assert.equal(h.prepares,0);assert.equal(h.events.filter(e=>e.type==='put').length,0);
+ assert.equal(h.now,epoch+20000);assert.equal(h.locks.size,1,'raw catalog read must drain before owned cleanup');
+ await h.advance(epoch+20001);assert.equal(h.locks.size,0);h.catalogDelay(0);assert.equal((await h.drive(a.feed(query()))).ok,true);
 });

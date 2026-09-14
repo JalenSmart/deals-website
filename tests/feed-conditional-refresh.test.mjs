@@ -1,3 +1,4 @@
+import {runFeedModule} from './feed-module-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -27,7 +28,7 @@ function harness(patch={}){
     '../../../lib/feed-timing':{createFeedTiming:scope=>createFeedTiming(scope,{sample:()=>1,write(){}})},
   };
   const exported={};
-  vm.runInNewContext(routeCode,{exports:exported,require:key=>{assert(key in modules,key);return modules[key];},Request,Response,URL,TypeError});
+  runFeedModule(routeCode,{exports:exported,require:key=>{assert(key in modules,key);return modules[key];},Request,Response,URL,TypeError});
   const calls=[];
   const fetch=async(url,init={})=>{
     const response=await exported.GET(new Request('https://example.test'+url,init));

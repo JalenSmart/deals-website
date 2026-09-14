@@ -67,6 +67,19 @@ export async function putRecord(key:string,kind:string,value:unknown,expiresAt:n
   if(supabase()){await rpc("pd_put_record",{p_key:key,p_kind:kind,p_value:JSON.stringify(value),p_now:Date.now(),p_expires:expiresAt});return;}
   await db().prepare("INSERT INTO price_records(key,kind,value,updated_at,expires_at) VALUES(?,?,?,?,?) ON CONFLICT(key) DO UPDATE SET kind=excluded.kind,value=excluded.value,updated_at=excluded.updated_at,expires_at=excluded.expires_at").bind(key,kind,JSON.stringify(value),Date.now(),expiresAt).run();
 }
+export async function publishFeedPointer(input:{pointerKey:string;owner:string;id:string;expiresAt:number;deadlineAt:number}):Promise<boolean>{
+  const {pointerKey,owner,id,expiresAt,deadlineAt}=input;
+  if(!pointerKey.startsWith('feed-v7:latest:')||!owner||!/^[0-9a-f-]{36}$/.test(id)||!Number.isSafeInteger(expiresAt)||!Number.isSafeInteger(deadlineAt))throw new Error('Invalid feed publication');
+  // A future Supabase migration must provide an equivalent atomic RPC first.
+  if(supabase())throw new Error('Guarded feed publication is unavailable for this storage');
+  const lock=pointerKey.replace('feed-v7:latest:','feed-v7:build:');
+  const result=await db().prepare(`INSERT INTO price_records(key,kind,value,updated_at,expires_at)
+SELECT ?,'feed-pointer',?,${DB_NOW_SQL},? FROM price_locks l
+WHERE l.name=? AND l.owner=? AND l.until>${DB_NOW_SQL} AND ?>${DB_NOW_SQL} AND ?>${DB_NOW_SQL}
+ON CONFLICT(key) DO UPDATE SET kind=excluded.kind,value=excluded.value,updated_at=excluded.updated_at,expires_at=excluded.expires_at`)
+    .bind(pointerKey,JSON.stringify({id,expiresAt}),expiresAt,lock,owner,deadlineAt,expiresAt).run();
+  return result.meta.changes===1;
+}
 export async function listRecords<T>(kind:string):Promise<T[]> {
   if(supabase())return rpc<T[]>("pd_list_records",{p_kind:kind,p_now:Date.now()});
   const rows=await db().prepare("SELECT value FROM price_records WHERE kind=? AND (expires_at IS NULL OR expires_at>?) LIMIT 1000").bind(kind,Date.now()).all<{value:string}>();return rows.results.map(r=>JSON.parse(r.value));

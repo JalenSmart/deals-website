@@ -7,7 +7,18 @@ const require=createRequire(import.meta.url),{Miniflare}=require('miniflare');
 const at=Date.parse('2026-09-14T03:00:00Z'),iso=ms=>new Date(ms).toISOString();
 class FixedDate extends Date{static now(){return at;}}
 const json=value=>JSON.parse(JSON.stringify(value));
-const storageStubs={'./retailer-core':{},'./public-collector-atomic.mjs':{},'./public-collector':{},'./price-history-key.mjs':{},'./price-history':{}};
+const storageStubs={'./retailer-core':{},'./public-collector-atomic.mjs':{},'./promotion-collector-atomic.mjs':{},'./public-collector':{},'./price-history-key.mjs':{},'./price-history':{}};
+
+for(const failure of ['read','abort'])test('actual catalog drains sibling reads before reporting '+failure,async()=>{
+ let settle,finished=false;
+ const gate=new Promise(resolve=>{settle=resolve;}),controller=new AbortController(),reason=new Error('Stopped catalog');
+ const storage={readDeals:()=>failure==='read'?Promise.reject(reason):Promise.resolve([]),readSourceSummaries:()=>gate,readPublisherExpiries:()=>gate,getRecord:()=>gate,config:()=>assert.fail('Late catalog projected rows')};
+ const scanner=moduleLoader({'./storage':storage,'./providers':{},'./public-images':{},'./public-collector':{}})('lib/scanner');
+ const work=scanner.catalog(controller.signal);void work.then(()=>{finished=true;},()=>{finished=true;});
+ if(failure==='abort')controller.abort(reason);
+ for(let i=0;i<20;i++)await Promise.resolve();assert.equal(finished,false);
+ const rejection=assert.rejects(work,error=>error===reason);settle([]);await rejection;
+});
 
 test('actual D1 projection preserves record/entry expiry, empty feeds and public source state',async()=>{
  const mf=new Miniflare({modules:true,script:'export default {fetch(){return new Response("test")}}',compatibilityDate:'2026-05-22',d1Databases:['DB']});
