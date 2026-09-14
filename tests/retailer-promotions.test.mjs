@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {webcrypto} from 'node:crypto';
+import {createRequire} from 'node:module';
 import {moduleLoader} from './plain-cart-harness.mjs';
 const NOW=Date.parse('2026-09-14T02:04:54.748Z');
 const fixture=fs.readFileSync(new URL('./fixtures/skechers-campaign.html',import.meta.url),'utf8');
@@ -9,6 +10,14 @@ const domain=moduleLoader()('lib/retailer-promotions');
 const parser=moduleLoader()('lib/skechers-promotions');
 const feed=()=>parser.parseSkechersPromotions(fixture,NOW);
 const params=(query='')=>new URLSearchParams(query);
+test('collector request options execute in the actual Workers runtime',async()=>{
+ const {Miniflare,createFetchMock}=createRequire(import.meta.url)('miniflare');
+ const mock=createFetchMock();mock.disableNetConnect();
+ mock.get('https://www.skechers.com').intercept({path:'/',method:'GET'}).reply(200,'fixture');
+ const script=`const exports={SKECHERS_PROMOTIONS:{url:'https://www.skechers.com/'}};const retailer_core_1={request:(url,init)=>fetch(url,init)};function parseSkechersPromotions(text){return {entries:[{text}]};}${parser.collectSkechersPromotions.toString()}export default {async fetch(){return Response.json(await collectSkechersPromotions());}};`;
+ const mf=new Miniflare({modules:true,script,compatibilityDate:'2026-05-22',fetchMock:mock});
+ try{const response=await mf.dispatchFetch('https://test.example/');assert.equal(response.status,200);assert.equal((await response.json()).promotionFeed.entries[0].text,'fixture');mock.assertNoPendingInterceptors();}finally{await mf.dispose();}
+});
 test('captured official campaign preserves code, full exclusions and membership without inventing product price or checkout eligibility',()=>{
  const record=feed(),row=record.entries[0];assert.equal(record.entries.length,1);assert.equal(row.code,'EXTRA20');assert.equal(row.shopUrl,'https://www.skechers.com/sale/');assert.equal(row.sourceUrl,'https://www.skechers.com/');
  assert.match(row.terms.join(' '),/Must be logged into Skechers Plus/);assert.match(row.terms.join(' '),/prior purchases, test styles, gift cards, and applicable taxes/);assert.match(row.terms.join(' '),/reserves the right to modify or cancel/);

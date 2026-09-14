@@ -28,7 +28,7 @@ export function parseSkechersPromotions(html:string,now=Date.now()):RetailerProm
   }]};
 }
 export async function collectSkechersPromotions(){
-  const response=await request(SKECHERS_PROMOTIONS.url,{redirect:'error'});
+  const response=await request(SKECHERS_PROMOTIONS.url,{redirect:'manual'});
   const promotionFeed=parseSkechersPromotions(await response.text());
   return {deals:[],promotionFeed,message:`${promotionFeed.entries.length} official store campaign${promotionFeed.entries.length===1?'':'s'} observed; select-product terms require confirmation at checkout`};
 }
