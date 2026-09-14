@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {load} from 'cheerio';
-import {collectHarborCoupons,parseHarborCouponRss,parseHarborCouponCampaign,canRetryHarborRuntimeFix} from '../lib/harborfreight-coupons';
+import {collectHarborCoupons,parseHarborCouponRss,parseHarborCouponCampaign,canRetryHarborRuntimeFix,HARBOR_COLLECTOR_REVISION} from '../lib/harborfreight-coupons';
 import {officialDiscoveryQuery,validateOfficialDiscoveryFeed,validateOfficialDiscoveryPage} from '../lib/official-coupon-discoveries';
 const observed=Date.parse('2026-09-14T07:04:11.903Z'),rss=readFileSync(new URL('./fixtures/harborfreight-coupons.xml',import.meta.url),'utf8');
 const parsed=parseHarborCouponRss(rss,observed);
@@ -12,6 +12,14 @@ test('the pre-fetch redirect exception can recover without bypassing retailer re
   assert.equal(canRetryHarborRuntimeFix({id:'harborfreight',state:'error',message}),true);
   for(const message of ['Source returned HTTP 429','Source returned HTTP 403','Source returned HTTP 503','timeout','Harbor Freight coupon evidence changed'])assert.equal(canRetryHarborRuntimeFix({id:'harborfreight',state:'error',message}),false);
   assert.equal(canRetryHarborRuntimeFix({id:'officedepot',state:'error',message}),false);assert.equal(canRetryHarborRuntimeFix({id:'harborfreight',state:'live',message}),false);
+  const recognition='Harbor Freight coupon evidence changed; a complete source check is needed';
+  assert.equal(canRetryHarborRuntimeFix({id:'harborfreight',state:'error',message:recognition}),true);
+  assert.equal(canRetryHarborRuntimeFix({id:'harborfreight',state:'error',message:recognition,collectorRevision:HARBOR_COLLECTOR_REVISION}),false);
+});
+test('a newly partial campaign does not suppress an independently complete campaign or publish its four-row subset',async()=>{
+  const fresh=readFileSync(new URL('./fixtures/harborfreight-coupons-updated.xml',import.meta.url),'utf8'),at=Date.parse('2026-09-14T07:56:16.515Z');
+  const parsed=parseHarborCouponRss(fresh,at);assert.equal(parsed.products.length,98);assert.equal(parsed.products.filter(row=>row.price===100).length,4);
+  const batch=await collectHarborCoupons(async()=>new Response(fresh),at);assert.equal(batch.discoveryFeeds.length,1);assert.equal(batch.discoveryFeeds[0].entries.length,94);assert.match(batch.message,/1 campaign awaiting/);
 });
 
 test('official source supplies all 94 coupons in one request, with original evidence and unknown checkout eligibility',async()=>{

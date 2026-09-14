@@ -3,9 +3,12 @@ import {request} from './retailer-core';
 import {calendarBounds} from './retailer-promotions';
 import {HARBOR_COUPON_FEED,OFFICIAL_DISCOVERY_TTL,officialDiscoveryUrl,validateOfficialDiscoveryFeed,type OfficialDiscoveryFeed,type OfficialCouponDiscovery} from './official-coupon-discoveries';
 export const HARBOR_COUPONS={url:HARBOR_COUPON_FEED,intervalMs:15*60_000};
-// This runtime exception happened before fetch, so its old backoff can be retried after the redirect fix.
-export function canRetryHarborRuntimeFix(status:{id:string;state:string;message?:string}|null){
-  return status?.id==='harborfreight'&&status.state==='error'&&status.message?.startsWith('Invalid redirect value, must be one of "follow" or "manual" ("error" won\'t be implemented')===true;
+export const HARBOR_COLLECTOR_REVISION='rss-2026-09-14-b';
+// Retry known pre-upgrade recognition failures once; retailer HTTP errors retain their backoff.
+export function canRetryHarborRuntimeFix(status:{id:string;state:string;message?:string;collectorRevision?:string}|null){
+  return status?.id==='harborfreight'&&status.state==='error'&&status.collectorRevision!==HARBOR_COLLECTOR_REVISION&&(
+    status.message?.startsWith('Invalid redirect value, must be one of "follow" or "manual" ("error" won\'t be implemented')===true||
+    status.message==='Harbor Freight coupon evidence changed; a complete source check is needed');
 }
 const clean=(value:string)=>value.replace(/\s+/g,' ').trim();
 const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -24,15 +27,15 @@ export function parseHarborCouponRss(xml:string,now=Date.now()){
     const body=load(content),id=/^https:\/\/go\.harborfreight\.com\/\?p=([1-9]\d{0,15})$/.exec(node.children('guid').text().trim())?.[1];
     if(categories.includes('Product Coupon')){
       if(!id)fail();officialDiscoveryUrl(url,'coupon');
-      const text=clean(body('body').text()),match=/^Buy the (.+?) \(Item (\d{4,8})\) for \$(\d{1,6}\.\d{2}) with coupon code (\d{8}), valid through ([A-Z][a-z]+) (\d{1,2}), (\d{4})\./.exec(text);
+      const text=clean(body.root().text()),match=/^Buy the (.+?) \(Item (\d{4,8})\) for \$(\d{1,6}(?:\.\d{2})?) with coupon code (\d{8}), valid through ([A-Z][a-z]+) (\d{1,2}), (\d{4})\./.exec(text);
       if(!match)fail();const [,name,itemId,price,code,month,day,year]=match,monthNumber=months.indexOf(month)+1;
       if(!monthNumber)fail();const through=`${year}-${String(monthNumber).padStart(2,'0')}-${day.padStart(2,'0')}`;
       if(calendarBounds(through,through).end<=now)continue;
       const publishedAt=Date.parse(node.children('pubDate').text());if(!Number.isFinite(publishedAt)||publishedAt>now+5000)fail();
       let productUrl:string|null=null;
       const raw=body('a[href]').first().attr('href');if(raw)try{const valid=officialDiscoveryUrl(raw,'product');if(new URL(valid).pathname.endsWith('-'+itemId+'.html'))productUrl=valid;}catch{}
-      const title=clean(node.children('title').text()),titlePrice=/ for \$(\d{1,6}\.\d{2})$/.exec(title);
-      if(!titlePrice||titlePrice[1]!==price)fail();
+      const title=clean(node.children('title').text()),titlePrice=/ for \$(\d{1,6}(?:\.\d{2})?)$/.exec(title);
+      if(!titlePrice||Number(titlePrice[1])!==Number(price))fail();
       products.push({id,url,title,published:new Date(publishedAt).toISOString(),name,itemId,price:Math.round(Number(price)*100),code,through,productUrl});
     }else if(categories.includes('Landing Page - Digital')&&id){
       try{officialDiscoveryUrl(url,'campaign');}catch{continue;}
@@ -60,19 +63,21 @@ export function parseHarborCouponCampaign(html:string,campaign:Campaign,products
   }
   for(const row of products.filter(row=>campaign.links.includes(row.url))){
     const art=images.get(row.url);if(!art)fail();
-    const alt=/^Buy the (.+) \(Item (\d+(?:\/\d+)*)\) for \$(\d{1,6}\.\d{2}), valid through (\d{1,2})\/(\d{1,2})\/(\d{4})\.$/.exec(art.altText);if(!alt)fail();
+    const alt=/^Buy the (.+) \(Item (\d+(?:\/\d+)*)\) for \$(\d{1,6}(?:\.\d{2})?), valid through (\d{1,2})\/(\d{1,2})\/(\d{4})\.$/.exec(art.altText);if(!alt)fail();
     const through=`${alt[6]}-${alt[4].padStart(2,'0')}-${alt[5].padStart(2,'0')}`,artItems=alt[2].split('/');
     if(through!==row.through||Math.round(Number(alt[3])*100)!==row.price)fail();
     entries.push({kind:'official-coupon-discovery',id:'harborfreight-discovery:'+row.id,retailerId:'harborfreight',retailer:'Harbor Freight',sourceTitle:row.title,reportedProductName:row.name,
       sourceUrl:row.url,discoveryUrl:HARBOR_COUPON_FEED,campaignUrl:campaign.url,sourcePublishedAt:row.published,observedAt,validUntil:Math.min(observed+OFFICIAL_DISCOVERY_TTL,calendarBounds(row.through,row.through).end),
       validFromDate:null,validThroughDate:row.through,datePrecision:'date-only',sourceTimezone:null,publishedCode:row.code,reportedCouponPriceCents:row.price,currency:'USD',primaryItemId:row.itemId,artworkAltItemIds:artItems,itemApplicabilityVerified:false,productUrl:row.productUrl,
       couponArtwork:{...art,discoveredOn:embedded?HARBOR_COUPON_FEED:campaign.url,contentVerified:false},termsState:'source-artwork-untranscribed',termsUrl:row.url,redemptionChannel:'unknown',quantityLimit:null,membershipRequirement:'unknown',stacking:'unknown',checkoutVerified:false,cartCalculationAllowed:false,
-      qualityNotes:[...(row.title.replace(/ for \$\d+\.\d{2}$/,'')!==row.name?['The source heading and product description differ. Both are retained.']:[]),...(!artItems.includes(row.itemId)?['The source and image caption spell the item number differently. Confirm the item on the original coupon.']:[]),...(!row.productUrl?['The source product link could not be confirmed. Use the original coupon link.']:[])]});
+      qualityNotes:[...(row.title.replace(/ for \$\d+(?:\.\d{2})?$/,'')!==row.name?['The source heading and product description differ. Both are retained.']:[]),...(!artItems.includes(row.itemId)?['The source and image caption spell the item number differently. Confirm the item on the original coupon.']:[]),...(!row.productUrl?['The source product link could not be confirmed. Use the original coupon link.']:[])]});
   }
   return validateOfficialDiscoveryFeed({sourceId:'harborfreight',campaignId:campaign.id,campaignUrl:campaign.url,observedAt,retailerInventoryComplete:false,entries},observed);
 }
 export async function collectHarborCoupons(read=request,now=Date.now()){
   const observedAt=new Date(now).toISOString(),rss=await read(HARBOR_COUPON_FEED,{redirect:'manual',headers:{Accept:'application/rss+xml,application/xml;q=0.9'}}),parsed=parseHarborCouponRss(await rss.text(),now),discoveryFeeds:OfficialDiscoveryFeed[]=[];
-  for(const campaign of parsed.campaigns)discoveryFeeds.push(parseHarborCouponCampaign(campaign.content,campaign,parsed.products,observedAt,true));
-  return {deals:[],discoveryFeeds,snapshot:false,message:`${new Set(discoveryFeeds.flatMap(feed=>feed.entries.map(row=>row.id))).size} official coupon discoveries · read original coupon conditions`};
+  let incomplete=0;
+  for(const campaign of parsed.campaigns){try{discoveryFeeds.push(parseHarborCouponCampaign(campaign.content,campaign,parsed.products,observedAt,true));}catch{incomplete++;}}
+  if(!discoveryFeeds.length)fail();
+  return {deals:[],discoveryFeeds,snapshot:false,message:`${new Set(discoveryFeeds.flatMap(feed=>feed.entries.map(row=>row.id))).size} official coupon discoveries · ${incomplete?`${incomplete} campaign${incomplete===1?'':'s'} awaiting a complete source check`:'read original coupon conditions'}`};
 }

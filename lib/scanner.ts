@@ -4,8 +4,8 @@ import { claim, release, config, getRecord, putRecord, writeDeals, readSourceSum
 import type { Catalog, SourceStatus } from "./catalog";
 import {collectorPublicStatus} from "./public-collector";
 import {publicImages} from "./public-images";
-import {canRetryHarborRuntimeFix} from './harborfreight-coupons';
-export type ScanStatus = SourceStatus & {nextCheck:number; failures:number; lastSuccess?:string; cursor?:string; scopeIds?:string[];};
+import {canRetryHarborRuntimeFix,HARBOR_COLLECTOR_REVISION} from './harborfreight-coupons';
+export type ScanStatus = SourceStatus & {nextCheck:number; failures:number; lastSuccess?:string; cursor?:string; scopeIds?:string[];collectorRevision?:string;};
 export async function revision(){return (await getRecord<{value:string}>("catalog:revision"))?.value||"initial";}
 export async function changed(){await putRecord("catalog:revision","system",{value:crypto.randomUUID()});}
 export async function scan(lane:ScanLane="all") {
@@ -25,6 +25,7 @@ export async function scan(lane:ScanLane="all") {
     const fencedPromotion=['officedepot','jcpenney','kohls'].includes(p.id)&&storageName()==='D1';
     const fencedDiscovery=p.id==='harborfreight';
     const finishDiscovery=async(status:ScanStatus,discoveryFeeds?:import('./official-coupon-discoveries').OfficialDiscoveryFeed[])=>{
+      status={...status,collectorRevision:HARBOR_COLLECTOR_REVISION};
       const won=await completeHostedDiscoveries({source:p.id,owner,revision:crypto.randomUUID(),status,discoveryFeeds});
       const stored=won?status:await getRecord<ScanStatus>(`source:${p.id}`);if(stored)results.push(stored);
     };
