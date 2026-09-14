@@ -1,3 +1,4 @@
+import {feedTiming} from './feed-timing-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -17,7 +18,7 @@ function instance(){
  const records=new Map(),claims=new Map();let builds=0;
  class FixedDate extends Date{static now(){return now;}}
  const module=compile('lib/feed.ts',{
-  'cloudflare:workers':{waitUntil(){}},
+  './feed-timing':feedTiming,'cloudflare:workers':{waitUntil(){}},
   './scanner':{revision:async()=> 'catalog-rev',catalog:async()=>{builds++;return{deals:rows,sources:[],updatedAt:iso,scanning:false};}},
   './storage':{getRecord:async key=>records.get(key)?.value??null,putRecord:async(key,kind,value,expiresAt)=>{records.set(key,{kind,value,expiresAt});},claim:async(key,owner)=>{if(claims.has(key))return false;claims.set(key,owner);return true;},release:async(key,owner)=>{if(claims.get(key)===owner)claims.delete(key);}},
   './security':{digest:async value=>createHash('sha256').update(String(value)).digest('hex')},'./coupons':coupons,'./catalog':catalogModule,'./stores':stores,'./feed-query':feedEngine,'./feed-codec':codec,

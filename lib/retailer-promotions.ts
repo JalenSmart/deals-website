@@ -1,10 +1,13 @@
 export const PROMOTION_TTL_MS=30*60*1000;
-export type RetailerPromotion={
+type PromotionFields={
   id:string;retailerId:string;retailer:string;title:string;subtitle:string;code:string;terms:string[];
   sourceUrl:string;shopUrl:string;detailsUrl:string;observedAt:string;validUntil:number;
-  validFromDate:string;validThroughDate:string;datePrecision:'date-only';sourceTimezone:null;
   checkoutVerified:false;cartCalculationAllowed:false;
 };
+export type RetailerPromotion=PromotionFields & (
+  {validFromDate:string;validThroughDate:string;datePrecision:'date-only';sourceTimezone:null;expiresAt?:never} |
+  {validFromDate:null;validThroughDate:string;datePrecision:'minute';sourceTimezone:'America/Chicago';expiresAt:string}
+);
 export type RetailerPromotionFeed={retailerId:string;retailer:string;observedAt:string;entries:RetailerPromotion[]};
 export function calendarBounds(from:string,through:string){
   const date=(value:string)=>{const at=Date.parse(value+'T00:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(value)||!Number.isFinite(at)||new Date(at).toISOString().slice(0,10)!==value)throw new TypeError('Invalid campaign date');return at;};
@@ -17,13 +20,27 @@ export function retailerPromotionUrl(value:string,host='www.skechers.com'){
   if(url.protocol!=='https:'||url.hostname!==host||url.port||url.username||url.password)throw new TypeError('Invalid campaign link');
   return url.href;
 }
+export function centralPromotionEnd(date:string){
+  calendarBounds(date,date);
+  const target=Date.parse(date+'T23:59:00Z');
+  const format=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  const wall=(at:number)=>{const parts=Object.fromEntries(format.formatToParts(at).map(part=>[part.type,part.value]));return Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day),Number(parts.hour),Number(parts.minute),Number(parts.second));};
+  let at=target;for(let i=0;i<2;i++)at+=target-wall(at);
+  if(wall(at)!==target)throw new TypeError('Ambiguous campaign deadline');
+  return at;
+}
 export function currentPromotion(row:RetailerPromotion,now=Date.now()){
   try{
-    const observed=Date.parse(row.observedAt),bounds=calendarBounds(row.validFromDate,row.validThroughDate);
-    return row.retailerId==='skechers'&&row.retailer==='Skechers'&&row.datePrecision==='date-only'&&row.sourceTimezone===null&&row.checkoutVerified===false&&row.cartCalculationAllowed===false&&
+    const observed=Date.parse(row.observedAt);
+    const skechers=row.retailerId==='skechers'&&row.retailer==='Skechers'&&row.datePrecision==='date-only'&&row.sourceTimezone===null&&row.expiresAt===undefined;
+    const walgreens=row.retailerId==='walgreens'&&row.retailer==='Walgreens'&&row.datePrecision==='minute'&&row.sourceTimezone==='America/Chicago'&&row.validFromDate===null;
+    if(!skechers&&!walgreens)return false;
+    const bounds=row.datePrecision==='date-only'?calendarBounds(row.validFromDate,row.validThroughDate):{start:observed-5000,end:centralPromotionEnd(row.validThroughDate)};
+    if(row.datePrecision==='minute'&&row.expiresAt!==new Date(bounds.end).toISOString())return false;
+    return row.checkoutVerified===false&&row.cartCalculationAllowed===false&&
       [row.id,row.title,row.subtitle,row.code].every(x=>typeof x==='string'&&x.length>0&&x.length<=500)&&/^[A-Z0-9_-]{2,40}$/.test(row.code)&&
       Array.isArray(row.terms)&&row.terms.length>0&&row.terms.length<=20&&row.terms.every(x=>typeof x==='string'&&x.length>0&&x.length<=10000)&&
-      [row.sourceUrl,row.shopUrl,row.detailsUrl].every(x=>typeof x==='string'&&x.length<=2048&&!!retailerPromotionUrl(x))&&
+      [row.sourceUrl,row.shopUrl,row.detailsUrl].every(x=>typeof x==='string'&&x.length<=2048&&!!retailerPromotionUrl(x,skechers?'www.skechers.com':'www.walgreens.com'))&&
       Number.isFinite(observed)&&observed<=now+5000&&observed>now-PROMOTION_TTL_MS&&Number.isFinite(row.validUntil)&&row.validUntil<=Math.min(observed+PROMOTION_TTL_MS,bounds.end)&&row.validUntil>now&&now>=bounds.start;
   }catch{return false;}
 }

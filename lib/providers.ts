@@ -15,6 +15,7 @@ import {ULTA,createUltaCollector} from './ulta-progressive';
 import {dealNewsProviders} from './dealnews';
 import {GROCERY,groceryCollectors} from './grocery-sources';
 import {SKECHERS_PROMOTIONS,collectSkechersPromotions} from './skechers-promotions';
+import {WALGREENS_PROMOTIONS,collectWalgreensPromotions} from './walgreens-promotions';
 export {gamerpower} from './gamerpower';
 export {parseAmazon,amazonPublic} from "./amazon-public";
 export const steam=createSteamCollector({request,normalize});
@@ -118,6 +119,7 @@ export function getProviders(config: Record<string,string|undefined> = {}): Prov
   ...additionalProviders(),
   ...dealNewsProviders(),
   {id:'skechers',name:'Skechers · Official coupons',configured:true,intervalMs:SKECHERS_PROMOTIONS.intervalMs,run:collectSkechersPromotions},
+  {id:'walgreens',name:'Walgreens · Official coupons',configured:true,intervalMs:WALGREENS_PROMOTIONS.intervalMs,run:collectWalgreensPromotions},
   {id:'aldi',name:'ALDI · Price Drops',configured:true,...GROCERY.aldi,run:groceryCollectors.aldi},
   {id:'lidl',name:'Lidl · Weekly Deals',configured:true,...GROCERY.lidl,run:groceryCollectors.lidl},
   {id:'ebay',name:'eBay',configured:config.EBAY_FEATURED_ACCESS_CONFIRMED==='true',intervalMs:600000,ttlMs:1800000,

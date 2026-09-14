@@ -1,3 +1,4 @@
+import {feedTiming} from './feed-timing-harness.mjs';
 import * as shoppingFacets from '../lib/shopping-facets.ts';
 import * as shoppingFilters from '../lib/shopping-filters.ts';
 import test from 'node:test';
@@ -16,7 +17,7 @@ const feedCode=compile(feedSource),loadCode=file=>compile(readFileSync(site+'/li
 const engine={},coupons={},search={},freshness={};
 vm.runInNewContext(loadCode('product-search.ts'),{exports:search,URL});
 vm.runInNewContext(loadCode('source-freshness.ts'),{exports:freshness,Date,TypeError});
-vm.runInNewContext(loadCode('feed-query.ts'),{exports:engine,require:key=>{if(key==='./shopping-facets')return shoppingFacets;if(key==='./shopping-filters')return shoppingFilters;if(key==='./coupons')return coupons;if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected engine import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
+vm.runInNewContext(loadCode('feed-query.ts'),{exports:engine,require:key=>{if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='./shopping-facets')return shoppingFacets;if(key==='./shopping-filters')return shoppingFilters;if(key==='./coupons')return coupons;if(key==='./product-search')return search;if(key==='./source-freshness')return freshness;throw Error('Unexpected engine import '+key);},Date,URLSearchParams,Buffer,atob,btoa,TypeError});
 vm.runInNewContext(loadCode('coupons.ts'),{exports:coupons,Date});
 const epoch=Date.parse('2026-09-13T12:00:00Z');
 const query=value=>new URLSearchParams(value);
@@ -43,7 +44,7 @@ function harness(){
   './feed-query':{...engine,createFeedEngine:input=>{const actual=engine.createFeedEngine(input);return{...actual,prepareCatalog:(...args)=>{prepares++;return actual.prepareCatalog(...args);}};}},
   './feed-codec':{encodeSnapshot:async value=>value,decodeSnapshot:async value=>{decodes++;if(decodeDelay)await sleep(decodeDelay);return value;}},
   'cloudflare:workers':{waitUntil:promise=>lifetimes.push(promise.catch(()=>{}))},
- };vm.runInNewContext(feedCode,{exports,require:key=>{assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout:timeout,clearTimeout:id=>{assert.notEqual(id,undefined);timers.delete(id);}});return exports;}
+ };vm.runInNewContext(feedCode,{exports,require:key=>{if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;assert.ok(Object.hasOwn(dependencies,key),key);return dependencies[key];},Date:Clock,Error,TypeError,URLSearchParams,crypto:webcrypto,setTimeout:timeout,clearTimeout:id=>{assert.notEqual(id,undefined);timers.delete(id);}});return exports;}
  return{instance,events,records,locks,rows,hooks,timers,lifetimes,drive,advance,flush,sleep,get now(){return now;},get builds(){return builds;},get prepares(){return prepares;},get decodes(){return decodes;},catalogDelay:ms=>catalogDelay=ms,decodeDelay:ms=>decodeDelay=ms,revision:value=>revision=value,lock:()=>`feed-v7:build:${revision}:${Math.floor(now/10000)}`};
 }
 

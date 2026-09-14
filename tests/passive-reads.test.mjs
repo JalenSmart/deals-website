@@ -1,3 +1,4 @@
+import {feedTiming} from './feed-timing-harness.mjs';
 import * as shoppingFacets from '../lib/shopping-facets.ts';
 import * as shoppingFilters from '../lib/shopping-filters.ts';
 import test from 'node:test';
@@ -14,7 +15,7 @@ function compile(path, stubs, extras = {}) {
   const source = readFileSync(`${site}/${path}`, 'utf8');
   const exports = {};
   vm.runInNewContext(ts.transpileModule(source, {compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,
-    {exports, require:key => {if(key==='cloudflare:workers')return {waitUntil:()=>{}};if (!Object.hasOwn(stubs,key)) throw Error(`Unexpected import: ${key}`); return stubs[key];},
+    {exports, require:key=>{if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='cloudflare:workers')return {waitUntil:()=>{}};if (!Object.hasOwn(stubs,key)) throw Error(`Unexpected import: ${key}`); return stubs[key];},
       Date, Error, TypeError, RangeError, Map, Set, URL, URLSearchParams, Request, Response, TextEncoder, TextDecoder, crypto:webcrypto,
       btoa, atob, setTimeout, clearTimeout, ...extras}, {filename:path});
   return exports;

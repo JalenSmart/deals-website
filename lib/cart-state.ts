@@ -131,13 +131,15 @@ export function normalize(value: unknown, options: NormalizeOptions = {}): Resul
       const position = identityKey === null ? undefined : identities.get(identityKey);
       if (position === undefined) { if (identityKey !== null) identities.set(identityKey, items.length); items.push(row); continue; }
       const previous = items[position];
-      if (previous.title !== row.title || previous.unitPriceCents !== row.unitPriceCents || previous.entrySource !== row.entrySource || previous.checkedAt !== row.checkedAt || JSON.stringify(previous.priceConditions??null)!==JSON.stringify(row.priceConditions??null))
+      const sharedObservation = previous.entrySource === 'catalog' && row.entrySource === 'catalog' && previous.checkedAt !== null && row.checkedAt !== null;
+      if (previous.title !== row.title || previous.unitPriceCents !== row.unitPriceCents || previous.entrySource !== row.entrySource || (previous.checkedAt !== row.checkedAt && !sharedObservation) || JSON.stringify(previous.priceConditions??null)!==JSON.stringify(row.priceConditions??null))
         invalid('conflicting_duplicate', 'items', 'The same product, seller, variant and listing offer has conflicting price, eligibility or entry details. Review those lines before combining.');
       const quantity = previous.quantity + row.quantity;
       if (quantity > CART_SCHEMA.maxQuantity) invalid('merged_quantity_limit', 'items', 'Combined quantity for an exact item exceeds 99.');
       const refs = [...new Set([...previous.referenceIds, ...row.referenceIds])];
       if (refs.length > CART_SCHEMA.maxReferences) invalid('reference_limit', 'items', 'Combined item references exceed the limit.');
-      items[position] = Object.freeze({...previous, quantity, referenceIds: Object.freeze(refs)});
+      const checkedAt = sharedObservation && Date.parse(row.checkedAt!) > Date.parse(previous.checkedAt!) ? row.checkedAt : previous.checkedAt;
+      items[position] = Object.freeze({...previous, quantity, checkedAt, referenceIds: Object.freeze(refs)});
       notices.push(issue('merged_duplicate', 'items', 'Exact product, seller, variant and listing offer lines were combined; the first line key was retained.'));
     }
     return ok(Object.freeze({version: 1, retailer: 'walmart', items: Object.freeze(items)}), notices);

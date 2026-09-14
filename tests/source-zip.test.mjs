@@ -1,3 +1,4 @@
+import {feedTiming} from './feed-timing-harness.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -145,7 +146,7 @@ async function mockedRoute(input=base){
     const source=await readFile(site+'/'+path,'utf8');
     const code=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText;
     const exported={};
-    vm.runInNewContext(code,{exports:exported,require:key=>{if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(key in imports,'unexpected import '+key);return imports[key];},crypto:webcrypto,Date:FixedDate,Map,Set,URL,URLSearchParams,Request,Response,TypeError,Error,Promise,Number,Object,Array,JSON,Math,setTimeout,clearTimeout,btoa,atob});
+    vm.runInNewContext(code,{exports:exported,require:key=>{if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;if(key==='cloudflare:workers')return {waitUntil:()=>{}};assert.ok(key in imports,'unexpected import '+key);return imports[key];},crypto:webcrypto,Date:FixedDate,Map,Set,URL,URLSearchParams,Request,Response,TypeError,Error,Promise,Number,Object,Array,JSON,Math,setTimeout,clearTimeout,btoa,atob});
     return exported;
   };
   const actualFeed=await evaluate('lib/feed.ts',{
