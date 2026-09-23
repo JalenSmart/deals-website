@@ -1,5 +1,7 @@
 "use client";
 import PublisherOfferBlock,{PublisherAttribution} from './publisher-offer';
+import PennySection from './penny-section';
+import {Coins} from 'lucide-react';
 
 import { useEffect, useMemo, useState, useRef, useLayoutEffect } from "react";
 import { Bookmark, ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, Clock3, ExternalLink, Flame, Gamepad2, Headphones, HeartPulse, LayoutGrid, Menu, Package, RefreshCw, Search, Shirt, SlidersHorizontal, Sparkles, Tag, Tent, TrendingDown, X, Zap, Baby, House, Radio, Moon, Sun, Bell, Hammer, ShoppingBasket, CarFront, PawPrint, MapPin, UserRound, Laptop, Smartphone, Camera, Footprints, Gem, Puzzle, Layers3, CookingPot, Cross, Flower2, BriefcaseBusiness, Palette, BookOpen, Music, Luggage, Utensils, Code2, Plane, Factory } from "lucide-react";
@@ -161,6 +163,7 @@ export default function DealExplorer() {
     {sidebarOpen && <button className="nav-scrim" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}
     <aside id="category-navigation" className={`sidebar ${sidebarOpen ? "is-open" : ""}`}>
       <a className="brand" href="/" aria-label="Price Deals home"><span className="brand-symbol"><Zap size={23} fill="currentColor" /></span><span>price<span className="brand-light">deals</span><span className="brand-period">.</span></span></a>
+      <a href="#penny-deals" className="nav-item penny-nav-link" onClick={()=>setSidebarOpen(false)}><Coins size={19}/><span>1¢ Penny finds</span><span className="nav-count">NEW</span></a>
       <a href="/coupons" className="nav-item"><Tag size={19}/><span>Coupons & cart planner</span><ArrowUpRight size={15}/></a><button className="nav-item" onClick={()=>{setSidebarOpen(false);setSavedOpen(true);}}><Bookmark size={19}/><span>Saved finds</span><span className="nav-count">{saved.state.items.length}</span></button><div className="sidebar-section-label">DISCOVER</div>
       <label className="category-search"><Search size={15}/><input aria-label="Find a category" value={categoryQuery} onChange={e=>setCategoryQuery(e.target.value)} placeholder="Find a category"/>{categoryQuery&&<button aria-label="Clear category search" onClick={()=>setCategoryQuery("")}><X size={14}/></button>}</label>
       <nav aria-label="Deal categories">{categories.filter(c=>c.id==="all"||c.name.toLowerCase().includes(categoryQuery.toLowerCase().trim())).map(c => { const Icon = categoryIcons[c.id]; const count = catalog.categories.find(item=>item.id===c.id)?.count||0; return <button key={c.id} aria-pressed={category === c.id} className={`nav-item ${category === c.id ? "active" : ""}`} onClick={() => chooseCategory(c.id)}><Icon size={19} /><span>{c.name}</span>{!snapshotExpired && count > 0 && <span className="nav-count">{count}</span>}</button>; })}</nav>
@@ -185,6 +188,8 @@ export default function DealExplorer() {
 
       <main id="main-content" className="content">
         <div className="page-intro"><div><div className="eyebrow"><span/> THE GOOD FINDS</div><h1>{category === "all" ? "Big deals. Small prices." : categoryName + ". Better prices."}</h1><p>Fresh drops from the stores you love. Find something worth grabbing.</p><div className="intro-links"><a className="planner-entry" href="/coupons"><Tag size={16}/> Coupons & Walmart cart planner <ArrowRight size={15}/></a><button className="planner-entry" onClick={()=>setSavedOpen(true)}><Bookmark size={16}/> Saved finds <span>({saved.state.items.length})</span></button></div></div><div className="intro-stat"><span>{snapshotExpired||!totalCurrent&&loading ? "—" : totalCurrent.toLocaleString()}</span><div>current offers<br/><small>{snapshotExpired?"Refresh for current counts":<>across {stores.length} stores</>}</small></div></div></div>
+
+        <PennySection sourceZip={filters.sourceZip} onChooseArea={()=>setAreaOpen(true)} onBrowseRetailer={id=>{explorer.browseRetailer(id);setSearchNote('');document.querySelector('.deal-feed')?.scrollIntoView({behavior:'smooth',block:'start'});}} onOpenDeal={id=>{setSelectedId(id);const url=new URL(location.href);url.searchParams.set('deal',id);history.replaceState(history.state,'',url);}}/>
 
         <p id="product-search-help" className="product-search-help">Search saved offers by name, ASIN, SKU or a product link. <span>Links supported: Amazon, Walmart, Best Buy, Home Depot and Lowe’s.</span></p>
         {searchNote&&<p className="search-note" role="status">{searchNote}</p>}

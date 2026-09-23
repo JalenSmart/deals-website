@@ -18,6 +18,7 @@ import "./publisher-offer.css";
 import "./card-layout.css";
 import "./product-photos.css";
 import "./shopping-filters.css";
+import "./penny-section.css";
 
 export const metadata: Metadata = {
   title: "Price Deals — Find your next great deal",

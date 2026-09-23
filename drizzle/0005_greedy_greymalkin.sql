@@ -1,0 +1,1 @@
+CREATE INDEX `price_deals_penny` ON `price_deals` (`expires_at`,`id`) WHERE json_extract("price_deals"."data",'$.price')=0.01 AND json_extract("price_deals"."data",'$.currency')='USD';

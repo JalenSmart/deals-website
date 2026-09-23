@@ -11,7 +11,7 @@ const core=await import(pathToFileURL(path.join(site,'lib/retailer-core.ts')).hr
 const lanes=await import(pathToFileURL(path.join(site,'lib/scan-lanes.ts')).href);
 const images=await import(pathToFileURL(path.join(site,'lib/public-images.ts')).href);
 const directModules={};
-for(const name of ['grocery-sources','skechers-promotions','walgreens-promotions','jcpenney-promotions','staples-promotions','officedepot-promotions','kohls-promotions','harborfreight-coupons'])directModules['./'+name]=await import(pathToFileURL(path.join(site,'lib',name+'.ts')).href);
+for(const name of ['grocery-sources','skechers-promotions','walgreens-promotions','jcpenney-promotions','staples-promotions','officedepot-promotions','kohls-promotions','harborfreight-coupons','cvs-photo-promotions'])directModules['./'+name]=await import(pathToFileURL(path.join(site,'lib',name+'.ts')).href);
 const NOW=Date.parse('2026-09-13T12:00:00Z');
 const item=(patch={})=>({id:123,type:0,name:'Example game',discounted:true,currency:'USD',original_price:1999,final_price:999,discount_percent:50,...patch});
 const envelope=(rows=[],extra={})=>({status:1,specials:{items:rows},top_sellers:{items:[]},new_releases:{items:[]},...extra});

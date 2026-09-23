@@ -1,5 +1,7 @@
 import publisherMerchants from './dealnews-merchants.json';
 const directRetailers=[
+  ['dollartree','Dollar Tree','https://www.dollartree.com/'],
+  ['popshelf','pOpshelf','https://www.popshelf.com/'],
   ['harborfreight','Harbor Freight','https://go.harborfreight.com/'],
   ['jcpenney','JCPenney','https://www.jcpenney.com/m/jcpenney-coupons'],
   ['aldi','ALDI','https://www.aldi.us/store/aldi/pages/price-drops'],['lidl','Lidl','https://www.lidl.com/c/lidl-plus/'],

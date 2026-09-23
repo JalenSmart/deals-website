@@ -31,7 +31,7 @@ function harness(providers,{keepa=false,bestbuy=true}={}){
 }
 const provider=(id,run=async()=>[])=>({id,name:id,configured:true,intervalMs:30000,run});
 test('lane parser rejects unknown, empty and duplicate values; omission remains all',()=>{
- for(const [query,want]of [['','all'],['lane=all','all'],['lane=fast','fast'],['lane=heavy','heavy'],['lane=',null],['lane=FAST',null],['lane=other',null],['lane=fast&lane=heavy',null],['lane=all&lane=all',null]])assert.equal(lanes.parseScanLane(new URLSearchParams(query)),want);
+ for(const [query,want]of [['','all'],['lane=all','all'],['lane=penny','penny'],['lane=fast','fast'],['lane=heavy','heavy'],['lane=',null],['lane=FAST',null],['lane=other',null],['lane=fast&lane=heavy',null],['lane=all&lane=all',null]])assert.equal(lanes.parseScanLane(new URLSearchParams(query)),want);
 });
 test('Amazon and Best Buy use heavy for public HTML and fast for their APIs',()=>{assert.equal(lanes.fastSource('amazon',false),false);assert.equal(lanes.fastSource('amazon',true),true);assert.equal(lanes.fastSource('bestbuy',false,false),false);assert.equal(lanes.fastSource('bestbuy',false,true),true);assert.equal(lanes.fastSource('walmart',false),false);});
 test('Best Buy public collection never consumes API allowance or refreshes API watches',async()=>{let calls=0;const h=harness([provider('bestbuy',async()=>{calls++;return {deals:[],snapshot:false,cursor:'public'};})],{bestbuy:false});h.storage.readWatchedDeals=async()=>{throw Error('API watches must not run');};assert.equal((await h.scan('fast')).sources.length,0);const result=await h.scan('heavy');assert.equal(calls,1);assert.equal(result.sources[0].state,'live');assert.equal(h.budgets.length,0);assert(h.claims.includes('scanner:bestbuy'));});
@@ -124,4 +124,57 @@ test('scheduled cleanup includes products only on the cleanup-owning heavy or al
  await h.scan('fast');assert.equal(h.productCleanups.length,0);
  await h.scan('heavy');assert.equal(h.productCleanups.length,1);assert.equal(h.cleanups.length,1);
  await h.scan('all');assert.equal(h.productCleanups.length,1);assert.equal(h.cleanups.length,1);
+});
+
+test('penny lane prioritizes Home Depot while legacy heavy retains deduplicated coverage',async()=>{
+ const seen=[];const h=harness(['homedepot','bestbuy','walmart','lowes'].map(id=>provider(id,async()=>{seen.push(id);return [];})));
+ const penny=await h.scan('penny'),fast=await h.scan('fast'),heavy=await h.scan('heavy');
+ assert.deepEqual(plain(penny.sources.map(source=>source.id)),['homedepot','lowes']);
+ assert.deepEqual(plain(fast.sources.map(source=>source.id)),['bestbuy']);
+ assert.deepEqual(plain(heavy.sources.map(source=>source.id)),['homedepot','lowes','walmart']);
+ assert.deepEqual(seen.sort(),['bestbuy','homedepot','lowes','walmart']);
+});
+
+test('Home Depot completes and publishes while an unrelated heavy source is still waiting',async()=>{
+ const gate=deferred(),started=deferred();
+ const h=harness([provider('walmart',async()=>{started.resolve();await gate.promise;return [];}),provider('homedepot',async()=>[{id:'homedepot-123',price:0.01}])]);
+ h.records.set('source:homedepot',{id:'homedepot',name:'Home Depot',state:'live',nextCheck:Date.now()+120000});
+ const heavy=h.scan('heavy');await started.promise;
+ h.records.set('source:homedepot',{...h.records.get('source:homedepot'),nextCheck:0});
+ const out=await h.scan('penny');
+ assert.equal(out.sources[0].state,'live');assert(h.locks.has('scanner:walmart'));
+ assert.equal(h.writes[0][0].price,0.01);assert(h.records.has('catalog:revision'));
+ assert.equal(h.cleanups.length,0);assert.equal(h.productCleanups.length,0);
+ gate.resolve();await heavy;
+});
+
+test('legacy heavy scheduler still checks Home Depot without a penny runner or heartbeat',async()=>{
+ let calls=0;const h=harness([provider('homedepot',async()=>{calls++;return [];}),provider('walmart')]);
+ const result=await h.scan('heavy');assert.equal(calls,1);assert.equal(result.sources[0].id,'homedepot');
+ assert.equal(result.sources[0].state,'live');await h.scan('penny');assert.equal(calls,1);
+});
+
+test('Home Depot priority does not bypass source due times, backoff or concurrent leases',async()=>{
+ const gate=deferred(),started=deferred();let calls=0;
+ const h=harness([provider('homedepot',async()=>{calls++;started.resolve();await gate.promise;return [];}),provider('walmart')]);
+ const next=Date.now()+120000;
+ h.records.set('source:homedepot',{id:'homedepot',name:'Home Depot',state:'error',nextCheck:next,failures:1});
+ await h.scan('penny');assert.equal(calls,0);assert.equal(h.claims.length,0);assert.equal(h.records.get('source:homedepot').nextCheck,next);
+ h.records.set('source:homedepot',{...h.records.get('source:homedepot'),nextCheck:0});
+ const penny=h.scan('penny');await started.promise;await h.scan('all');assert.equal(calls,1);
+ gate.resolve();await penny;await h.scan('penny');assert.equal(calls,1);
+});
+
+test('a full scan publishes Home Depot before unrelated HTML work begins',async()=>{
+ const order=[];const h=harness(['walmart','homedepot','amazon'].map(id=>provider(id,async()=>{order.push(id);if(id!=='homedepot')assert.equal(h.records.get('source:homedepot').state,'live');return [];})));
+ await h.scan('all');assert.deepEqual(order,['homedepot','walmart','amazon']);
+});
+
+test('penny lane never starts housekeeping or unauthorized scans through the route',async()=>{
+ const calls=[],cleanup=[],secret='local-test-scanner-token-long';
+ const route=compile('app/api/scan/route.ts',{'cloudflare:workers':{waitUntil(){}},'../../../lib/feed-object-cleanup':{cleanupFeedObjects:async()=>{cleanup.push(true);}},'../../../lib/scan-lanes':lanes,'../../../lib/security':security,'../../../lib/storage':{config:()=>({SCANNER_TOKEN:secret})},'../../../lib/scanner':{scan:async lane=>{calls.push(lane);return {sources:[],nextCheck:Date.now()+1000};}}});
+ assert.equal((await route.POST(new Request('https://example.test/api/scan?lane=penny',{method:'POST'}))).status,401);
+ assert.equal(calls.length,0);
+ assert.equal((await route.POST(new Request('https://example.test/api/scan?lane=penny',{method:'POST',headers:{Authorization:'Bearer '+secret}}))).status,200);
+ assert.deepEqual(calls,['penny']);assert.equal(cleanup.length,0);
 });

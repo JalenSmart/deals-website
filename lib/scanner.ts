@@ -1,4 +1,4 @@
-import { fastSource, type ScanLane } from "./scan-lanes";
+import { fastSource, pennySource, validScanLane, type ScanLane } from "./scan-lanes";
 import { getProviders, validDeal, SourceError, bestbuyRefresh } from "./providers";
 import { claim, release, config, getRecord, putRecord, writeDeals, readSourceSummaries, readPublisherExpiries, readDeals, storageName, cleanup, cleanupRecords, withdrawDeals, consumeLimit, readWatchedDeals,completeHostedPromotion,completeHostedDiscoveries } from "./storage";
 import type { Catalog, SourceStatus } from "./catalog";
@@ -9,10 +9,12 @@ export type ScanStatus = SourceStatus & {nextCheck:number; failures:number; last
 export async function revision(){return (await getRecord<{value:string}>("catalog:revision"))?.value||"initial";}
 export async function changed(){await putRecord("catalog:revision","system",{value:crypto.randomUUID()});}
 export async function scan(lane:ScanLane="all") {
-  if(lane!=="all"&&lane!=="fast"&&lane!=="heavy")throw new Error("Invalid scan lane");
+  if(!validScanLane(lane))throw new Error("Invalid scan lane");
   const owner=crypto.randomUUID(), settings=config();
   const isFast=(id:string)=>fastSource(id,!!settings.KEEPA_API_KEY,!!settings.BESTBUY_API_KEY);
-  const providers=getProviders(settings).filter(p=>lane==="all"||(lane==="fast"?isFast(p.id):!isFast(p.id)));
+  // Keep priority sources in heavy as a rollout/failure fallback for older
+  // schedulers. Shared source leases and due times prevent duplicate requests.
+  const providers=getProviders(settings).filter(p=>lane==="all"||(lane==="penny"?pennySource(p.id):lane==="fast"?isFast(p.id):!isFast(p.id)));
   const results:ScanStatus[]=[];
   // One projected schedule read avoids a database request for every sleeping store.
   // Due sources still reload their full state before and after taking their lease.
@@ -98,14 +100,16 @@ export async function scan(lane:ScanLane="all") {
     } finally {await release(`scanner:${p.id}`,owner);}
   };
   const heavy=providers.filter(p=>!isFast(p.id)).map(p=>{const status=schedule.get(p.id);return {p,next:canRetryHarborRuntimeFix(status)?0:status?.nextCheck||0};});
-  heavy.sort((a,b)=>a.next-b.next);let remainingNext=Date.now()+30000;
+  // A full local invocation also starts penny-capable sources first. Scheduled
+  // runners use the independent penny lane so unrelated HTML cannot hold it up.
+  heavy.sort((a,b)=>Number(pennySource(b.p.id))-Number(pennySource(a.p.id))||a.next-b.next);let remainingNext=Date.now()+30000;
   await Promise.all([
     Promise.all(providers.filter(p=>isFast(p.id)).map(execute)),
     (async()=>{const began=Date.now();for(let i=0;i<heavy.length;i++){if(Date.now()-began>20000){remainingNext=Math.min(remainingNext,...heavy.slice(i).map(x=>x.next));break;}await execute(heavy[i].p);}})()
   ]);
   await putRecord("scanner:heartbeat","system",{at:new Date().toISOString()});
-  if(lane!=="fast"&&storageName()==='D1'&&await claim('cleanup:records',owner,30000))await cleanupRecords();
-  if(lane!=="fast"&&await claim("cleanup",owner,3600000)){await cleanup();const {cleanupProducts}=await import('./product-repository');await cleanupProducts();}
+  if((lane==="all"||lane==="heavy")&&storageName()==='D1'&&await claim('cleanup:records',owner,30000))await cleanupRecords();
+  if((lane==="all"||lane==="heavy")&&await claim("cleanup",owner,3600000)){await cleanup();const {cleanupProducts}=await import('./product-repository');await cleanupProducts();}
   const scheduled=results.filter(s=>providers.some(p=>p.id===s.id&&p.configured&&!p.external));
   return {sources:results.map(({scopeIds,cursor,...s})=>s),nextCheck:Math.max(Date.now(),Math.min(remainingNext,Date.now()+30000,...scheduled.map(s=>s.nextCheck)))};
 }

@@ -6,7 +6,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash,webcrypto} from 'node:crypto';
 import {setImmediate as turn,setTimeout as pause} from 'node:timers/promises';
-import vm from 'node:vm';
+import {runFeedModule} from './feed-module-harness.mjs';
 
 const site=process.env.CACHE_LIFETIME_SITE||fileURLToPath(new URL('../',import.meta.url));
 const require=createRequire(site+'/package.json'),ts=require('typescript');
@@ -39,7 +39,7 @@ function harness(kind){
     './security':{digest:async text=>createHash('sha256').update(text).digest('hex')},
     './stores':{retailerDirectory:[],nearbyBrands:[]},'./catalog':catalogModule,'./coupons':couponsModule,'./feed-query':queryModule,'./coupon-catalog':candidateModule,'./feed-codec':codecModule,
   };
-  const exports={};vm.runInNewContext(compiled[kind],{exports,require:key=>{if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;assert.ok(key in deps,'Unexpected import '+key);return deps[key];},Date:Clock,crypto:webcrypto,URLSearchParams,URL,Map,Set,Array,Object,Number,Math,JSON,Promise,Error,TypeError,RangeError,setTimeout,clearTimeout,btoa,atob});
+  const exports={};runFeedModule(compiled[kind],{exports,require:key=>{if(key==='./feed-timing'||key==='../../../lib/feed-timing')return feedTiming;assert.ok(key in deps,'Unexpected import '+key);return deps[key];},Date:Clock,crypto:webcrypto,URLSearchParams,URL,Map,Set,Array,Object,Number,Math,JSON,Promise,Error,TypeError,RangeError,setTimeout,clearTimeout,btoa,atob});
   return {s,call:query=>(kind==='feed'?exports.feed:exports.couponFeed)(new URLSearchParams(query)),rows:result=>kind==='feed'?result.results:result.rows};
 }
 

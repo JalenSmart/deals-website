@@ -102,14 +102,14 @@ test('only the authenticated scan route invokes scanning and retains exact lane 
   assert.deepEqual(calls,['all','heavy','fast']);
 });
 
-test('scheduled worker drives both fixed production lanes with zero visitor reads',async()=>{
+test('scheduled worker drives all three fixed production lanes with zero visitor reads',async()=>{
   const {createRunner,runScheduledLanes,SCAN_URL}=await import(pathToFileURL(`${site}/worker/scheduled-scanner.mjs`));
   const calls=[];
-  // Independent clocks keep the test from implying the two lane waits serialize.
+  // Independent clocks keep the test from implying the lane waits serialize.
   const run=(_env,lane)=>{let time=START;return createRunner({now:()=>time,sleep:async ms=>{time+=ms;},setTimer:()=>0,clearTimer:()=>{},
     fetchImpl:async(url,init)=>{calls.push({url,init,at:time});return Response.json({sources:[{id:'walmart',state:'live'}],nextCheck:time+30000});}})(_env,lane);};
   const out=await runScheduledLanes({SCANNER_TOKEN:'test-token-scanner-only',SITES_API_TOKEN:'test-token-sites-only'},run);
-  assert.equal(out.ok,true);assert.equal(calls.length,4);
-  for(const lane of ['fast','heavy'])assert.deepEqual(calls.filter(c=>c.url===SCAN_URL+'?lane='+lane).map(c=>c.at),[START,START+30000]);
+  assert.equal(out.ok,true);assert.equal(calls.length,6);
+  for(const lane of ['penny','fast','heavy'])assert.deepEqual(calls.filter(c=>c.url===SCAN_URL+'?lane='+lane).map(c=>c.at),[START,START+30000]);
   for(const call of calls){assert.equal(call.init.method,'POST');assert.equal(call.init.redirect,'manual');assert.ok(call.init.headers.Authorization);assert.equal(new URL(call.url).pathname,'/api/scan');}
 });

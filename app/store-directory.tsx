@@ -1,6 +1,7 @@
 "use client";
 import {useMemo,useState} from "react";
 import {ArrowRight,ExternalLink,Search,Store,Tag,X} from "lucide-react";
+import {Coins} from 'lucide-react';
 import Modal from "./modal";
 import {retailerDirectory} from "../lib/stores";
 import {useRetailerPromotions} from "./use-retailer-promotions";
@@ -69,6 +70,7 @@ export default function StoreDirectory({summary,onClose,onSelect,now=Date.now()}
           {publisher?.lastSuccess&&<small className="directory-checked">Last publisher refresh: <time dateTime={publisher.lastSuccess}>{new Date(publisher.lastSuccess).toLocaleString()}</time></small>}
         </div>
         <div className="directory-actions">
+          <a href={`/?pennyStore=${encodeURIComponent(row.id)}#penny-deals`} onClick={onClose} aria-label={`View one-cent watch for ${row.name}`} title={`One-cent watch for ${row.name}`}><Coins size={16}/></a>
           {row.count>0&&<button onClick={()=>{onSelect(row.id);onClose();}} aria-label={`Browse ${row.name} deals`}><ArrowRight size={18}/></button>}
           {row.discoveryCount>0&&<a href={`/coupons?store=${encodeURIComponent(row.id)}#official-coupon-discoveries`} onClick={onClose} aria-label={`View original coupons for ${row.name}`} title={`View original coupons for ${row.name}`}><Tag size={16}/></a>}
           {row.reportCount>0&&<a href={`/coupons?store=${encodeURIComponent(row.id)}#store-offers`} onClick={onClose} aria-label={`View publisher reports for ${row.name}`} title={`View publisher reports for ${row.name}`}><Store size={16}/></a>}

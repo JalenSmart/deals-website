@@ -1,5 +1,5 @@
 export const SCAN_URL = 'https://price-deals-radar.jonathandc-dev.chatgpt.site/api/scan';
-export const LANE_CALL_LIMITS = Object.freeze({ all: 12, fast: 12, heavy: 4 });
+export const LANE_CALL_LIMITS = Object.freeze({ all: 12, penny: 4, fast: 12, heavy: 4 });
 export const BOUNDS = Object.freeze({ pollWindowMs: 55_000, hardDeadlineMs: 70_000, requestTimeoutMs: 70_000, minPollMs: 1_000, maxCalls: 12, maxFailures: 3, maxBodyBytes: 131_072 });
 
 function secret(value) {
@@ -59,7 +59,7 @@ export function createRunner({
     const start = now(), pollUntil = start + BOUNDS.pollWindowMs, hardUntil = start + BOUNDS.hardDeadlineMs;
     let calls = 0, failures = 0, scans = 0, sourceErrors = 0, lastHttpStatus = null, nextCheck = null;
     const result = (ok, reason) => ({ ok, reason, calls, scans, sourceErrors, lastHttpStatus, nextCheck, durationMs: Math.max(0, now() - start) });
-    if (lane !== 'all' && lane !== 'fast' && lane !== 'heavy') return result(false, 'invalid-lane');
+    if (lane !== 'all' && lane !== 'penny' && lane !== 'fast' && lane !== 'heavy') return result(false, 'invalid-lane');
     const maxCalls = LANE_CALL_LIMITS[lane];
     const scanUrl = lane === 'all' ? SCAN_URL : `${SCAN_URL}?lane=${lane}`;
     const scannerToken = secret(env.SCANNER_TOKEN), sitesToken = secret(env.SITES_API_TOKEN);
@@ -121,7 +121,7 @@ export function createRunner({
 
 export const runScheduled = createRunner();
 export async function runScheduledLanes(env, run = runScheduled) {
-  const outcomes = await Promise.all(['fast', 'heavy'].map(async lane => {
+  const outcomes = await Promise.all(['penny', 'fast', 'heavy'].map(async lane => {
     try { return { lane, ...await run(env, lane) }; }
     catch { return { lane, ok: false, reason: 'runner-failed', calls: 0, scans: 0 }; }
   }));

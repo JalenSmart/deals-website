@@ -9,6 +9,7 @@ import {outbound} from '../lib/affiliate.ts';
 import {SourceError,retailCategory} from '../lib/retailer-core.ts';
 import {compile} from './v25-ux-harness.mjs';
 import * as harbor from '../lib/harborfreight-coupons.ts';
+import * as lanes from '../lib/scan-lanes.ts';
 const now=Date.parse('2026-09-13T23:30:00Z');
 const merchant={retailerId:'walmart',name:'Walmart',url:'https://www.dealnews.com/s321/Walmart/?rss=1'};
 const offer=(patch={})=>({id:'123',title:'Example headphones for $20',retailer:'Walmart',price:'19.99',description:'<p>Available online. Use coupon code "SAVE20".</p>',published:'Sun, 13 Sep 2026 12:00:00 GMT',expires:'2026-12-01T00:00:00Z',...patch});
@@ -61,7 +62,7 @@ test('publisher outbound rules preserve referral and reject alternate hosts or p
 function scannerHarness({limit=true,failure=false}={}){
  const records=new Map(),calls=[],writes=[];class FixedDate extends Date{static now(){return now;}}
  const source=(id)=>({id:`dealnews-${id}`,name:id,configured:true,intervalMs:600000,ttlMs:1800000,run:async()=>{calls.push(id);if(failure)throw new SourceError('rate limited',900000,429);return{deals:[],publisherFeed:{retailerId:id,retailer:id,observedAt:new Date(now).toISOString(),entries:[],feedUrl:merchant.url,rejected:0},snapshot:false};}});
- const scanner=compile('lib/scanner.ts',{'./harborfreight-coupons':harbor,'./scan-lanes':{fastSource:()=>false},'./providers':{getProviders:()=>[source('walmart'),source('target')],validDeal:()=>true,SourceError},'./storage':{config:()=>({}),storageName:()=> 'test',readSourceSummaries:async()=>Array.from(records,([key,value])=>key.startsWith('source:')?{...value,id:value.id??key.slice(7)}:null).filter(Boolean),getRecord:async key=>records.get(key),putRecord:async(key,kind,value)=>{records.set(key,value);writes.push({key,kind,value});},consumeLimit:async()=>limit,claim:async key=>key!=='cleanup',release:async()=>{},writeDeals:async()=>{},withdrawDeals:async()=>{}},'./public-collector':{},'./public-images':{}},{Date:FixedDate,crypto:webcrypto});
+ const scanner=compile('lib/scanner.ts',{'./harborfreight-coupons':harbor,'./scan-lanes':lanes,'./providers':{getProviders:()=>[source('walmart'),source('target')],validDeal:()=>true,SourceError},'./storage':{config:()=>({}),storageName:()=> 'test',readSourceSummaries:async()=>Array.from(records,([key,value])=>key.startsWith('source:')?{...value,id:value.id??key.slice(7)}:null).filter(Boolean),getRecord:async key=>records.get(key),putRecord:async(key,kind,value)=>{records.set(key,value);writes.push({key,kind,value});},consumeLimit:async()=>limit,claim:async key=>key!=='cleanup',release:async()=>{},writeDeals:async()=>{},withdrawDeals:async()=>{}},'./public-collector':{},'./public-images':{}},{Date:FixedDate,crypto:webcrypto});
  return{records,calls,writes,run:()=>scanner.scan('heavy')};
 }
 test('a publisher rate-limit response pauses sibling merchant feeds',async()=>{const h=scannerHarness({failure:true});await h.run();assert.deepEqual(h.calls,['walmart']);assert.equal(h.records.get('publisher:dealnews:cooldown').until,now+900000);assert.equal(h.records.get('source:dealnews-target').state,'pending');});

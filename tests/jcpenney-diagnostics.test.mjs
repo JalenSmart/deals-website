@@ -8,7 +8,9 @@ const errorFor=(html,meta)=>{try{parser.parseJCPenneyPromotions(html,now,meta);a
 
 test('response metadata does not change recognized coupon output',()=>{
  const html=readFileSync(new URL('./fixtures/jcpenney-promotions.html',import.meta.url),'utf8');
- const rows=parser.parseJCPenneyPromotions(html,now);assert.equal(rows.entries.length,4);
+ const rows=parser.parseJCPenneyPromotions(html,now);
+ assert.deepEqual(rows.entries.filter(row=>row.code!==null).map(row=>row.code),['BEDROOM','LV2TEACH','4U2SAVE','4BLUSH']);
+ assert.deepEqual(rows.entries.filter(row=>row.code===null).map(row=>row.inStoreRedemption),['teacher-id','original-barcode']);
  assert.deepEqual(parser.parseJCPenneyPromotions(html,now,{status:200,contentType:'text/html; charset=utf-8'}),rows);
 });
 test('recognition diagnostics cannot publish arbitrary page, link or header values',()=>{

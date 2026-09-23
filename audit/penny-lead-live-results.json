@@ -1,0 +1,3035 @@
+{
+  "leads": [
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1012388248",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "800 Lumen LED Rechargeable Detachable Tripod Work Light",
+      "productId": "1012388248",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/335104182",
+      "reportedAt": {
+        "value": "2026-09-19T00:13:32.855Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-08-08T07:23:37.008Z",
+        "precision": "instant"
+      },
+      "reportCount": 0,
+      "states": [],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1003565875",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Wireless TV Headphones in Black",
+      "productId": "1003565875",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/306315853",
+      "reportedAt": {
+        "value": "2026-09-18T23:04:37.460Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-09T01:45:57.220Z",
+        "precision": "instant"
+      },
+      "reportCount": 0,
+      "states": [],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1010741772",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "32 oz. Portable Pet Carpet Cleaner Solution for Portable Spot Cleaners, Premixed, Eliminates Pet Stains and Odors",
+      "productId": "1010741772",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/328418511",
+      "reportedAt": {
+        "value": "2026-09-18T23:03:35.320Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-18T21:51:26.562Z",
+        "precision": "instant"
+      },
+      "reportCount": 2,
+      "states": [
+        "HI",
+        "NY"
+      ],
+      "cities": [
+        {
+          "state": "HI",
+          "city": "Kapolei",
+          "count": 1
+        },
+        {
+          "state": "NY",
+          "city": "Cheektowaga",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1004552787",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "5-in-1 Multi-Position Pro 26 ft. Reach Aluminum Telescoping Multi Position Ladder, 375 lb. Load Capacity Type IAA Duty",
+      "productId": "1004552787",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Werner-5-in-1-Multi-Position-Pro-26-ft-Reach-Aluminum-Telescoping-Multi-Position-Ladder-375-lb-Load-Capacity-Type-IAA-Duty-MT-26IAAXTHD/313982744",
+      "reportedAt": {
+        "value": "2026-09-18T22:53:02.854Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2025-12-30T20:41:16.306Z",
+        "precision": "instant"
+      },
+      "reportCount": 0,
+      "states": [],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1009743788",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "18ft Reach Aluminum 6-in-1 Multi-Max Pro Multi-Position Ladder, 375lbs. Load Capacity Type IAA Duty Rating",
+      "productId": "1009743788",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/325924482",
+      "reportedAt": {
+        "value": "2026-09-18T22:09:41.143Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-14T23:45:44.794Z",
+        "precision": "instant"
+      },
+      "reportCount": 0,
+      "states": [],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1007712596",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Packout 19.5 in. W x 14.7 in. H x 14.5 in. D Cabinet in Red (1-Piece)",
+      "productId": "1007712596",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Milwaukee-Packout-19-5-in-W-x-14-7-in-H-x-14-5-in-D-Cabinet-in-Red-1-Piece-48-22-8445/320324795",
+      "reportedAt": {
+        "value": "2026-09-18T17:15:56.832Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-02-01T08:00:33.045Z",
+        "precision": "instant"
+      },
+      "reportCount": 0,
+      "states": [],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1005249607",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Sadler 30 in. x 19 in. Round Steel Wood Burning Fire Pit in Rubbed Bronze",
+      "productId": "1005249607",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Hampton-Bay-Sadler-30-in-x-19-in-Round-Steel-Wood-Burning-Fire-Pit-in-Rubbed-Bronze-OFW284R-HD/312727258",
+      "reportedAt": {
+        "value": "2026-09-18T12:49:22.253Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-14T03:07:39.229Z",
+        "precision": "instant"
+      },
+      "reportCount": 3,
+      "states": [
+        "FL",
+        "NC"
+      ],
+      "cities": [
+        {
+          "state": "FL",
+          "city": "Jacksonville",
+          "count": 2
+        },
+        {
+          "state": "NC",
+          "city": "Asheville",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:490054",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Complete Magnetic Locking System",
+      "productId": "490054",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Safety-1st-Complete-Magnetic-Locking-System-HS132/100159916",
+      "reportedAt": {
+        "value": "2026-09-18T12:25:28.396Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-18T12:25:28.396Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "AL"
+      ],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1005874031",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Milwaukee PACKOUT 22.3 in. Black Resin Racking Kit with Metal Reinforced Frame and Integrated Handle",
+      "productId": "1005874031",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Milwaukee-PACKOUT-22-3-in-Black-Resin-Racking-Kit-with-Metal-Reinforced-Frame-and-Integrated-Handle-48-22-8480/315059819",
+      "reportedAt": {
+        "value": "2026-09-18T05:20:16.323Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-04T20:32:20.693Z",
+        "precision": "instant"
+      },
+      "reportCount": 3,
+      "states": [
+        "PA",
+        "AK",
+        "NM"
+      ],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1007475669",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Classic Single Handle Pull Down Sprayer Kitchen Faucet in Stainless Steel",
+      "productId": "1007475669",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Delta-Classic-Single-Handle-Pull-Down-Sprayer-Kitchen-Faucet-in-Stainless-Steel-19810-SS-DST/319900713",
+      "reportedAt": {
+        "value": "2026-09-18T01:46:52.553Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-08-06T03:15:48.102Z",
+        "precision": "instant"
+      },
+      "reportCount": 2,
+      "states": [
+        "GA",
+        "TX"
+      ],
+      "cities": [
+        {
+          "state": "GA",
+          "city": "Marietta",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "Austin",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1005706244",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Large Polyurethane Grip Work Gloves (4-Pack)",
+      "productId": "1005706244",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/314420583",
+      "reportedAt": {
+        "value": "2026-09-18T01:31:34.784Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-11T03:09:52.031Z",
+        "precision": "instant"
+      },
+      "reportCount": 0,
+      "states": [],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1000288829",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Spa 24.5 in. W x 18.75 in. D x 35.5 in. H Single Sink Bath Vanity in White with White Cultured Marble Top",
+      "productId": "1000288829",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Glacier-Bay-Spa-24-5-in-W-x-18-75-in-D-x-35-5-in-H-Single-Sink-Bath-Vanity-in-White-with-White-Cultured-Marble-Top-PPSPAWHT24MY/304532229",
+      "reportedAt": {
+        "value": "2026-09-18T01:31:04.567Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-01-13T03:28:24.035Z",
+        "precision": "instant"
+      },
+      "reportCount": 11,
+      "states": [
+        "MA",
+        "FL",
+        "CA",
+        "NY"
+      ],
+      "cities": [
+        {
+          "state": "MA",
+          "city": "Seekonk",
+          "count": 1
+        },
+        {
+          "state": "MA",
+          "city": "Danvers",
+          "count": 1
+        },
+        {
+          "state": "NY",
+          "city": "Albany",
+          "count": 2
+        },
+        {
+          "state": "NY",
+          "city": "Brooklyn",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Temecula",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Clovis",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Fresno",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1009074829",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "ONE+ HP 18V Brushless Bagless Cordless Pet Mesh Filter Stick Vacuum Cleaner (Tool Only)",
+      "productId": "1009074829",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/323830662",
+      "reportedAt": {
+        "value": "2026-09-17T13:02:54.603Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2025-12-30T20:41:16.306Z",
+        "precision": "instant"
+      },
+      "reportCount": 232,
+      "states": [
+        "NY",
+        "WA",
+        "AZ",
+        "PA",
+        "NJ",
+        "MA",
+        "VA",
+        "GA",
+        "CA",
+        "TX",
+        "MD",
+        "MI",
+        "WI",
+        "FL",
+        "CT",
+        "TN",
+        "NC",
+        "IA",
+        "OH",
+        "MN",
+        "NH",
+        "IL",
+        "ID",
+        "OR",
+        "OK",
+        "UT",
+        "NM",
+        "AL",
+        "CO",
+        "ME",
+        "LA"
+      ],
+      "cities": [
+        {
+          "state": "WA",
+          "city": "Vancouver",
+          "count": 1
+        },
+        {
+          "state": "WA",
+          "city": "Kennewick",
+          "count": 1
+        },
+        {
+          "state": "WA",
+          "city": "Spanaway",
+          "count": 1
+        },
+        {
+          "state": "WA",
+          "city": "Seattle",
+          "count": 1
+        },
+        {
+          "state": "WA",
+          "city": "Kent",
+          "count": 1
+        },
+        {
+          "state": "AZ",
+          "city": "Sierra Vista",
+          "count": 1
+        },
+        {
+          "state": "AZ",
+          "city": "Phoenix",
+          "count": 2
+        },
+        {
+          "state": "AZ",
+          "city": "Yuma",
+          "count": 2
+        },
+        {
+          "state": "AZ",
+          "city": "Mesa",
+          "count": 1
+        },
+        {
+          "state": "AZ",
+          "city": "Avondale",
+          "count": 1
+        },
+        {
+          "state": "AZ",
+          "city": "Scottsdale",
+          "count": 2
+        },
+        {
+          "state": "PA",
+          "city": "Philadelphia",
+          "count": 1
+        },
+        {
+          "state": "PA",
+          "city": "Conshohocken",
+          "count": 1
+        },
+        {
+          "state": "PA",
+          "city": "Harrisburg",
+          "count": 1
+        },
+        {
+          "state": "PA",
+          "city": "Meadville",
+          "count": 1
+        },
+        {
+          "state": "PA",
+          "city": "Johnstown",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Santa Clara",
+          "count": 2
+        },
+        {
+          "state": "CA",
+          "city": "Fresno",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Los Angeles",
+          "count": 3
+        },
+        {
+          "state": "CA",
+          "city": "El Monte",
+          "count": 2
+        },
+        {
+          "state": "CA",
+          "city": "Merced",
+          "count": 2
+        },
+        {
+          "state": "CA",
+          "city": "Whittier",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "San Diego",
+          "count": 2
+        },
+        {
+          "state": "CA",
+          "city": "Riverside",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Chula Vista",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Alhambra",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "San Mateo",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Oceanside",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "San Jose",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Mission Viejo",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Stockton",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "El Paso",
+          "count": 2
+        },
+        {
+          "state": "TX",
+          "city": "Harlingen",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "Webster",
+          "count": 2
+        },
+        {
+          "state": "TX",
+          "city": "Waco",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "Houston",
+          "count": 3
+        },
+        {
+          "state": "TX",
+          "city": "Missouri City",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "McKinney",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "Wylie",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "Austin",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "Baytown",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "West Palm Beach",
+          "count": 2
+        },
+        {
+          "state": "FL",
+          "city": "Brandon",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "Yulee",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "Key West",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "Lakeland",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "Marathon",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "Cape Coral",
+          "count": 2
+        },
+        {
+          "state": "FL",
+          "city": "Gainesville",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "Jacksonville",
+          "count": 1
+        },
+        {
+          "state": "NY",
+          "city": "Brooklyn",
+          "count": 3
+        },
+        {
+          "state": "NY",
+          "city": "Greece",
+          "count": 1
+        },
+        {
+          "state": "NY",
+          "city": "Freeport",
+          "count": 2
+        },
+        {
+          "state": "NY",
+          "city": "Queens",
+          "count": 3
+        },
+        {
+          "state": "NY",
+          "city": "The Bronx",
+          "count": 1
+        },
+        {
+          "state": "NY",
+          "city": "Levittown",
+          "count": 1
+        },
+        {
+          "state": "NY",
+          "city": "East Syracuse",
+          "count": 1
+        },
+        {
+          "state": "NY",
+          "city": "Deer Park",
+          "count": 1
+        },
+        {
+          "state": "NY",
+          "city": "Albany",
+          "count": 2
+        },
+        {
+          "state": "CT",
+          "city": "Manchester",
+          "count": 1
+        },
+        {
+          "state": "CT",
+          "city": "Hamden",
+          "count": 1
+        },
+        {
+          "state": "GA",
+          "city": "Moultrie",
+          "count": 1
+        },
+        {
+          "state": "GA",
+          "city": "Marietta",
+          "count": 2
+        },
+        {
+          "state": "GA",
+          "city": "McDonough",
+          "count": 1
+        },
+        {
+          "state": "GA",
+          "city": "Loganville",
+          "count": 1
+        },
+        {
+          "state": "GA",
+          "city": "Dalton",
+          "count": 1
+        },
+        {
+          "state": "IA",
+          "city": "Sioux City",
+          "count": 2
+        },
+        {
+          "state": "MN",
+          "city": "Rochester",
+          "count": 1
+        },
+        {
+          "state": "MN",
+          "city": "Forest Lake",
+          "count": 1
+        },
+        {
+          "state": "MN",
+          "city": "Apple Valley",
+          "count": 1
+        },
+        {
+          "state": "OH",
+          "city": "Cincinnati",
+          "count": 1
+        },
+        {
+          "state": "OH",
+          "city": "Euclid",
+          "count": 1
+        },
+        {
+          "state": "OH",
+          "city": "Dublin",
+          "count": 1
+        },
+        {
+          "state": "OH",
+          "city": "Columbus",
+          "count": 1
+        },
+        {
+          "state": "NH",
+          "city": "Plaistow",
+          "count": 1
+        },
+        {
+          "state": "NC",
+          "city": "Wilmington",
+          "count": 1
+        },
+        {
+          "state": "NC",
+          "city": "Charlotte",
+          "count": 3
+        },
+        {
+          "state": "NC",
+          "city": "Kannapolis",
+          "count": 1
+        },
+        {
+          "state": "WI",
+          "city": "Milwaukee",
+          "count": 1
+        },
+        {
+          "state": "ID",
+          "city": "Nampa",
+          "count": 1
+        },
+        {
+          "state": "MD",
+          "city": "Waldorf",
+          "count": 3
+        },
+        {
+          "state": "MD",
+          "city": "Upper Marlboro",
+          "count": 1
+        },
+        {
+          "state": "OR",
+          "city": "Portland",
+          "count": 1
+        },
+        {
+          "state": "IL",
+          "city": "Chicago",
+          "count": 3
+        },
+        {
+          "state": "IL",
+          "city": "Matteson",
+          "count": 1
+        },
+        {
+          "state": "TN",
+          "city": "Kingsport",
+          "count": 1
+        },
+        {
+          "state": "TN",
+          "city": "Nashville",
+          "count": 2
+        },
+        {
+          "state": "MA",
+          "city": "Chicopee",
+          "count": 1
+        },
+        {
+          "state": "MA",
+          "city": "Somerset",
+          "count": 1
+        },
+        {
+          "state": "OK",
+          "city": "Oklahoma City",
+          "count": 1
+        },
+        {
+          "state": "NJ",
+          "city": "Jersey City",
+          "count": 1
+        },
+        {
+          "state": "NJ",
+          "city": "Ewing Township",
+          "count": 1
+        },
+        {
+          "state": "NJ",
+          "city": "Bloomfield",
+          "count": 1
+        },
+        {
+          "state": "AL",
+          "city": "Scottsboro",
+          "count": 1
+        },
+        {
+          "state": "MI",
+          "city": "Dearborn",
+          "count": 1
+        },
+        {
+          "state": "CO",
+          "city": "Fort Collins",
+          "count": 1
+        },
+        {
+          "state": "VA",
+          "city": "Harrisonburg",
+          "count": 1
+        },
+        {
+          "state": "VA",
+          "city": "Charlottesville",
+          "count": 1
+        },
+        {
+          "state": "LA",
+          "city": "Lafayette",
+          "count": 1
+        },
+        {
+          "state": "UT",
+          "city": "Salt Lake City",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1007587063",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "4 ft. Green Steel Edging with 4 Stakes",
+      "productId": "1007587063",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Vigoro-4-ft-Green-Steel-Edging-with-4-Stakes-867304/322685671",
+      "reportedAt": {
+        "value": "2026-09-16T22:36:24.748Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-16T22:36:24.748Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "NY"
+      ],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1007466112",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "5.2 lbs. Every Night Firelogs (4-Pack)",
+      "productId": "1007466112",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/319495129",
+      "reportedAt": {
+        "value": "2026-09-16T21:47:59.604Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-10T08:28:36.381Z",
+        "precision": "instant"
+      },
+      "reportCount": 12,
+      "states": [
+        "MD",
+        "CA",
+        "MN",
+        "MI",
+        "PA",
+        "NH",
+        "MA",
+        "WA",
+        "MO"
+      ],
+      "cities": [
+        {
+          "state": "MD",
+          "city": "Aspen Hill",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Red Bluff",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Fresno",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Rancho Cucamonga",
+          "count": 1
+        },
+        {
+          "state": "MN",
+          "city": "Brooklyn Park",
+          "count": 2
+        },
+        {
+          "state": "MI",
+          "city": "Benton Harbor",
+          "count": 1
+        },
+        {
+          "state": "PA",
+          "city": "Cumberland County",
+          "count": 1
+        },
+        {
+          "state": "NH",
+          "city": "Salem",
+          "count": 1
+        },
+        {
+          "state": "MA",
+          "city": "Mansfield",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1012951109",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Medium Anti-Vibration Work Glove",
+      "productId": "1012951109",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/331064755",
+      "reportedAt": {
+        "value": "2026-09-16T17:27:11.666Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-16T15:11:50.490Z",
+        "precision": "instant"
+      },
+      "reportCount": 2,
+      "states": [
+        "NY"
+      ],
+      "cities": [
+        {
+          "state": "NY",
+          "city": "Johnson City",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1005309095",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "X-Large High Visibility Level 2 Cut Resistant Polyurethane Dipped Work Gloves (3-Pack)",
+      "productId": "1005309095",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/313011126",
+      "reportedAt": {
+        "value": "2026-09-16T16:19:07.763Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-16T16:19:07.763Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "GA"
+      ],
+      "cities": [
+        {
+          "state": "GA",
+          "city": "Marietta",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1012951111",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Large Anti-Vibration Work Glove",
+      "productId": "1012951111",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/331064756",
+      "reportedAt": {
+        "value": "2026-09-16T15:11:50.123Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-14T17:23:12.892Z",
+        "precision": "instant"
+      },
+      "reportCount": 3,
+      "states": [
+        "PA",
+        "WA",
+        "NY"
+      ],
+      "cities": [
+        {
+          "state": "WA",
+          "city": "Gig Harbor",
+          "count": 1
+        },
+        {
+          "state": "NY",
+          "city": "Johnson City",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1008625777",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "ONE+ 18V Cordless 6 Gal. Wet Dry Vacuum (Tool Only)",
+      "productId": "1008625777",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/RYOBI-ONE-18V-Cordless-6-Gal-Wet-Dry-Vacuum-Tool-Only-PCL735B/322603585",
+      "reportedAt": {
+        "value": "2026-09-16T03:28:12.294Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-04-22T20:20:22.414Z",
+        "precision": "instant"
+      },
+      "reportCount": 34,
+      "states": [
+        "TX",
+        "WI",
+        "NY",
+        "FL",
+        "IL",
+        "WA",
+        "IN",
+        "NC",
+        "SC",
+        "CO",
+        "GA",
+        "AZ",
+        "NJ",
+        "AL",
+        "CA"
+      ],
+      "cities": [
+        {
+          "state": "TX",
+          "city": "Cedar Park",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "Arlington",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "San Antonio",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "Fort Lauderdale",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "New Port Richey",
+          "count": 1
+        },
+        {
+          "state": "WA",
+          "city": "Vancouver",
+          "count": 1
+        },
+        {
+          "state": "WA",
+          "city": "Kennewick",
+          "count": 1
+        },
+        {
+          "state": "WI",
+          "city": "West Allis",
+          "count": 1
+        },
+        {
+          "state": "NC",
+          "city": "Kannapolis",
+          "count": 1
+        },
+        {
+          "state": "NY",
+          "city": "The Bronx",
+          "count": 1
+        },
+        {
+          "state": "AZ",
+          "city": "Bullhead City",
+          "count": 1
+        },
+        {
+          "state": "GA",
+          "city": "Columbus",
+          "count": 2
+        },
+        {
+          "state": "CA",
+          "city": "Los Angeles",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:877517",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Hampton 30 in. W x 21 in. D x 33.5 in. H Bath Vanity Cabinet without Top in White",
+      "productId": "877517",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/202529974",
+      "reportedAt": {
+        "value": "2026-09-16T02:41:21.658Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-16T02:41:21.658Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "TX"
+      ],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1004630130",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "LED Moon Puck Light (2-Pack)",
+      "productId": "1004630130",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/309293716",
+      "reportedAt": {
+        "value": "2026-09-16T02:30:35.578Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-16T02:30:35.578Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "PA"
+      ],
+      "cities": [
+        {
+          "state": "PA",
+          "city": "Warrington",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1000548177",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Wireless Motion Activated Integrated LED Mini Spotlight, Brown",
+      "productId": "1000548177",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Mr-Beams-Wireless-Motion-Activated-Integrated-LED-Mini-Spotlight-Brown-MB310/205403777",
+      "reportedAt": {
+        "value": "2026-09-16T02:30:35.056Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-16T02:30:35.056Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "PA"
+      ],
+      "cities": [
+        {
+          "state": "PA",
+          "city": "Warrington",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1015012879",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "ONE+ 18V Cordless 4 in. Clamp Fan Tools Only (2-Pack)",
+      "productId": "1015012879",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/339193778",
+      "reportedAt": {
+        "value": "2026-09-16T01:35:47.337Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-15T01:13:46.196Z",
+        "precision": "instant"
+      },
+      "reportCount": 3,
+      "states": [
+        "NJ",
+        "NY",
+        "MA"
+      ],
+      "cities": [
+        {
+          "state": "NY",
+          "city": "Queens",
+          "count": 1
+        },
+        {
+          "state": "MA",
+          "city": "Brockton",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1002938103",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Crossridge 30 in. 50,000 BTU Antique Bronze Gas Fire Pit Table",
+      "productId": "1002938103",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/304082055",
+      "reportedAt": {
+        "value": "2026-09-15T04:30:03.868Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-09T13:58:02.872Z",
+        "precision": "instant"
+      },
+      "reportCount": 11,
+      "states": [
+        "PA",
+        "MA",
+        "TX",
+        "CA",
+        "SC",
+        "IL",
+        "FL",
+        "VA"
+      ],
+      "cities": [
+        {
+          "state": "TX",
+          "city": "Dallas",
+          "count": 2
+        },
+        {
+          "state": "TX",
+          "city": "Plano",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "Palm Bay",
+          "count": 1
+        },
+        {
+          "state": "VA",
+          "city": "Colonial Heights",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1007823874",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "DEWALT 66 in. Aluminum Landscape Rake",
+      "productId": "1007823874",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/DEWALT-66-in-Aluminum-Landscape-Rake-DXLHA2618/320035534",
+      "reportedAt": {
+        "value": "2026-09-15T02:18:05.021Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-15T02:18:05.021Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "WA"
+      ],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "kcl-dollar-general",
+      "sourceName": "The Krazy Coupon Lady",
+      "sourceUrl": "https://thekrazycouponlady.com/tips/store-hacks/dollar-general-penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.853Z",
+      "lastSeenAt": "2026-09-19T02:26:57.853Z",
+      "availability": "unknown",
+      "id": "kcl-dollar-general:74390001930",
+      "kind": "publisher-lead",
+      "retailerId": "dollargeneral",
+      "retailerName": "Dollar General",
+      "title": "Clover Valley Cola, 12 ct",
+      "productId": "74390001930",
+      "productIdType": "upc",
+      "productUrl": null,
+      "reportedAt": {
+        "value": "2026-09-15",
+        "precision": "day"
+      },
+      "states": [],
+      "cities": [],
+      "priceTerms": [
+        "Publisher penny-list lead; verify the exact barcode, price, and stock at your store."
+      ]
+    },
+    {
+      "sourceId": "kcl-dollar-general",
+      "sourceName": "The Krazy Coupon Lady",
+      "sourceUrl": "https://thekrazycouponlady.com/tips/store-hacks/dollar-general-penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.853Z",
+      "lastSeenAt": "2026-09-19T02:26:57.853Z",
+      "availability": "unknown",
+      "id": "kcl-dollar-general:74390001954",
+      "kind": "publisher-lead",
+      "retailerId": "dollargeneral",
+      "retailerName": "Dollar General",
+      "title": "Clover Valley Root Beer, 12 ct",
+      "productId": "74390001954",
+      "productIdType": "upc",
+      "productUrl": null,
+      "reportedAt": {
+        "value": "2026-09-15",
+        "precision": "day"
+      },
+      "states": [],
+      "cities": [],
+      "priceTerms": [
+        "Publisher penny-list lead; verify the exact barcode, price, and stock at your store."
+      ]
+    },
+    {
+      "sourceId": "kcl-dollar-general",
+      "sourceName": "The Krazy Coupon Lady",
+      "sourceUrl": "https://thekrazycouponlady.com/tips/store-hacks/dollar-general-penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.853Z",
+      "lastSeenAt": "2026-09-19T02:26:57.853Z",
+      "availability": "unknown",
+      "id": "kcl-dollar-general:74390001978",
+      "kind": "publisher-lead",
+      "retailerId": "dollargeneral",
+      "retailerName": "Dollar General",
+      "title": "Clover Valley Dr Topper Soda, 12 pk",
+      "productId": "74390001978",
+      "productIdType": "upc",
+      "productUrl": null,
+      "reportedAt": {
+        "value": "2026-09-15",
+        "precision": "day"
+      },
+      "states": [],
+      "cities": [],
+      "priceTerms": [
+        "Publisher penny-list lead; verify the exact barcode, price, and stock at your store."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1001411556",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Gerber Gator Machete Jr with 10.75 in. Blade (Sheath Included)",
+      "productId": "1001411556",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/303985523",
+      "reportedAt": {
+        "value": "2026-09-14T21:20:43.073Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-09T04:03:44.255Z",
+        "precision": "instant"
+      },
+      "reportCount": 9,
+      "states": [
+        "PA",
+        "TX",
+        "SC",
+        "GA",
+        "MS",
+        "HI",
+        "MI"
+      ],
+      "cities": [
+        {
+          "state": "PA",
+          "city": "Warrington",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "Dallas",
+          "count": 1
+        },
+        {
+          "state": "HI",
+          "city": "Lihue",
+          "count": 1
+        },
+        {
+          "state": "MI",
+          "city": "Benton Harbor",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1007466104",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Bannister 37 in. W x 19 in. D x 35 in. H Single Sink Freestanding Bath Vanity in White with White Cultured Marble Top",
+      "productId": "1007466104",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/319735856",
+      "reportedAt": {
+        "value": "2026-09-14T19:18:53.875Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-14T19:18:53.875Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "TX"
+      ],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1011509953",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "20 in. x 30.75 in. Wall Plate in Black",
+      "productId": "1011509953",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/329930935",
+      "reportedAt": {
+        "value": "2026-09-14T19:18:53.310Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-14T19:18:53.310Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "TX"
+      ],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1009093895",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Calandine Single-Handle Pull-Down Sprayer Kitchen Faucet with Soap Dispenser in Chrome",
+      "productId": "1009093895",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/323987234",
+      "reportedAt": {
+        "value": "2026-09-14T17:41:18.329Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-09T12:37:35.218Z",
+        "precision": "instant"
+      },
+      "reportCount": 3,
+      "states": [
+        "NY",
+        "CA",
+        "WA"
+      ],
+      "cities": [
+        {
+          "state": "NY",
+          "city": "Niagara Falls",
+          "count": 1
+        },
+        {
+          "state": "WA",
+          "city": "Olympia",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1014928574",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Harmony Sable 24 in. x 24 in. Brown Wood Slat Decorative Acoustic Sound Absorbing Panels (4-Pack/15.5 sq. ft.)",
+      "productId": "1014928574",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/339011935",
+      "reportedAt": {
+        "value": "2026-09-13T22:15:32.837Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-03T20:09:28.638Z",
+        "precision": "instant"
+      },
+      "reportCount": 4,
+      "states": [
+        "LA",
+        "CT",
+        "ID"
+      ],
+      "cities": [
+        {
+          "state": "LA",
+          "city": "Baton Rouge",
+          "count": 1
+        },
+        {
+          "state": "CT",
+          "city": "Waterford",
+          "count": 1
+        },
+        {
+          "state": "CT",
+          "city": "Glastonbury",
+          "count": 1
+        },
+        {
+          "state": "ID",
+          "city": "Idaho Falls",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1008056907",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Block Sharpener",
+      "productId": "1008056907",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/320541182",
+      "reportedAt": {
+        "value": "2026-09-13T20:17:39.306Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-09T04:03:44.494Z",
+        "precision": "instant"
+      },
+      "reportCount": 3,
+      "states": [
+        "PA",
+        "SC",
+        "VA"
+      ],
+      "cities": [
+        {
+          "state": "PA",
+          "city": "Warrington",
+          "count": 1
+        },
+        {
+          "state": "SC",
+          "city": "Bluffton",
+          "count": 1
+        },
+        {
+          "state": "VA",
+          "city": "Virginia Beach",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1003951328",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Highline Arc The Complete Solution 2-Piece 1.28 GPF Single Flush Elongated Toilet in White (Seat Included)",
+      "productId": "1003951328",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/KOHLER-Highline-Arc-The-Complete-Solution-2-Piece-1-28-GPF-Single-Flush-Elongated-Toilet-in-White-Seat-Included-K-78279-0/307908571",
+      "reportedAt": {
+        "value": "2026-09-13T20:08:14.160Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-06T02:32:57.370Z",
+        "precision": "instant"
+      },
+      "reportCount": 7,
+      "states": [
+        "IL",
+        "MO",
+        "MA",
+        "GA",
+        "LA",
+        "VA"
+      ],
+      "cities": [
+        {
+          "state": "IL",
+          "city": "Chicago",
+          "count": 1
+        },
+        {
+          "state": "MA",
+          "city": "Hadley",
+          "count": 1
+        },
+        {
+          "state": "VA",
+          "city": "Alexandria",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1001240182",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "13 ft. W x 20 ft. D x 12 ft. H Alpine-Style Garage-in-a-Box with Advanced-Engineered Fabric and Easy-Slide Rail System",
+      "productId": "1001240182",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/ShelterLogic-13-ft-W-x-20-ft-D-x-12-ft-H-Alpine-Style-Garage-in-a-Box-with-Advanced-Engineered-Fabric-and-Easy-Slide-Rail-System-62693/202065768",
+      "reportedAt": {
+        "value": "2026-09-13T18:09:36.160Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-13T18:09:36.160Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "AK"
+      ],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1010435396",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Pinecrest Place Oak 22 MIL x 8.7 in. W x 48 in. L Click Lock Waterproof Luxury Vinyl Plank Flooring (20.1 sq. ft./case)",
+      "productId": "1010435396",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Lifeproof-Pinecrest-Place-Oak-22-MIL-x-8-7-in-W-x-48-in-L-Click-Lock-Waterproof-Luxury-Vinyl-Plank-Flooring-20-1-sq-ft-case-I233111L/327716118",
+      "reportedAt": {
+        "value": "2026-09-13T14:00:46.590Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-08-12T19:14:23.783Z",
+        "precision": "instant"
+      },
+      "reportCount": 16,
+      "states": [
+        "AL",
+        "NJ",
+        "NY",
+        "GA",
+        "MS",
+        "CA",
+        "OR",
+        "FL",
+        "KS",
+        "TX"
+      ],
+      "cities": [
+        {
+          "state": "AL",
+          "city": "Phenix City",
+          "count": 1
+        },
+        {
+          "state": "NJ",
+          "city": "Old Bridge",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Bakersfield",
+          "count": 1
+        },
+        {
+          "state": "GA",
+          "city": "Marietta",
+          "count": 1
+        },
+        {
+          "state": "OR",
+          "city": "Albany",
+          "count": 1
+        },
+        {
+          "state": "NY",
+          "city": "The Bronx",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "Merritt Island",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "Miramar",
+          "count": 1
+        },
+        {
+          "state": "KS",
+          "city": "Overland Park",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "Lubbock",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1008056854",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Hand-Held Sharpener",
+      "productId": "1008056854",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/320541179",
+      "reportedAt": {
+        "value": "2026-09-13T05:02:48.993Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-11T03:09:51.530Z",
+        "precision": "instant"
+      },
+      "reportCount": 2,
+      "states": [
+        "PA",
+        "CA"
+      ],
+      "cities": [
+        {
+          "state": "PA",
+          "city": "Warrington",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1008631746",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "800 lbs. Capacity 2-in-1 Convertible Hand Truck",
+      "productId": "1008631746",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Milwaukee-800-lbs-Capacity-2-in-1-Convertible-Hand-Truck-CHT2N1/322849756",
+      "reportedAt": {
+        "value": "2026-09-12T19:03:25.229Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-12T15:54:09.106Z",
+        "precision": "instant"
+      },
+      "reportCount": 2,
+      "states": [
+        "NY",
+        "CA"
+      ],
+      "cities": [
+        {
+          "state": "NY",
+          "city": "Niagara Falls",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1006459458",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Sundae 4 in. Centerset 2-Handles Bathroom Faucet in Vibrant Brushed Nickel",
+      "productId": "1006459458",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/KOHLER-Sundae-4-in-Centerset-2-Handles-Bathroom-Faucet-in-Vibrant-Brushed-Nickel-K-R28796-4D-BN/317200560",
+      "reportedAt": {
+        "value": "2026-09-12T15:38:47.407Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-03T20:09:29.019Z",
+        "precision": "instant"
+      },
+      "reportCount": 3,
+      "states": [
+        "TX",
+        "FL",
+        "CT"
+      ],
+      "cities": [
+        {
+          "state": "TX",
+          "city": "McAllen",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "Fort Lauderdale",
+          "count": 1
+        },
+        {
+          "state": "CT",
+          "city": "Glastonbury",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1008022425",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "PACKOUT 20 in. H x 22 in. W Slatwall Accessories Black Resin Racking Kit with Metal Reinforced Frame and Handle",
+      "productId": "1008022425",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/321235732",
+      "reportedAt": {
+        "value": "2026-09-11T15:35:07.025Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-01-30T08:00:11.666Z",
+        "precision": "instant"
+      },
+      "reportCount": 13,
+      "states": [
+        "MN",
+        "MA",
+        "OH",
+        "PA",
+        "RI",
+        "GA",
+        "FL",
+        "KS",
+        "CA"
+      ],
+      "cities": [
+        {
+          "state": "MN",
+          "city": "Maple Grove",
+          "count": 1
+        },
+        {
+          "state": "MA",
+          "city": "Marlborough",
+          "count": 1
+        },
+        {
+          "state": "MA",
+          "city": "Chelsea",
+          "count": 1
+        },
+        {
+          "state": "OH",
+          "city": "Lorain",
+          "count": 2
+        },
+        {
+          "state": "OH",
+          "city": "Hilliard",
+          "count": 1
+        },
+        {
+          "state": "RI",
+          "city": "Warwick",
+          "count": 1
+        },
+        {
+          "state": "PA",
+          "city": "Conshohocken",
+          "count": 1
+        },
+        {
+          "state": "FL",
+          "city": "Sebring",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Beaumont",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1015053805",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "5/8 in. dia. x 100 ft. Contractor Grade Garden Hose",
+      "productId": "1015053805",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/339901942",
+      "reportedAt": {
+        "value": "2026-09-10T20:22:57.379Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-10T20:22:57.379Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "VA"
+      ],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1014920208",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "FRAMEWORK Customizable Workbench Kit – Garage Wood Work Table",
+      "productId": "1014920208",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/339190761",
+      "reportedAt": {
+        "value": "2026-09-10T18:11:47.860Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-08-17T16:54:11.936Z",
+        "precision": "instant"
+      },
+      "reportCount": 14,
+      "states": [
+        "TX",
+        "FL",
+        "PA",
+        "GA",
+        "NJ",
+        "LA",
+        "CA"
+      ],
+      "cities": [
+        {
+          "state": "TX",
+          "city": "Dallas",
+          "count": 2
+        },
+        {
+          "state": "TX",
+          "city": "McAllen",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "Wylie",
+          "count": 1
+        },
+        {
+          "state": "PA",
+          "city": "Lansdale",
+          "count": 1
+        },
+        {
+          "state": "GA",
+          "city": "Powder Springs",
+          "count": 1
+        },
+        {
+          "state": "NJ",
+          "city": "Newton",
+          "count": 1
+        },
+        {
+          "state": "NJ",
+          "city": "Absecon",
+          "count": 1
+        },
+        {
+          "state": "LA",
+          "city": "Marrero",
+          "count": 1
+        },
+        {
+          "state": "CA",
+          "city": "Alhambra",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1010094506",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "StainStriker Portable Corded Upholstery, Car, Rug and Carpet Cleaner with Spot and Pet Odor Remover in White",
+      "productId": "1010094506",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/326510162",
+      "reportedAt": {
+        "value": "2026-09-10T08:29:22.591Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-10T08:29:22.591Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "MD"
+      ],
+      "cities": [
+        {
+          "state": "MD",
+          "city": "Aspen Hill",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1004552786",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "SKU 1004552786",
+      "productId": "1004552786",
+      "productIdType": "sku",
+      "productUrl": null,
+      "reportedAt": {
+        "value": "2026-09-09T20:45:02.395Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-09T20:45:02.395Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "OR"
+      ],
+      "cities": [
+        {
+          "state": "OR",
+          "city": "Eugene",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1003075147",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Professional Series SmartWash Advanced Automatic Corded Carpet Cleaner Machine, Auto Mix, Auto Dry, Deep Clean, FH52023V",
+      "productId": "1003075147",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/304157459",
+      "reportedAt": {
+        "value": "2026-09-09T18:50:40.010Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-09T01:56:08.903Z",
+        "precision": "instant"
+      },
+      "reportCount": 2,
+      "states": [
+        "MA",
+        "TX"
+      ],
+      "cities": [
+        {
+          "state": "MA",
+          "city": "Mansfield",
+          "count": 1
+        },
+        {
+          "state": "TX",
+          "city": "Dallas",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1004444202",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Ultra-Overhead Motion Activated LED Night Light Bulb",
+      "productId": "1004444202",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/309736375",
+      "reportedAt": {
+        "value": "2026-09-09T14:59:46.590Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-01T16:19:19.893Z",
+        "precision": "instant"
+      },
+      "reportCount": 2,
+      "states": [
+        "TX",
+        "VA"
+      ],
+      "cities": [
+        {
+          "state": "TX",
+          "city": "Dallas",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1001075072",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "9 in. Power-Lever Steel Blade Telescoping Steel Handle Hedge Shears",
+      "productId": "1001075072",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Fiskars-9-in-Power-Lever-Steel-Blade-Telescoping-Steel-Handle-Hedge-Shears-391690-1009/205617374",
+      "reportedAt": {
+        "value": "2026-09-09T04:03:43.932Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-09T04:03:43.932Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "PA"
+      ],
+      "cities": [
+        {
+          "state": "PA",
+          "city": "Warrington",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1009029257",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Marcie Single-Handle Integrated Pull Down Touchless Kitchen Faucet in Stainless Steel",
+      "productId": "1009029257",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Glacier-Bay-Marcie-Single-Handle-Integrated-Pull-Down-Touchless-Kitchen-Faucet-in-Stainless-Steel-RF412034/324045857",
+      "reportedAt": {
+        "value": "2026-09-09T01:45:56.955Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-09T01:45:56.955Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "MA"
+      ],
+      "cities": [
+        {
+          "state": "MA",
+          "city": "Shrewsbury",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1010206760",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Doherty Single Handle Pull-Down Sprayer Kitchen Faucet with Power Clean and Reflex in Matte Black",
+      "productId": "1010206760",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/MOEN-Doherty-Single-Handle-Pull-Down-Sprayer-Kitchen-Faucet-with-Power-Clean-and-Reflex-in-Matte-Black-87260BL/326882342",
+      "reportedAt": {
+        "value": "2026-09-09T01:45:56.462Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-01-05T14:49:14.043Z",
+        "precision": "instant"
+      },
+      "reportCount": 6,
+      "states": [
+        "AL",
+        "MA",
+        "AR",
+        "PA"
+      ],
+      "cities": [
+        {
+          "state": "MA",
+          "city": "Shrewsbury",
+          "count": 1
+        },
+        {
+          "state": "MA",
+          "city": "Dartmouth",
+          "count": 1
+        },
+        {
+          "state": "MA",
+          "city": "Chicopee",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1008022661",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Hemming Single-Handle Touchless Pull Down Sprayer Kitchen Faucet with Soap Dispenser in Spot Resistant Stainless Steel",
+      "productId": "1008022661",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/321132032",
+      "reportedAt": {
+        "value": "2026-09-08T23:40:23.243Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-08T23:40:23.243Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "NY"
+      ],
+      "cities": [
+        {
+          "state": "NY",
+          "city": "Buffalo",
+          "count": 1
+        }
+      ],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1008142318",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "ONE+ 18V Bagless Cordless Mesh Filter Stick Vacuum Cleaner (Tool Only)",
+      "productId": "1008142318",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/RYOBI-ONE-18V-Bagless-Cordless-Mesh-Filter-Stick-Vacuum-Cleaner-Tool-Only-PCL720B/321546266",
+      "reportedAt": {
+        "value": "2026-09-07T13:21:48.657Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-06-24T03:10:49.014Z",
+        "precision": "instant"
+      },
+      "reportCount": 3,
+      "states": [
+        "TX",
+        "CA",
+        "IL"
+      ],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    },
+    {
+      "sourceId": "pennycentral",
+      "sourceName": "PennyCentral",
+      "sourceUrl": "https://www.pennycentral.com/penny-list",
+      "priceCents": 1,
+      "currency": "USD",
+      "firstSeenAt": "2026-09-19T02:26:57.405Z",
+      "lastSeenAt": "2026-09-19T02:26:57.405Z",
+      "availability": "unknown",
+      "id": "pennycentral:1006031171",
+      "kind": "community-lead",
+      "retailerId": "homedepot",
+      "retailerName": "Home Depot",
+      "title": "Battery Operated LED Color-Changing Puck Night Light (2-Pack)",
+      "productId": "1006031171",
+      "productIdType": "sku",
+      "productUrl": "https://www.homedepot.com/p/Energizer-Battery-Operated-LED-Color-Changing-Puck-Night-Light-2-Pack-46631-T3/312679980",
+      "reportedAt": {
+        "value": "2026-09-06T23:03:46.615Z",
+        "precision": "instant"
+      },
+      "firstReportedAt": {
+        "value": "2026-09-06T23:03:46.615Z",
+        "precision": "instant"
+      },
+      "reportCount": 1,
+      "states": [
+        "GA"
+      ],
+      "cities": [],
+      "priceTerms": [
+        "Community-reported penny price; store price and stock are unverified.",
+        "Report date is the latest report across locations, not a timestamp for each listed city."
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "pennycentral",
+      "status": "ok",
+      "checkedAt": "2026-09-19T02:26:57.405Z",
+      "lastSuccessAt": "2026-09-19T02:26:57.405Z",
+      "nextCheckAt": "2026-09-19T02:31:57.405Z",
+      "failures": 0,
+      "count": 50,
+      "message": "50 dated penny leads from the public first-page and trending results; store stock unverified"
+    },
+    {
+      "id": "kcl-dollar-general",
+      "status": "ok",
+      "checkedAt": "2026-09-19T02:26:57.853Z",
+      "lastSuccessAt": "2026-09-19T02:26:57.853Z",
+      "nextCheckAt": "2026-09-19T02:41:57.853Z",
+      "failures": 0,
+      "count": 3,
+      "message": "3 dated penny leads from the public current weekly list; store stock unverified"
+    }
+  ]
+}

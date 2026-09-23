@@ -36,6 +36,13 @@
       "when": 1789373854549,
       "tag": "0004_whole_dragon_man",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1789782541788,
+      "tag": "0005_greedy_greymalkin",
+      "breakpoints": true
     }
   ]
 }
